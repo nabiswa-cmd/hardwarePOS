@@ -37,7 +37,7 @@ def record_expense(user, *, date, category_id, amount, description, paid_from, p
                    shift_id=None, ip=None):
     """Write one expense. Cash taken from a till drawer must name an OPEN shift and cannot be more than the
     drawer should hold (you cannot take out cash that is not there)."""
-    _need(user, "expenses.record")
+    _need(user)
     today = timezone.localdate()
     amount = rules.parse_amount(amount)
     description = rules.check_description(description)

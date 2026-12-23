@@ -34,7 +34,16 @@ class CashUpTests(SalesCase):
         self.scan()
         with self.assertRaises(services.SaleError):
             cashup.close_shift(self.cashier, self.shift, "5000")           # cart has items
-        services.void_sale(self.cashier, self.shift, approval_token=self.approval("void_sale", f"sale:{Sale.objects.get(status='OPEN').pk}"), reason="x")
+        sale = Sale.objects.get(status="OPEN")
+        with self.assertRaises(services.ApprovalNeeded) as needed:
+            services.void_sale(self.cashier, self.shift, reason="x")
+        token = self.approval(
+            needed.exception.action,
+            needed.exception.object_ref,
+            reason="x",
+            detail=needed.exception.detail,
+        )
+        services.void_sale(self.cashier, self.shift, approval_token=token, reason="x")
         with self.assertRaises(services.NotAllowed):
             cashup.close_shift(self.supervisor, self.shift, "5000")
         cashup.close_shift(self.cashier, self.shift, "5000")

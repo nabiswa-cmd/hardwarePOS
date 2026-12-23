@@ -338,7 +338,9 @@ class PagesTests(TestCase):
         pos_page = self.client.get("/app/pos/")
         for element_id in ("b-back-authorize", "b-back-cashier", "b-change-authorizer", "f-authorize"):
             self.assertContains(pos_page, f'id="{element_id}"')
-        self.assertNotContains(pos_page, 'id="a-cashier"')
+        self.assertContains(pos_page, 'id="a-cashier"')
+        self.assertContains(pos_page, 'id="b-remote-open"')
+        self.assertContains(pos_page, 'id="remote-open-status"')
         self.assertContains(pos_page, 'id="c-user"')
         self.assertContains(pos_page, "/api/pos/unlock/")
         self.assertEqual(self.client.get("/app/nope/").status_code, 404)

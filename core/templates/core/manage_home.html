@@ -88,7 +88,44 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 .sc.featured{color:#fff;background:var(--sb);border-color:var(--sb)}
 .sc.featured .k-ico{background:rgba(255,255,255,.13);color:var(--accent)}
 .sc.featured small,.sc.featured .arrow{color:var(--sb-text)}
-
+/* Desktop release notification */
+.update-panel{
+    display:none;
+    margin:16px 0;
+    padding:18px 20px;
+    border:1px solid var(--line);
+    border-left:4px solid var(--primary);
+    border-radius:var(--radius);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+}
+.update-panel.visible{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.update-info{display:flex;align-items:center;gap:14px;min-width:0}
+.update-icon{
+    width:44px;height:44px;flex:0 0 44px;
+    display:grid;place-items:center;
+    border-radius:12px;
+    background:color-mix(in srgb,var(--primary) 12%,transparent);
+    color:var(--primary);
+}
+.update-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.update-copy h2{margin:0;font-size:15px;font-weight:800}
+.update-copy p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.update-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.update-status{color:var(--muted);font-size:12px}
+.update-install{
+    min-height:40px;padding:0 17px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:0;border-radius:9px;
+    background:var(--primary);color:var(--primary-ink);
+    font-size:13px;font-weight:800;cursor:pointer;
+}
+.update-install:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){
+    .update-panel.visible{align-items:flex-start;flex-direction:column}
+    .update-actions{width:100%}
+    .update-install{width:100%}
+}
 /* Approval popup */
 .oa-layer{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,19,32,.72);backdrop-filter:blur(5px)}
 .oa-layer[hidden]{display:none}
@@ -113,7 +150,29 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 <div class="dash">
     <h1>Dashboard</h1>
     <p class="sub">Welcome back{% if staff_name %}, {{ staff_name }}{% endif %}. Here&rsquo;s the overview of {{ shop_name }}.</p>
-
+{% if is_manager %}
+<section class="update-panel" id="desktop-update-panel" aria-live="polite">
+    <div class="update-info">
+        <span class="update-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 3v12"/>
+                <path d="m7 10 5 5 5-5"/>
+                <path d="M5 19h14"/>
+            </svg>
+        </span>
+        <div class="update-copy">
+            <h2 id="desktop-update-title">Checking for POS updates...</h2>
+            <p id="desktop-update-description">Checking the latest available desktop release.</p>
+        </div>
+    </div>
+    <div class="update-actions">
+        <span class="update-status" id="desktop-update-status"></span>
+        <button type="button" class="update-install" id="desktop-update-button" hidden>
+            Install update
+        </button>
+    </div>
+</section>
+{% endif %}
     <!-- Quick actions -->
     <section class="card card-pad">
         <h2>Quick actions</h2>
@@ -368,6 +427,134 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 <script>
 (function(){
     "use strict";
+    /* ---- Manager desktop update checker ---- */
+(function(){
+    var panel = document.getElementById("desktop-update-panel");
+    var title = document.getElementById("desktop-update-title");
+    var description = document.getElementById("desktop-update-description");
+    var status = document.getElementById("desktop-update-status");
+    var button = document.getElementById("desktop-update-button");
+
+    if(!panel || !title || !description || !button) return;
+
+    var release = null;
+    var checking = false;
+
+    function showError(message){
+        panel.classList.add("visible");
+        title.textContent = "Update check unavailable";
+        description.textContent = message;
+        status.textContent = "";
+        button.hidden = true;
+    }
+
+    function checkUpdate(){
+        if(checking) return;
+        checking = true;
+
+        fetch("/api/updates/latest/",{
+            method:"GET",
+            credentials:"same-origin",
+            cache:"no-store",
+            headers:{"Accept":"application/json"}
+        })
+        .then(function(response){
+            return response.json().then(function(data){
+                if(!response.ok){
+                    throw new Error(data.error || "Update service unavailable.");
+                }
+                return data;
+            });
+        })
+        .then(function(data){
+            if(!data.ok){
+                throw new Error(data.error || "Could not check for updates.");
+            }
+
+            if(!data.update_available){
+                panel.classList.add("visible");
+                title.textContent = "Desktop application";
+                description.textContent = data.message || "No new release is currently published.";
+                button.hidden = true;
+                status.textContent = "";
+                return;
+            }
+
+            if(
+                !data.version ||
+                !data.installer_url ||
+                !/^[a-f0-9]{64}$/i.test(data.sha256 || "")
+            ){
+                throw new Error("The release information is incomplete.");
+            }
+
+            var installer;
+            try{
+                installer = new URL(data.installer_url);
+            }catch(e){
+                throw new Error("The installer address is invalid.");
+            }
+
+            if(
+                installer.protocol !== "https:" ||
+                installer.hostname !== "k8systems.duckdns.org"
+            ){
+                throw new Error("The installer address is not trusted.");
+            }
+
+            release = data;
+
+            panel.classList.add("visible");
+            title.textContent = "New POS release available: v" + data.version;
+
+            description.textContent = data.release_notes ||
+                "A new desktop application release is available. Save your work before installing.";
+
+            status.textContent = data.mandatory ?
+                "Required update" : "Optional update";
+
+            button.hidden = false;
+        })
+        .catch(function(error){
+            showError(error.message || "Could not check for updates.");
+        })
+        .finally(function(){
+            checking = false;
+        });
+    }
+
+    button.addEventListener("click",function(){
+        if(!release) return;
+
+        var confirmed = window.confirm(
+            "Install POS version " + release.version + "?\n\n" +
+            "Save any unfinished work first. The desktop application will close during installation."
+        );
+
+        if(!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = "Starting installer...";
+        status.textContent = "Preparing update";
+
+        var updateUrl = "winespos-update://install?url=" +
+            encodeURIComponent(release.installer_url) +
+            "&sha256=" + encodeURIComponent(release.sha256);
+
+        window.location.href = updateUrl;
+
+        window.setTimeout(function(){
+            button.disabled = false;
+            button.textContent = "Install update";
+            status.textContent = "If installation did not start, contact the administrator.";
+        },5000);
+    });
+
+    checkUpdate();
+
+    /* Recheck periodically while the manager dashboard remains open. */
+    window.setInterval(checkUpdate,300000);
+})();
 
     /* ---- Sales bars (optional sales_series: [{label, value}]) ---- */
     var seriesEl=document.getElementById("sales-series");

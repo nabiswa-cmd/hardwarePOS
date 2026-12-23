@@ -1261,6 +1261,106 @@ def remote_action_status(request):
     })
 
 
+def _configured_terminal_owner(user):
+    if not user.is_authenticated or not user.is_active or not user.is_manager:
+        return False
+    shop = ShopSettings.load()
+    owner_email = (shop.remote_approval_email or getattr(settings, "POS_OWNER_EMAIL", "")).strip()
+    return bool(owner_email and user.email and user.email.casefold() == owner_email.casefold())
+
+
+@require_GET
+def remote_action_terminal_pending(request):
+    if not request.user.is_authenticated:
+        return bad("Please sign in as the registered owner.", 401)
+    if not _configured_terminal_owner(request.user):
+        return bad("This terminal is not registered to the configured owner account.", 403)
+
+    now = timezone.now()
+    RemoteActionApprovalRequest.objects.filter(
+        authorization_method="TERMINAL",
+        status=RemoteActionApprovalRequest.STATUS_PENDING,
+        expires_at__lte=now,
+    ).update(status=RemoteActionApprovalRequest.STATUS_EXPIRED)
+    pending = (RemoteActionApprovalRequest.objects
+               .filter(authorization_method="TERMINAL", status=RemoteActionApprovalRequest.STATUS_PENDING,
+                       expires_at__gt=now)
+               .exclude(requester=request.user)
+               .select_related("requester", "till")[:20])
+    requests_payload = []
+    for item in pending:
+        requests_payload.append({
+            "id": item.pk,
+            "cashier": item.requester.display_name,
+            "till_name": item.till.name,
+            "till_number": item.till.number,
+            "action": item.action,
+            "action_label": RESTRICTED_ACTIONS.get(item.action, {}).get("label", item.action),
+            "object_ref": item.object_ref,
+            "detail": item.detail,
+            "reason": item.reason,
+            "created_at": timezone.localtime(item.created_at).strftime("%Y-%m-%d %H:%M:%S"),
+            "expires_at": item.expires_at.isoformat(),
+        })
+    return JsonResponse({"ok": True, "requests": requests_payload})
+
+
+@require_http_methods(["POST"])
+def remote_action_terminal_decide(request):
+    if not request.user.is_authenticated:
+        return bad("Please sign in as the registered owner.", 401)
+    if not _configured_terminal_owner(request.user):
+        return bad("This terminal is not registered to the configured owner account.", 403)
+    try:
+        data = json.loads(request.body or "{}")
+    except (TypeError, ValueError):
+        return bad("Invalid request.", 400)
+    request_id = data.get("request_id")
+    decision = str(data.get("decision", "")).lower()
+    password = str(data.get("password", ""))
+    if decision not in ("approve", "reject") or not str(request_id).isdigit():
+        return bad("The authorization decision is invalid.", 400)
+    authenticated_owner, _auth_method, auth_error = services.authenticate(
+        request.user.get_username(), secret=password, context="owner_terminal", ip=client_ip(request)
+    )
+    if auth_error or authenticated_owner is None or authenticated_owner.pk != request.user.pk:
+        return bad(auth_error or "Owner authentication failed.", 403)
+
+    with transaction.atomic():
+        approval_request = (RemoteActionApprovalRequest.objects.select_for_update()
+                            .select_related("requester", "till").filter(
+                                pk=int(request_id), authorization_method="TERMINAL").first())
+        if approval_request is None:
+            return bad("Authorization request not found.", 404)
+        if approval_request.requester_id == request.user.pk:
+            return bad("You cannot approve your own restricted action.", 403)
+        if approval_request.status != RemoteActionApprovalRequest.STATUS_PENDING:
+            return bad("This request has already been handled.", 409)
+        if timezone.now() >= approval_request.expires_at:
+            approval_request.status = RemoteActionApprovalRequest.STATUS_EXPIRED
+            approval_request.save(update_fields=["status"])
+            return bad("This authorization request has expired.", 410)
+
+        approval_request.decision_by = request.user
+        approval_request.decided_at = timezone.now()
+        approval_request.status = (RemoteActionApprovalRequest.STATUS_APPROVED
+                                   if decision == "approve"
+                                   else RemoteActionApprovalRequest.STATUS_REJECTED)
+        approval_request.save(update_fields=["decision_by", "decided_at", "status"])
+        audit.record(
+            "pos.remote_action_approved" if decision == "approve" else "pos.remote_action_rejected",
+            actor=request.user,
+            object_type="remote_action_approval",
+            object_ref=approval_request.pk,
+            reason=f"Owner-terminal {decision} for {approval_request.action}.",
+            till_number=approval_request.till.number,
+            ip=client_ip(request),
+        )
+    return JsonResponse({"ok": True, "status": approval_request.status})
+
+
+
+
 def remote_action_decision(request, token):
     approval_request = RemoteActionApprovalRequest.objects.filter(
         token_hash=_remote_hash(token),

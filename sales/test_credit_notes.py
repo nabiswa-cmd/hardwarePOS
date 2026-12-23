@@ -198,19 +198,55 @@ class CreditNoteTests(SalesCase):
         self.assertEqual((a.etims.invoice_no, b.etims.invoice_no, a.etims.original_invoice_no, b.etims.original_invoice_no), (2, 3, 1, 1))
 
     # ---- through the screen endpoint
+    
     def test_approve_endpoint_tells_the_screen_the_credit_note_state(self):
         sale = self.sell()
         item = sale.items.get()
-        r = refunds.request_refund(self.cashier, self.shift, sale.pk, [{"item_id": item.pk, "quantity": 1}], "faulty", "CASH")
+        r = refunds.request_refund(
+            self.cashier,
+            self.shift,
+            sale.pk,
+            [{"item_id": item.pk, "quantity": 1}],
+            "faulty",
+            "CASH",
+        )
+
+        refund_items = list(
+            r.items.select_related("sale_item").order_by(
+                "sale_item__product_id", "id"
+            )
+        )
+        detail = refunds._refund_approval_snapshot(r, refund_items, {})
+
+        token = self.approval(
+            "refund",
+            f"refund:{r.pk}",
+            detail=detail,
+        )
+
         c = Client()
         c.force_login(self.cashier)
         sess = c.session
         sess["pos_till"] = 1
         sess.save()
+
         self.unit.answer = SIGN2
-        res = c.post(f"/api/sales/refund/{r.pk}/approve/",
-                     json.dumps({"approval_token": self.approval("refund", f"refund:{r.pk}")}), content_type="application/json").json()
-        self.assertEqual((res["ok"], res["etims"], res["refund"]["etims"]), (True, "SUBMITTED", "SUBMITTED"))
-        slip = c.post(f"/api/sales/refund/{r.pk}/receipt/", "{}", content_type="application/json").json()
+        res = c.post(
+            f"/api/sales/refund/{r.pk}/approve/",
+            json.dumps({"approval_token": token}),
+            content_type="application/json",
+        ).json()
+
+        self.assertEqual(
+            (res["ok"], res["etims"], res["refund"]["etims"]),
+            (True, "SUBMITTED", "SUBMITTED"),
+        )
+
+        slip = c.post(
+            f"/api/sales/refund/{r.pk}/receipt/",
+            "{}",
+            content_type="application/json",
+        ).json()
+
         self.assertTrue(any("CREDIT NOTE" in ln for ln in slip["lines"]))
         self.assertIn("<svg", slip["qr_svg"])

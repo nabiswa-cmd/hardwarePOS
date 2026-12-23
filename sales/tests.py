@@ -30,10 +30,16 @@ class SalesCase(CatalogCase):
                                                  authorized_by=self.supervisor, opening_float=D("5000"))
         catalog_services.add_code(self.product, "6001111111111", self.manager)
 
-    def approval(self, action, object_ref, requester=None, reason="Customer asked"):
+    def approval(self, action, object_ref, requester=None, reason="Customer asked", detail=None):
         raw, _ = auth_services.grant_approval(
-            action=action, approver_username="sup", secret="4321", reason=reason,
-            requester=requester or self.cashier, object_ref=object_ref)
+            action=action,
+            approver_username="sup",
+            secret="4321",
+            reason=reason,
+            requester=requester or self.cashier,
+            object_ref=object_ref,
+            detail=detail,
+    )
         return raw
 
     def scan(self, code="6001111111111", qty=1, user=None, shift=None):
@@ -200,7 +206,13 @@ class DiscountAndPriceTests(SalesCase):
 
     def test_approved_discount_is_applied_and_recorded(self):
         sale, line = self.scan()
-        token = self.approval("exceptional_discount", rules.item_ref(sale.pk, line.pk))
+        with self.assertRaises(services.ApprovalNeeded) as needed:
+            services.apply_discount(self.cashier, self.shift, line.pk, amount="500")
+        token = self.approval(
+            needed.exception.action,
+            needed.exception.object_ref,
+            detail=needed.exception.detail,
+        )
         services.apply_discount(self.cashier, self.shift, line.pk, amount="500", approval_token=token)
         line.refresh_from_db()
         sale.refresh_from_db()
@@ -302,7 +314,12 @@ class CheckoutTests(SalesCase):
         self.assertEqual((Sale.objects.get().status, self.stock(), Payment.objects.count()), (Sale.OPEN, 10, 0))
         self.assertFalse(StockMovement.objects.filter(movement_type=mr.SALE).exists())
 
-        token = self.approval("negative_stock_sale", rules.sale_ref(sale.pk), reason="Approved stock shortage")
+        token = self.approval(
+            needed.exception.action,
+            needed.exception.object_ref,
+            reason="Approved stock shortage",
+            detail=needed.exception.detail,
+        )
         done = services.checkout_cash(self.cashier, self.shift, "40000", approval_token=token)
         self.assertEqual(self.stock(), -1)
         movement = StockMovement.objects.get(movement_type=mr.SALE, reference=done.number)
@@ -451,9 +468,14 @@ class HoldVoidTests(SalesCase):
 
     def test_void_needs_approval_and_keeps_the_record(self):
         sale, line = self.scan(qty=2)
-        with self.assertRaises(services.SaleError):
+        with self.assertRaises(services.ApprovalNeeded) as needed:
             services.void_sale(self.cashier, self.shift)
-        token = self.approval("void_sale", rules.sale_ref(sale.pk), reason="Customer left")
+        token = self.approval(
+            needed.exception.action,
+            needed.exception.object_ref,
+            reason="Customer left",
+            detail=needed.exception.detail,
+        )
         voided = services.void_sale(self.cashier, self.shift, approval_token=token)
         self.assertEqual((voided.status, voided.void_approved_by), (Sale.VOIDED, self.supervisor))
         self.assertTrue(Sale.objects.filter(pk=sale.pk).exists())

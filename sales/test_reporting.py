@@ -32,10 +32,24 @@ class SalesReportingTests(SalesCase):
         item = sale.items.get()
         refund = refunds.request_refund(
             self.cashier, self.shift, sale.pk,
-            [{"item_id": item.pk, "quantity": quantity}], "Customer returned measure", "CASH")
-        token = self.approval("refund", refunds.ref(refund.pk))
-        return refunds.approve_refund(self.cashier, refund.pk, approval_token=token)
+            [{"item_id": item.pk, "quantity": quantity}],
+            "Customer returned measure", "CASH"
+    )
 
+        items = list(
+            refund.items.select_related("sale_item")
+            .order_by("sale_item__product_id", "id")
+    )
+        detail = refunds._refund_approval_snapshot(refund, items, {})
+
+        token = self.approval(
+            "refund",
+            refunds.ref(refund.pk),
+            detail=detail,
+    )
+        return refunds.approve_refund(
+            self.cashier, refund.pk, approval_token=token
+    )
     def test_unit_revenue_refund_and_volume_use_frozen_sale_snapshots(self):
         self.scan()
         full_sale = services.checkout_cash(self.cashier, self.shift, "3500")
@@ -45,9 +59,17 @@ class SalesReportingTests(SalesCase):
         full_refund = refunds.request_refund(
             self.cashier, self.shift, full_sale.pk,
             [{"item_id": full_item.pk, "quantity": 1}], "Full bottle returned", "CASH")
+        full_items = list(
+            full_refund.items.select_related("sale_item")
+            .order_by("sale_item__product_id", "id")
+)
+        full_detail = refunds._refund_approval_snapshot(full_refund, full_items, {})
+        full_token = self.approval(
+            "refund", refunds.ref(full_refund.pk), detail=full_detail
+)
         refunds.approve_refund(
-            self.cashier, full_refund.pk,
-            approval_token=self.approval("refund", refunds.ref(full_refund.pk)))
+            self.cashier, full_refund.pk, approval_token=full_token
+)
         SellingUnit.objects.filter(pk=self.tot.pk).update(
             name="Renamed TOT", volume_ml=D("60"), selling_price=D("999"))
 
@@ -192,8 +214,8 @@ class SalesReportingTests(SalesCase):
         self.assertContains(manager_page, "Manager and supervisor activity")
         self.assertContains(manager_page, "Approved test discount")
         self.assertContains(manager_page, 'class="tabstrip noprint"')
-        self.assertContains(manager_page, ".tabstrip {")
-        self.assertContains(manager_page, "gap: 10px;")
+        self.assertContains(manager_page, 'aria-label="Reports"')
+        self.assertContains(manager_page, 'aria-current="page"')
         self.assertContains(manager_page, "Sales reports")
         self.assertContains(supervisor_page, "Sales reports")
         self.assertNotContains(supervisor_page, "Manager and supervisor activity")

@@ -291,3 +291,72 @@ def interface_settings(request):
     return render(request, "core/interface_settings.html", {
         "shop": shop, "saved": saved, "error": error,
     })
+
+
+@require_GET
+def latest_desktop_update(request):
+    """
+    Return the latest published desktop release.
+    Only managers can access update information.
+    """
+
+    from pathlib import Path
+
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"ok": False, "error": "Authentication required."},
+            status=401,
+        )
+
+    if not getattr(request.user, "is_manager", False):
+        return JsonResponse(
+            {"ok": False, "error": "Manager access required."},
+            status=403,
+        )
+
+    manifest_path = Path(settings.BASE_DIR) / "updates" / "latest.json"
+
+    if not manifest_path.is_file():
+        return JsonResponse({
+            "ok": True,
+            "update_available": False,
+            "message": "No desktop release has been published.",
+        })
+
+    try:
+        with manifest_path.open("r", encoding="utf-8") as manifest_file:
+            release = json.load(manifest_file)
+
+        version = str(release.get("version", "")).strip()
+        installer_url = str(release.get("installer_url", "")).strip()
+        sha256 = str(release.get("sha256", "")).strip().lower()
+
+        import re
+        from urllib.parse import urlparse
+
+        parsed_url = urlparse(installer_url)
+
+        if (
+            not version
+            or parsed_url.scheme != "https"
+            or parsed_url.hostname != "k8systems.duckdns.org"
+            or not re.fullmatch(r"[a-f0-9]{64}", sha256)
+        ):
+            raise ValueError("Invalid release manifest.")
+
+        return JsonResponse({
+            "ok": True,
+            "update_available": True,
+            "version": version,
+            "installer_url": installer_url,
+            "sha256": sha256,
+            "release_notes": str(release.get("release_notes", "")),
+            "mandatory": bool(release.get("mandatory", False)),
+        })
+
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return JsonResponse(
+            {"ok": False, "error": "The release information is invalid or unavailable."},
+            status=500,
+        )
+
