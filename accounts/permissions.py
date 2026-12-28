@@ -26,6 +26,8 @@ PERMISSIONS = {
     "stocktake.manage": "Start, review, recount and approve stocktakes",
     "stock.approve_receiving": "Approve or reject deliveries waiting for approval",
     "suppliers.manage": "Manage suppliers",
+    "customers.manage": "Manage customer records and account settings",
+    "customers.accounts": "View customer account statements and record repayments",
     "shelves.manage": "Manage shelves and product placement",
     "labels.print": "Print shelf, barcode and QR labels",
     # Selling
@@ -57,6 +59,7 @@ PERMISSIONS = {
     "approve.stock_adjust": "Authorize stock adjustments",
     "approve.negative_stock_sale": "Authorize sales that create negative stock",
     "approve.unrestricted_selling": "Temporarily enable unrestricted selling on a till",
+    "approve.credit_limit_exception": "Approve a customer credit-limit exception",
 }
 
 # Actions that can require supervisor/manager approval. The manager decides which
@@ -72,6 +75,7 @@ RESTRICTED_ACTIONS = {
     "stock_adjust": {"label": "Adjust stock", "permission": "approve.stock_adjust"},
     "negative_stock_sale": {"label": "Sell below available stock", "permission": "approve.negative_stock_sale"},
     "unrestricted_selling": {"label": "Temporarily enable unrestricted selling", "permission": "approve.unrestricted_selling"},
+    "credit_limit_exception": {"label": "Approve customer credit above the limit", "permission": "approve.credit_limit_exception"},
 }
 
 METHOD_PASSWORD = "PASSWORD"
@@ -95,6 +99,7 @@ _SUPERVISOR_APPROVALS = [
     "approve.stock_adjust",
     "approve.negative_stock_sale",
     "approve.unrestricted_selling",
+    "approve.credit_limit_exception",
 ]
 
 # Manager is special-cased as "all permissions" (is_manager=True), so it is not listed.

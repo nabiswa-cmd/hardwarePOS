@@ -419,13 +419,21 @@ def change_price(user, shift, item_id, new_price, *, approval_token=None):
 
 
 @transaction.atomic
-def set_customer(user, shift, name, pin=None):
+def set_customer(user, shift, name="", pin=None, customer_id=None):
     """Customer name (typed) and, optionally, their KRA PIN for a tax invoice a business can claim VAT on."""
     _need(user, "sales.make")
     sale = _locked_sale(user, shift, create=True)
+    customer = None
+    if customer_id not in (None, ""):
+        from customers.models import Customer
+        customer = Customer.objects.filter(pk=customer_id, status=Customer.ACTIVE).first()
+        if customer is None:
+            raise SaleError("That customer is not available.")
+        name = customer.name
     cleaned = " ".join("".join(ch for ch in str(name or "") if ch.isprintable()).split())[:120]
     sale.customer_name = cleaned
-    fields = ["customer_name"]
+    sale.customer = customer
+    fields = ["customer_name", "customer"]
     if pin is not None:
         sale.customer_pin = _rule(tax.clean_kra_pin, pin)
         fields.append("customer_pin")
@@ -587,6 +595,52 @@ def checkout_cash(user, shift, tendered, *, approval_token=None):
                        approval_token=approval_token)
 
 
+@transaction.atomic
+def checkout_credit(user, shift, customer_id, *, due_at=None, approval_token=None):
+    """Complete a sale against a customer ledger, without fabricating a cash or electronic payment."""
+    from datetime import date
+    from customers import services as customer_services
+    from customers.models import Customer
+
+    _need(user, "sales.make")
+    _need(user, "payments.accept", "You are not allowed to accept payments.")
+    _shift_still_open(shift)
+    sale = _locked_sale(user, shift)
+    items = list(sale.items.all())
+    if not items:
+        raise SaleError("The sale is empty.")
+    total = rules.totals((i.quantity, i.unit_price, i.discount) for i in items)[2]
+    customer = Customer.objects.select_for_update().filter(pk=customer_id, status=Customer.ACTIVE).first()
+    if not customer or not customer.credit_enabled:
+        raise SaleError("Choose an active customer with credit purchasing enabled.")
+    credit_approver = None
+    if customer.credit_balance + total > customer.credit_limit:
+        approval_detail = {"customer_id": customer.pk, "sale_id": sale.pk, "sale_total": str(total),
+                           "balance": str(customer.credit_balance), "credit_limit": str(customer.credit_limit)}
+        approval = _approve(user, "credit_limit_exception", f"customer-{customer.pk}", approval_token,
+                            detail=approval_detail)
+        credit_approver = approval.approver if approval else None
+    try:
+        customer = customer_services.check_credit(customer.pk, total,
+                                                   manager_exception=bool(credit_approver or auth_services.is_exempt(user)
+                                                                         or not auth_services.is_required("credit_limit_exception")))
+    except customer_services.CustomerError as exc:
+        raise SaleError(str(exc)) from exc
+    if due_at:
+        try:
+            due_at = date.fromisoformat(str(due_at))
+        except (TypeError, ValueError):
+            raise SaleError("Enter a valid credit payment deadline.") from None
+        if due_at < timezone.localdate():
+            raise SaleError("Credit payment deadline cannot be in the past.")
+    sale.customer = customer
+    sale.customer_name = customer.name
+    sale.save(update_fields=["customer", "customer_name"])
+    return finish_sale(user, shift, credit_customer=customer, credit_due_at=due_at,
+                       credit_authorized_by=credit_approver,
+                       approval_token=approval_token)
+
+
 def _stock_shortages(by_product):
     shortages = {}
     for product_id, lines in by_product.items():
@@ -615,7 +669,8 @@ def _stock_shortages(by_product):
 
 
 @transaction.atomic
-def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", approval_token=None):
+def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", approval_token=None,
+                credit_customer=None, credit_due_at=None, credit_authorized_by=None):
     """The shared end of every supported checkout (cash, confirmed M-PESA, split): stock, cost basis, VAT
     snapshot, the payment records and the gapless sale number, all in ONE transaction.
     `payment` = one method paying the whole total (the Payment fields that differ: method, reference, tendered,
@@ -632,9 +687,25 @@ def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", a
     if total <= 0:
         raise SaleError("The total must be more than zero.")
 
+    if credit_customer is not None and (payment is not None or payments is not None):
+        raise SaleError("A credit sale cannot also include cash or M-PESA payments.")
     if payment is not None and payments is not None:
         raise SaleError("Choose one payment or a list of payments, not both.")
-    if payment is not None:
+    if credit_customer is not None:
+        from customers import services as customer_services
+        try:
+            customer = customer_services.check_credit(
+                credit_customer.pk, total,
+                manager_exception=bool(credit_authorized_by or auth_services.is_exempt(user)
+                                       or not auth_services.is_required("credit_limit_exception")),
+            )
+        except customer_services.CustomerError as exc:
+            raise SaleError(str(exc)) from exc
+        parts = []
+        payment_total = total
+        sale.customer = customer
+        sale.customer_name = customer.name
+    elif payment is not None:
         if not isinstance(payment, dict):
             raise SaleError("A valid payment is required.")
         parts = [dict(payment, amount=total)]
@@ -645,7 +716,7 @@ def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", a
             raise SaleError("A valid payment list is required.") from None
     else:
         raise SaleError("A successful payment is required before completing the sale.")
-    if not parts:
+    if not parts and credit_customer is None:
         raise SaleError("A successful payment is required before completing the sale.")
 
     checked_parts, payment_total, used_transactions = [], Decimal("0.00"), set()
@@ -683,7 +754,7 @@ def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", a
             raise SaleError("This payment method is not available for checkout.")
         checked_parts.append(part)
         payment_total += amount
-    if payment_total != total:
+    if credit_customer is None and payment_total != total:
         raise SaleError("The payments do not add up to the sale total.")
     payments = checked_parts
 
@@ -783,7 +854,16 @@ def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", a
     sale.subtotal, sale.discount_total, sale.total = subtotal, discount, total
     sale.vat_applied, sale.tax_total = vat_on, tax_total
     sale.save(update_fields=["number", "status", "completed_at", "subtotal", "discount_total", "total",
-                             "vat_applied", "tax_total", "customer_name"])
+                             "vat_applied", "tax_total", "customer_name", "customer"])
+    if credit_customer is not None:
+        from customers import services as customer_services
+        customer_services.record_credit_sale(
+            customer, sale, user=user, due_at=credit_due_at, manager_exception=credit_authorized_by,
+        )
+    if sale.customer_id:
+        from customers import services as customer_services
+        customer_services.award_sale_points(sale.customer, sale, user=user)
+        customer_services.enqueue_sale_receipt(sale)
     for part in payments:
         if part["method"] != Payment.MPESA:
             continue
@@ -800,7 +880,7 @@ def finish_sale(user, shift, *, payment=None, payments=None, customer_name="", a
     audit.record("sale.completed", actor=user,
                  approver=_authority(user, negative_approval) if shortages else None,
                  object_type="sale", object_ref=number,
-                 new={"total": str(total), "method": "+".join(dict.fromkeys(p["method"] for p in payments)),
+                 new={"total": str(total), "method": "CREDIT" if credit_customer is not None else "+".join(dict.fromkeys(p["method"] for p in payments)),
                       "items": len(items), "vat": str(tax_total), "negative_stock": bool(shortages)},
                  till_number=shift.till.number)
     return sale

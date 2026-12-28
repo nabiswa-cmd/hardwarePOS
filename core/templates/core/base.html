@@ -66,6 +66,7 @@ html[data-palette="violet"]{--sb:#261748;--sb-2:#37246a;--sb-text:#d6cdee;--sb-m
     --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
 }
 [data-theme="dark"][data-palette="x"]{}
+[data-theme="dark"] .brand-mark{filter:brightness(1.08)}
 
 /* Legacy variable aliases so existing manager pages keep working */
 :root,[data-theme]{
@@ -139,7 +140,7 @@ svg.i{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-
 
 /* collapsed (desktop) */
 @media(min-width:761px){
-    body.nav-collapsed{--k8-sidebar-width:78px}
+    body.nav-collapsed,body.has-shell.nav-collapsed{--k8-sidebar-width:78px}
     body.nav-collapsed .sb-brand div:not(.sb-logo),
     body.nav-collapsed .sb-link .label,body.nav-collapsed .nav-group>summary .label,
     body.nav-collapsed .nav-group>summary .chev,body.nav-collapsed .nav-group-links,
@@ -308,7 +309,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <!-- ================= Sidebar ================= -->
 <nav class="sidebar" id="workspace-nav" aria-label="Main navigation">
     <a class="sb-brand" href="/manage/" aria-label="Manager home">
-        <span class="sb-logo"><img src="{% static 'core/logo-mark.png' %}?v=20261217-2" alt=""></span>
+        <span class="sb-logo"><img class="brand-mark" src="{% static 'core/logo-mark.png' %}?v=20261217-2" alt=""></span>
         <div><b>K8 Systems</b><small>Shop management</small></div>
         <button type="button" class="sb-close" id="nav-close" aria-label="Close navigation">
             <svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -488,8 +489,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <nav class="bottom-nav" aria-label="Quick navigation">
     <a href="/manage/"{% if home_on %} class="on" aria-current="page"{% endif %}><svg class="i" viewBox="0 0 24 24"><path d="{{ icons.home }}"/></svg>Home</a>
-    <a href="{% if 'products.view' in perms %}/manage/products/{% else %}/manage/{% endif %}"{% if quick_search_on %} class="on"{% endif %}><svg class="i" viewBox="0 0 24 24"><path d="{{ icons.search }}"/></svg>Search</a>
-    <a href="{% if 'stock.view' in perms %}/manage/stock/?low=1{% else %}/manage/{% endif %}"{% if quick_alerts_on %} class="on"{% endif %}><svg class="i" viewBox="0 0 24 24"><path d="{{ icons.bell }}"/></svg>Alerts</a>
+    <a href="{% if 'products.view' in perms %}/manage/products/{% else %}/manage/{% endif %}"{% if quick_search_on %} class="on" aria-current="page"{% endif %}><svg class="i" viewBox="0 0 24 24"><path d="{{ icons.search }}"/></svg>Search</a>
+    <a href="{% if 'stock.view' in perms %}/manage/stock/?low=1{% else %}/manage/{% endif %}"{% if quick_alerts_on %} class="on" aria-current="page"{% endif %}><svg class="i" viewBox="0 0 24 24"><path d="{{ icons.bell }}"/></svg>Alerts</a>
     <button type="button" id="mobile-nav-toggle" aria-expanded="false" aria-controls="workspace-nav"><svg class="i" viewBox="0 0 24 24"><path d="{{ icons.menu }}"/></svg>More</button>
 </nav>
 

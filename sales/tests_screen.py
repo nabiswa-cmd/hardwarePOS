@@ -50,7 +50,7 @@ class SellPageTests(ScreenCase):
         for text in ("Authorized by", 'id="scan"', "Pay",
                      "Supervisor authorization", "Shift summary"):
             self.assertIn(text, html)
-        self.assertIn(".cartbox tbody tr:not(.sel):hover td{background:var(--btn)}", html)
+        self.assertIn(".cartbox tbody tr:not(.sel):hover td{background:var(--surface2)}", html)
         self.assertEqual((config["cashier"], config["authorized_by"]),
                          (self.cashier.display_name, self.supervisor.display_name))
         self.assertEqual(config["shortcuts"]["complete"], "F9")
@@ -94,10 +94,10 @@ class SellPageTests(ScreenCase):
     def test_mobile_pos_toolbar_and_quick_products_fit_narrow_viewports(self):
         html = self.c.get("/pos/sell/").content.decode()
         self.assertIn("viewport-fit=cover", html)
-        self.assertIn('grid-template-areas:"menu ai tabs" "search search search"', html)
+        self.assertIn(".toolbar{flex-wrap:wrap;gap:8px}", html)
         self.assertIn("min-height:100dvh", html)
-        wide_grid = html.index("#quick-products{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px;padding:2px}")
-        mobile_grid = html.rindex("#quick-products{grid-template-columns:repeat(2,minmax(0,1fr))}")
+        wide_grid = html.index("#quick-products{grid-column:2;grid-row:2;display:grid")
+        mobile_grid = html.rindex("grid-template-columns:repeat(2,minmax(0,1fr))")
         self.assertGreater(mobile_grid, wide_grid)
 
     def test_quick_sell_tab_has_live_search_products_and_shared_sale_controls(self):
@@ -110,8 +110,8 @@ class SellPageTests(ScreenCase):
         self.assertIn('addEventListener("pointerdown"', html)
         self.assertIn('addEventListener("keydown"', html)
         self.assertIn("function setQuickSizeFromPointer(y)", html)
-        self.assertIn("var(--quick-cart-size,40%)", html)
-        self.assertIn("var(--quick-products-height,46vh)", html)
+        self.assertIn('left.style.setProperty("--quick-cart-size"', html)
+        self.assertIn('left.style.setProperty("--quick-products-height"', html)
         self.assertIn('"pos-quick-product-share"', html)
         self.assertIn('"pos-quick-products-vh"', html)
         self.assertIn('"/api/catalog/search/?q="', html)
@@ -128,9 +128,9 @@ class SellPageTests(ScreenCase):
 
     def test_tablet_pos_shows_touch_actions_and_browses_products_without_typing(self):
         html = self.c.get("/pos/sell/").content.decode()
-        self.assertIn("@media (max-width:1200px)", html)
-        self.assertIn("body.pos{height:auto;min-height:100vh;overflow:auto}", html)
-        self.assertIn(".bar{order:-2;justify-content:flex-start;position:static}", html)
+        self.assertIn("@media (max-width:900px)", html)
+        self.assertIn("body.pos{height:auto;min-height:100dvh;overflow:auto}", html)
+        self.assertIn(".toolbar{flex-wrap:wrap;gap:8px}", html)
         self.assertIn('var browseMode = window.matchMedia', html)
         self.assertIn('if (browseMode) query(true);', html)
         self.assertIn('&browse=1', html)

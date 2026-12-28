@@ -1,10 +1,12 @@
 """Stock screens: levels, history, adjustments and stock receiving."""
 from decimal import Decimal
+from datetime import timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import DecimalField, ExpressionWrapper, F, OuterRef, Q, Subquery, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts import services as auth_services
@@ -17,7 +19,7 @@ from . import services
 from . import movement_rules as mr
 from . import costing
 from .forms import AdjustForm, BottleAdjustForm, ReceivingForm, ReceivingItemForm, WastageForm
-from .models import Bottle, Receiving, StockMovement
+from .models import Bottle, Receiving, StockLot, StockMovement
 
 PAGE_SIZE = 50
 VALUE = ExpressionWrapper(F("stock_qty") * F("avg_cost"), output_field=DecimalField(max_digits=18, decimal_places=4))
@@ -59,6 +61,28 @@ def stock_list(request):
             product.value += bottle_values.get(product.pk, Decimal("0.00"))
     return render(request, "inventory/stock_list.html", {
         "page": page, "q": q, "low_only": low_only, "show_cost": show_cost, "value": value})
+
+
+@perm_required("stock.view")
+def expiry_dashboard(request):
+    """Show remaining batches that are expired or nearing expiry."""
+    try:
+        days = int(request.GET.get("days", "30"))
+    except (TypeError, ValueError):
+        days = 30
+    if days not in (7, 14, 30, 60):
+        days = 30
+    today = timezone.localdate()
+    lots = (StockLot.objects.filter(remaining_qty__gt=0, expiry_date__isnull=False)
+            .select_related("product", "movement")
+            .order_by("expiry_date", "product__name", "pk"))
+    expired = lots.filter(expiry_date__lt=today)
+    upcoming = lots.filter(expiry_date__gte=today, expiry_date__lte=today + timedelta(days=days))
+    return render(request, "inventory/expiry_dashboard.html", {
+        "today": today, "days": days, "expired": expired, "upcoming": upcoming,
+        "expired_units": sum(lot.remaining_qty for lot in expired),
+        "upcoming_units": sum(lot.remaining_qty for lot in upcoming),
+    })
 
 
 @perm_required("stock.view")

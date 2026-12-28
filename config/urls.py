@@ -31,6 +31,7 @@ urlpatterns = [
     path("manage/reconciliation/", recon_views.reconciliation, name="reconciliation"),
     path("manage/refunds/", refund_views.refunds, name="refunds-overview"),
     path("manage/sales-report/", sales_report_views.sales_report, name="sales-report"),
+    path("manage/slow-moving/", sales_report_views.slow_moving_report, name="slow-moving-report"),
     path("manage/sales/", sales_pages.manage_sales, name="manage-sales"),
     path("manage/sales/<int:pk>/", sales_pages.manage_sale_detail, name="manage-sale-detail"),
     path("manage/cashups/", cashup_views.cashups, name="cashups"),
@@ -52,6 +53,7 @@ urlpatterns = [
     path("api/", include("accounts.urls")),
     path("api/pos/", include("tills.urls")),
     path("api/sales/", include("sales.urls")),
+    path("api/customers/", include("customers.urls")),
     path("api/pay/", include("sales.mpesa_urls")),    # Safaricom callbacks
     path("", include("catalog.urls")),
     path("", include("inventory.urls")),

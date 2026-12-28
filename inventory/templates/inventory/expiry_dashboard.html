@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Stock expiry{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Stock expiry</h1><a href="{% url 'stock-list' %}">Back to stock</a></div>
+<p class="sub">Remaining quantities by received batch. Expired stock is listed separately so staff can identify and record it using the existing stock adjustment workflow.</p>
+<form method="get" class="card row noprint">
+  <label for="days">Upcoming window</label>
+  <select id="days" name="days">
+    <option value="7"{% if days == 7 %} selected{% endif %}>7 days</option>
+    <option value="14"{% if days == 14 %} selected{% endif %}>14 days</option>
+    <option value="30"{% if days == 30 %} selected{% endif %}>30 days</option>
+    <option value="60"{% if days == 60 %} selected{% endif %}>60 days</option>
+  </select>
+  <button type="submit">Apply</button>
+</form>
+<section class="card">
+  <h2>Expired · {{ expired_units }} units</h2>
+  <table><thead><tr><th>Product</th><th>SKU</th><th>Expiry date</th><th class="num">Remaining</th></tr></thead><tbody>
+  {% for lot in expired %}<tr><td><a href="{% url 'stock-history' lot.product_id %}">{{ lot.product.name }}</a></td><td>{{ lot.product.sku }}</td><td>{{ lot.expiry_date|date:"d M Y" }}</td><td class="num">{{ lot.remaining_qty }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No expired batches with remaining stock.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="card">
+  <h2>Expiring within {{ days }} days · {{ upcoming_units }} units</h2>
+  <table><thead><tr><th>Product</th><th>SKU</th><th>Expiry date</th><th class="num">Remaining</th></tr></thead><tbody>
+  {% for lot in upcoming %}<tr><td><a href="{% url 'stock-history' lot.product_id %}">{{ lot.product.name }}</a></td><td>{{ lot.product.sku }}</td><td>{{ lot.expiry_date|date:"d M Y" }}</td><td class="num">{{ lot.remaining_qty }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No batches expire within this window.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

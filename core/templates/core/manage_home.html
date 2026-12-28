@@ -149,6 +149,7 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 
 <div class="dash">
     <h1>Dashboard</h1>
+    <p class="sub">Your shop at a glance.</p>
     <p class="sub">Welcome back{% if staff_name %}, {{ staff_name }}{% endif %}. Here&rsquo;s the overview of {{ shop_name }}.</p>
 {% if is_manager %}
 <section class="update-panel" id="desktop-update-panel" aria-live="polite">
@@ -319,7 +320,7 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
             <div class="attn"><p><span class="dot red"></span>{{ low_count }} product{{ low_count|pluralize }} at or below reorder level</p><a href="/manage/stock/?low=1">Reorder</a></div>
             {% endif %}
             {% if imported_inactive_count %}
-            <div class="attn"><p><span class="dot green"></span>{{ imported_inactive_count }} received product{{ imported_inactive_count|pluralize }} need review</p><a href="/manage/products/?imported=1&amp;received=1">Review</a></div>
+            <div class="attn"><p><span class="dot green"></span>{{ imported_inactive_count }} newly received product{{ imported_inactive_count|pluralize }} need{{ imported_inactive_count|pluralize:"s," }} review</p><a href="/manage/products/?imported=1&amp;received=1">Review</a></div>
             {% endif %}
             {% if not refund_count and not pending_receivings and not low_count and not imported_inactive_count %}
             <p class="allgood">All clear. No pending operational alerts.</p>
@@ -383,7 +384,7 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
         <a class="sc" href="/manage/receiving/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.truck }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock receiving</b><small>Record and approve deliveries</small></div></a>
         {% endif %}
         {% if "products.manage" in perms %}
-        <a class="sc" href="/manage/products/?imported=1&amp;received=1"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Product review</b><small>Review newly received products</small></div></a>
+        <a class="sc" href="/manage/products/?imported=1&amp;received=1"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Product review</b><small>Open product review queue</small></div></a>
         {% endif %}
     </div>
 
@@ -401,7 +402,7 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
     </div>
 
     {% if "staff.manage" in perms or is_manager %}
-    <div class="sec"><h2>People and system</h2><span>Shop administration</span></div>
+    <div class="sec"><h2>Staff, roles &amp; settings</h2><span>Shop administration</span></div>
     <div class="shortcuts">
         {% if "staff.manage" in perms %}
         <a class="sc" href="/manage/staff/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Staff management</b><small>Cashiers and supervisors</small></div></a>

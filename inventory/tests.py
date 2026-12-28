@@ -19,10 +19,10 @@ def stock(product):
     return product.stock_qty
 
 
-def receive(user, product, packs, cost_per_pack, packaging=None, **doc):
+def receive(user, product, packs, cost_per_pack, packaging=None, expiry_date=None, **doc):
     r = services.new_receiving(user, **doc)
     services.add_receiving_item(r, user, product=product, packaging=packaging, qty_good=packs, qty_damaged=0,
-                                qty_missing=0, cost_per_pack=Decimal(cost_per_pack))
+                                qty_missing=0, cost_per_pack=Decimal(cost_per_pack), expiry_date=expiry_date)
     return r
 
 
@@ -75,6 +75,22 @@ class ReceivingTests(CatalogCase):
         imported.selling_price = Decimal("3500.00")
         imported.save(update_fields=["active", "selling_price"])
         self.assertNotContains(self.client.get("/manage/"), "newly received product")
+
+    def test_expiry_dashboard_groups_expired_and_upcoming_batches(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        expired_receiving = receive(self.clerk, self.product, 2, "2400", expiry_date=today - timedelta(days=1))
+        services.submit_receiving(expired_receiving.pk, self.clerk)
+        upcoming_receiving = receive(self.clerk, self.product, 3, "2500", expiry_date=today + timedelta(days=10))
+        services.submit_receiving(upcoming_receiving.pk, self.clerk)
+        self.client.force_login(self.manager)
+
+        response = self.client.get("/manage/stock/expiry/?days=14")
+
+        self.assertContains(response, "Expired · 2 units")
+        self.assertContains(response, "Expiring within 14 days · 3 units")
 
     def test_receiving_adds_stock_with_movement_and_lot(self):
         r = receive(self.clerk, self.product, 10, "2400", delivery_note="DN-1", invoice_ref="INV-9")

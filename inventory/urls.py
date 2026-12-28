@@ -12,6 +12,7 @@ urlpatterns = [
     path("manage/stocktaking/new-product/", stocktake_views.stocktake_quick_product,
          name="stocktake-quick-product"),
     path("manage/stock/", views.stock_list, name="stock-list"),
+    path("manage/stock/expiry/", views.expiry_dashboard, name="stock-expiry"),
     path("manage/stock/<int:pk>/", views.stock_history, name="stock-history"),
     path("manage/stock/<int:pk>/adjust/", views.stock_adjust, name="stock-adjust"),
     path("manage/stock/<int:pk>/bottles/", views.bottle_stock, name="bottle-stock"),

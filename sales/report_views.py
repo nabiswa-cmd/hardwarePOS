@@ -3,12 +3,15 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.core.paginator import Paginator
+from django.db.models import Count, Max, Min, Sum
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
 from catalog.services import can_see_cost
 from core.decorators import perm_required
+from catalog.models import Product
+from inventory.models import StockLot
 
 from . import report_export, reporting
 
@@ -100,3 +103,45 @@ def sales_report(request):
             request.GET.get("activity_page"))
         context["activity_page"] = activity_page
     return render(request, "sales/sales_report.html", context)
+
+
+@perm_required("reports.sales.view")
+def slow_moving_report(request):
+    """Current stock with sales frequency and stock age over a selectable period."""
+    try:
+        days = int(request.GET.get("days", "90"))
+    except (TypeError, ValueError):
+        days = 90
+    if days not in (30, 60, 90, 180):
+        days = 90
+    today = timezone.localdate()
+    show_cost = can_see_cost(request.user)
+    since = today - timedelta(days=days - 1)
+    sold = (reporting.SaleItem.objects.filter(sale__status="COMPLETED", sale__completed_at__date__gte=since,
+                                               sale__completed_at__date__lte=today)
+            .values("product_id").annotate(units=Sum("quantity"), transactions=Count("sale_id", distinct=True),
+                                            last_sale=Max("sale__completed_at")))
+    sold_by_product = {row["product_id"]: row for row in sold}
+    oldest_lot_by_product = {}
+    for row in (StockLot.objects.filter(remaining_qty__gt=0).values("product_id")
+                .annotate(first_received=Min("received_at"))):
+        oldest_lot_by_product[row["product_id"]] = row["first_received"]
+    rows = []
+    for product in Product.objects.filter(active=True, stock_qty__gt=0).order_by("name"):
+        activity = sold_by_product.get(product.pk, {})
+        last_sale = activity.get("last_sale")
+        rows.append({
+            "product": product, "units_sold": activity.get("units") or 0,
+            "transactions": activity.get("transactions") or 0, "last_sale": last_sale,
+            "days_since_sale": (today - timezone.localtime(last_sale).date()).days if last_sale else None,
+            "stock_days": ((today - timezone.localtime(oldest_lot_by_product[product.pk]).date()).days
+                           if oldest_lot_by_product.get(product.pk) else None),
+            "stock_value": product.stock_qty * product.avg_cost if show_cost else None,
+        })
+    rows.sort(key=lambda row: (row["units_sold"] > 0, row["units_sold"], row["product"].name.casefold()))
+    return render(request, "sales/slow_moving_report.html", {
+        "rows": rows, "days": days, "since": since, "today": today,
+        "no_sales_count": sum(1 for row in rows if row["transactions"] == 0),
+        "stock_value": sum((row["stock_value"] for row in rows), Decimal("0.00")) if show_cost else None,
+        "show_cost": show_cost,
+    })

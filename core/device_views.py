@@ -191,7 +191,7 @@ def receipt_devices(request):
                         if conflict:
                             error = (
                                 "Each till can be assigned to only one "
-                                "connected device."
+                                "printer agent."
                             )
                         else:
                             device.tills.set(selected_tills)
@@ -226,7 +226,7 @@ def receipt_devices(request):
                 except IntegrityError:
                     error = (
                         "Each till can be assigned to only one "
-                        "connected device."
+                        "printer agent."
                     )
 
                 if not error:
@@ -247,7 +247,7 @@ def receipt_devices(request):
 
                 if receipt_agent.device_is_online(device):
                     error = (
-                        "This device checked in recently. "
+                        "This till checked in recently. "
                         "Refresh the page before removing it."
                     )
                 else:

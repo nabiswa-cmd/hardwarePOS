@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Slow moving stock{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Slow moving stock</h1><a href="{% url 'sales-report' %}">Sales report</a></div>
+<p class="sub">Active products with stock. Sales use completed sale lines for {{ since|date:"d M Y" }} to {{ today|date:"d M Y" }}. Stock age uses the oldest remaining received batch when available.</p>
+<form method="get" class="card row noprint"><label for="days">Sales period</label><select id="days" name="days">
+  <option value="30"{% if days == 30 %} selected{% endif %}>30 days</option><option value="60"{% if days == 60 %} selected{% endif %}>60 days</option>
+  <option value="90"{% if days == 90 %} selected{% endif %}>90 days</option><option value="180"{% if days == 180 %} selected{% endif %}>180 days</option>
+</select><button type="submit">Apply</button></form>
+<p class="sub">{{ no_sales_count }} stocked products with no sales{% if show_cost %} · KES {{ stock_value|floatformat:2 }} current stock value{% endif %}</p>
+<table><thead><tr><th>Product</th><th class="num">In stock</th><th class="num">Units sold</th><th class="num">Transactions</th><th>Last sale</th><th class="num">Days since sale</th><th class="num">Oldest stock (days)</th>{% if show_cost %}<th class="num">Stock value</th>{% endif %}</tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.product.name }}<div class="muted">{{ row.product.sku }}</div></td><td class="num">{{ row.product.stock_qty }}</td><td class="num">{{ row.units_sold }}</td><td class="num">{{ row.transactions }}</td><td>{{ row.last_sale|date:"d M Y H:i"|default:"No sales" }}</td><td class="num">{{ row.days_since_sale|default:"—" }}</td><td class="num">{{ row.stock_days|default:"—" }}</td>{% if show_cost %}<td class="num">{{ row.stock_value|floatformat:2 }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="8" class="muted">No active products currently have stock.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

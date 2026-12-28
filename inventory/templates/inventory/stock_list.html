@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}{% block title %}Stock{% endblock %}
-{% block content %}<div class="page-head"><h1>Stock</h1><a href="{% url 'stocktake-overview' %}">Stock Taking</a></div>
+{% block content %}<div class="page-head"><h1>Stock</h1><div><a href="{% url 'stock-expiry' %}">Expiry batches</a> &middot; <a href="{% url 'stocktake-overview' %}">Stock Taking</a></div></div>
 <p class="sub">{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}{% if show_cost %} &middot; Stock value at cost, including opened bottles: <b>KES {{ value|floatformat:2 }}</b>{% endif %}</p>
 <form method="get" class="card row noprint"><div style="flex:3"><label for="q">Search or scan</label><input id="q" type="search" name="q" value="{{ q }}" data-search data-autofocus data-camera-scan></div>
 <div style="flex:0 0 auto"><label style="color:var(--text)"><input type="checkbox" name="low" value="1"{% if low_only %} checked{% endif %}>Low stock only</label></div><div style="flex:0 0 auto"><button type="submit">Search</button></div></form>

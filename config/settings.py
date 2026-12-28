@@ -84,6 +84,11 @@ DEFAULT_FROM_EMAIL = env(
 EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 30)
 POS_OWNER_EMAIL = env("POS_OWNER_EMAIL", "").strip()
 POS_PUBLIC_URL = env("POS_PUBLIC_URL", "").strip().rstrip("/")
+SMS_PROVIDER = env("SMS_PROVIDER", "").strip()
+SMS_API_URL = env("SMS_API_URL", "").strip()
+SMS_API_KEY = env("SMS_API_KEY", "").strip()
+SMS_SENDER_ID = env("SMS_SENDER_ID", "").strip()
+SMS_TIMEOUT = env_int("SMS_TIMEOUT", 15)
 
 # ---------------------------------------------------------------------------
 # GENERAL
@@ -171,6 +176,7 @@ INSTALLED_APPS = [
     "catalog",
     "inventory",
     "sales",
+    "customers",
     "accounting",
     "k8_intelligence",
 ]

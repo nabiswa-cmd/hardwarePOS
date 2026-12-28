@@ -24,6 +24,16 @@ class SalesReportingTests(SalesCase):
                                               selling_price=D("100"))
         self.today = timezone.localdate()
 
+    def test_slow_moving_report_lists_stock_and_no_sales_by_selected_period(self):
+        self.client.force_login(self.manager)
+
+        response = self.client.get("/manage/slow-moving/?days=60")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "60 days")
+        self.assertContains(response, self.product.name)
+        self.assertContains(response, "No sales")
+
     def sell_partial(self, quantity=2):
         sale, _ = services.add_item(self.cashier, self.shift, selling_unit_id=self.tot.pk, quantity=quantity)
         return services.checkout_cash(self.cashier, self.shift, str(sale.total))

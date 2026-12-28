@@ -62,7 +62,9 @@ def _item_json(item):
 
 def cart_payload(sale):
     if sale is None:
-        return {"id": None, "ref": None, "customer": "", "customer_pin": "", "items": [], "count": 0,
+        return {"id": None, "ref": None, "customer": "", "customer_id": None,
+                "customer_credit_enabled": False, "customer_credit_balance": "0.00", "customer_credit_limit": "0.00",
+                "customer_pin": "", "items": [], "count": 0,
                 "subtotal": "0.00", "discount": "0.00", "total": "0.00", "vat_included": None}
     items = list(sale.items.select_related("product", "product__shelf"))
     vat = None
@@ -71,7 +73,12 @@ def cart_payload(sale):
         _, _, vat_total = tax.summarize(
             (i.product.tax_class, tax.rate_for(i.product.tax_class, shop.vat_standard_rate), i.line_total) for i in items)
         vat = str(vat_total)
+    customer = sale.customer if sale.customer_id else None
     return {"vat_included": vat, "id": sale.pk, "ref": rules.sale_ref(sale.pk), "customer": sale.customer_name,
+            "customer_id": sale.customer_id,
+            "customer_credit_enabled": bool(customer and customer.credit_enabled and customer.status == "ACTIVE"),
+            "customer_credit_balance": str(customer.credit_balance) if customer else "0.00",
+            "customer_credit_limit": str(customer.credit_limit) if customer else "0.00",
             "customer_pin": sale.customer_pin,
             "items": [_item_json(i) for i in items], "count": sum(i.quantity for i in items),
             "subtotal": str(sale.subtotal), "discount": str(sale.discount_total), "total": str(sale.total)}
@@ -167,7 +174,8 @@ def cart_price(request, data, shift):
 @post_json
 @_guard
 def cart_customer(request, data, shift):
-    services.set_customer(request.user, shift, data.get("name"), pin=data.get("pin"))
+    services.set_customer(request.user, shift, data.get("name", ""), pin=data.get("pin"),
+                          customer_id=data.get("customer_id"))
     return _cart(request, shift)
 
 
@@ -234,6 +242,21 @@ def checkout_cash(request, data, shift):
                          "drawer_job_id": drawer.get("print_job_id"),
                          "drawer_status": drawer.get("print_status"),
                          "drawer_note": drawer.get("note", ""),
+                         "etims": sub.status if sub else None, "etims_note": sub.last_error if sub else ""})
+
+
+@login_required_json
+@post_json
+@_guard
+def checkout_credit(request, data, shift):
+    sale = services.checkout_credit(request.user, shift, data.get("customer_id"),
+                                    due_at=data.get("due_at"), approval_token=data.get("approval_token"))
+    sub = etims.submit(sale.pk)
+    etims.submit_pending(3)
+    entry = sale.customer_credit_entries.first()
+    return JsonResponse({"ok": True, "sale_id": sale.pk, "number": sale.number, "total": str(sale.total),
+                         "customer": sale.customer_name, "credit": True,
+                         "due_at": str(entry.due_at or "") if entry else "", "cart": cart_payload(None),
                          "etims": sub.status if sub else None, "etims_note": sub.last_error if sub else ""})
 
 

@@ -110,7 +110,10 @@ class ReceiptPrinterSettingsTests(SalesCase):
 
         response = self.client.get("/api/receipt/printer/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"ok": True, "printer_name": "Shop Receipt Printer"})
+        self.assertEqual(response.json(), {
+            "ok": True, "printer_name": "Shop Receipt Printer",
+            "shared_agent": False, "agent_online": False,
+        })
 
     def test_database_printer_setting_overrides_the_environment_fallback(self):
         settings = ReceiptSettings.load()

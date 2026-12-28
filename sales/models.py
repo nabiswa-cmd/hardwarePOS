@@ -24,6 +24,8 @@ class Sale(models.Model):
     # The supervisor/manager who authorized the POS session. NOT the person who made the sale.
     authorized_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
                                       related_name="sales_authorized")
+    customer = models.ForeignKey("customers.Customer", null=True, blank=True, on_delete=models.PROTECT,
+                                 related_name="sales")
     customer_name = models.CharField(max_length=120, blank=True)
     customer_pin = models.CharField("Customer KRA PIN", max_length=11, blank=True)
     hold_label = models.CharField(max_length=60, blank=True)

@@ -151,7 +151,7 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="delete_device">
           <input type="hidden" name="device_id" value="{{ device.pk }}">
-          <div class="device-actions"><button type="submit">Remove offline device</button></div>
+          <div class="device-actions"><button type="submit">Remove offline printer host</button></div>
         </form>
       {% endif %}
     </section>

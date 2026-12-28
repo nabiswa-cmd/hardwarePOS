@@ -64,10 +64,13 @@ def build_receipt(sale, *, duplicate=False):
                    "quantity": i.quantity, "unit_price": str(i.unit_price), "gross": str(i.gross), "tax_class": i.tax_class,
                    "discount": str(i.discount), "line_total": str(i.line_total)} for i in items],
         "subtotal": str(sale.subtotal), "discount": str(sale.discount_total), "total": str(sale.total),
-        "payments": [{"method": p.get_method_display().upper(), "amount": str(p.amount),
-                      "tendered": str(p.tendered) if p.tendered is not None else None,
-                      "change": str(p.change_given), "reference": p.reference}
-                     for p in sale.payments.all()],
+        "payments": ([{"method": p.get_method_display().upper(), "amount": str(p.amount),
+                       "tendered": str(p.tendered) if p.tendered is not None else None,
+                       "change": str(p.change_given), "reference": p.reference}
+                      for p in sale.payments.all()] or
+                     ([{"method": "CUSTOMER CREDIT", "amount": str(sale.total), "tendered": None,
+                        "change": "0.00", "reference": sale.number}]
+                      if sale.customer_credit_entries.exists() else [])),
         "vat": vat,
         "etims": etims_block,
         "approval_notes": notes,

@@ -17,6 +17,7 @@ urlpatterns = [
     path("held/resume/", views.held_resume, name="sales-held-resume"),
     path("checkout/", views.checkout_any, name="sales-checkout"),
     path("checkout/cash/", views.checkout_cash, name="sales-checkout-cash"),
+    path("checkout/credit/", views.checkout_credit, name="sales-checkout-credit"),
     path("checkout/mpesa/", views.checkout_mpesa, name="sales-checkout-mpesa"),
     path("mpesa/recent/", views.mpesa_recent, name="sales-mpesa-recent"),
     path("mpesa/pull/", views.mpesa_pull, name="sales-mpesa-pull"),

@@ -830,7 +830,7 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
     if (!c.items.length) {
       box.innerHTML = '<div class="empty">Scan a product to start the sale.</div>';
     } else {
-      var h = '<table><thead><tr><th>Product name</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>';
+      var h = '<table><thead><tr><th>Product name</th><th class="num">Quantity</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>';
       c.items.forEach(function (it, i) {
         var sub = [];
         if (it.pack) sub.push(esc(it.pack));
@@ -839,7 +839,7 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
         if (Number(it.discount) > 0) sub.push("Discount -" + fmt(it.discount));
         if (it.price_changed) sub.push("Price changed (list " + fmt(it.list_price) + ")");
         h += '<tr class="' + (i === S.sel ? "sel" : "") + '" data-item-index="' + i + '"><td>' + pic(it, "thumb") + esc(it.name) + (sub.length ? "<small>" + sub.join(" &middot; ") + "</small>" : "") +
-          '</td><td class="num qty"><button type="button" data-step="-1" aria-label="One less">&minus;</button><b>' + it.quantity + '</b><button type="button" data-step="1" aria-label="One more">+</button></td><td class="num">' + fmt(it.unit_price) + '</td><td class="num">' + fmt(it.line_total) + '<button type="button" data-rm aria-label="Remove">&times;</button></td></tr>';
+          '</td><td class="num qty"><button type="button" data-step="-1" aria-label="One less">&minus;</button><b>' + it.quantity + '</b><button type="button" data-step="1" aria-label="One more">+</button></td><td class="num">' + (it.total_volume_ml != null ? fmt(it.total_volume_ml) + ' ml' : '—') + '</td><td class="num">' + fmt(it.unit_price) + '</td><td class="num">' + fmt(it.line_total) + '<button type="button" data-rm aria-label="Remove">&times;</button></td></tr>';
       });
       box.innerHTML = h + "</tbody></table>";
       var row = box.querySelector("tr.sel"); if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
@@ -1285,16 +1285,38 @@ function askApproval(request) {
     d.onKey = function (e) { var o = opts.filter(function (x) { return x[0] === e.key; })[0]; if (o) { e.preventDefault(); closeDialog(d); o[2](); return true; } return false; };
   }
   function customer() {
-    var c = S.cart || {};
+    var c = S.cart || {}, selectedId = c.customer_id || null, timer = null;
     var d = openDialog('<h2>Customer</h2><p class="note">Type the name. Add a KRA PIN only if the customer needs a tax invoice for their business.</p>' +
       '<label>Customer name</label><input id="cu-name" data-first autocomplete="off" value="' + esc(c.customer || "") + '">' +
+      '<ul class="opts" id="cu-results" aria-label="Matching customers"></ul>' +
       '<label>Customer KRA PIN (optional)</label><input id="cu-pin" autocomplete="off" placeholder="A123456789Z" value="' + esc(c.customer_pin || "") + '">' +
       '<div class="err" id="cu-err"></div><div class="btns"><button class="ghost" id="cu-no" type="button">Cancel (Esc)</button><button id="cu-ok" type="button">Save (Enter)</button></div>');
+    function searchCustomers() {
+      var q = $("cu-name").value.trim();
+      if (!q || q.length < 2) { $("cu-results").innerHTML = ""; return; }
+      api("GET", "/api/customers/search/?q=" + encodeURIComponent(q)).then(function (r) {
+        if (!r.ok || S.stack.indexOf(d) < 0) return;
+        $("cu-results").innerHTML = (r.customers || []).map(function (x) {
+          return '<li><button type="button" class="search-result" data-customer-id="' + x.id + '"><span>' + esc(x.name) +
+            (x.phone ? ' <small>' + esc(x.phone) + '</small>' : '') + '</span><small>Balance KES ' + esc(x.credit_balance) +
+            ' · ' + x.loyalty_points + ' points</small></button></li>';
+        }).join("");
+        Array.prototype.forEach.call($("cu-results").querySelectorAll("[data-customer-id]"), function (button) {
+          button.addEventListener("click", function () {
+            selectedId = Number(button.getAttribute("data-customer-id"));
+            $("cu-name").value = button.querySelector("span").childNodes[0].textContent.trim();
+            $("cu-results").innerHTML = "";
+          });
+        });
+      });
+    }
     var go = function () {
-      api("POST", "/api/sales/cart/customer/", { name: $("cu-name").value, pin: $("cu-pin").value }).then(function (r) {
+      api("POST", "/api/sales/cart/customer/", { name: $("cu-name").value, customer_id: selectedId,
+        pin: $("cu-pin").value }).then(function (r) {
         if (r.ok) { setCart(r.cart); closeDialog(d); } else $("cu-err").textContent = r.error || "Not saved.";
       });
     };
+    $("cu-name").addEventListener("input", function () { selectedId = null; window.clearTimeout(timer); timer = window.setTimeout(searchCustomers, 180); });
     $("cu-ok").onclick = go; $("cu-no").onclick = function () { closeDialog(d); };
     d.onKey = function (e) { if (e.key === "Enter") { e.preventDefault(); go(); return true; } return false; };
   }
@@ -1441,7 +1463,8 @@ function askApproval(request) {
         '"' + (m.enabled ? "" : " disabled") + ' aria-label="Choose ' + esc(m.label) + ' payment"><span class="pm-label">' + pmIcon(m.code) + '<b>' + (i + 1) + ". " + esc(m.label) +
         '</b></span><span><span class="method-desktop">' + (m.enabled ? "Press " + (i + 1) : "Not available") +
         '</span><span class="method-touch">' + (m.enabled ? "Tap to choose" : "Not available") + "</span></span></button></li>";
-    }).join("") + '</ul><div class="btns">' + (staged ? '<button class="ghost" id="py-clr" type="button">Start over (C)</button>' : "") +
+    }).join("") + '</ul>' + (c.customer_credit_enabled && !staged ? '<div class="btns" style="justify-content:flex-start"><button class="ghost" id="py-credit" type="button">Charge to customer credit</button></div>' : "") +
+      '<div class="btns">' + (staged ? '<button class="ghost" id="py-clr" type="button">Start over (C)</button>' : "") +
       '<button class="ghost" id="py-no" type="button">Back (Esc)</button><button id="py-ok" data-first type="button">Cash (Enter)</button></div>');
     function pick(i) {
       var m = ms[i]; if (!m || !m.enabled) return;
@@ -1461,6 +1484,17 @@ function askApproval(request) {
     });
     $("py-ok").onclick = function () { pick(0); }; $("py-no").onclick = function () { closeDialog(d); };
     if ($("py-clr")) $("py-clr").onclick = clear;
+    if ($("py-credit")) $("py-credit").onclick = function () {
+      var due = window.prompt("Credit due date (YYYY-MM-DD). Leave blank if no deadline is set.", "");
+      if (due === null) return;
+      closeDialog(d, false);
+      S.busy = true;
+      api("POST", "/api/sales/checkout/credit/", { customer_id: c.customer_id, due_at: due }).then(function (r) {
+        S.busy = false;
+        if (!r.ok) { say(r.error || "Credit checkout failed.", "err"); payment(); return; }
+        saleDone(r);
+      });
+    };
     d.onKey = function (e) {
       if (e.key === "Enter") { e.preventDefault(); pick(0); return true; }
       if (staged && (e.key === "c" || e.key === "C")) { e.preventDefault(); clear(); return true; }
@@ -1499,7 +1533,7 @@ function askApproval(request) {
   function saleDone(r) {
     S.tender = null; setCart(r.cart); S.sel = -1; S.lastSale = r.sale_id;
     toDisplay({ type: "done", total: r.total, change: r.change });
-    var change = Number(r.change);
+    var change = Number(r.change || 0);
     if (Number(r.cash) > 0) {
       var t = $("totals"); t.className = "panel done";
       $("t-total").textContent = fmt(change); document.querySelector("#totals .grandlbl").textContent = "Change due (KES)";
@@ -1508,7 +1542,9 @@ function askApproval(request) {
     var how = [];
     if (Number(r.mpesa) > 0) how.push("M-PESA " + fmt(r.mpesa) + (r.references && r.references.length ? " (" + r.references.join(", ") + ")" : ""));
     if (Number(r.cash) > 0) how.push("Cash " + fmt(r.cash));
-    var note = "Sale " + r.number + " complete. Paid by " + how.join(" + ") + "." + (change > 0 ? " Change " + fmt(change) + "." : "") + (r.customer ? " Customer: " + r.customer + "." : "");
+    var note = r.credit ? "Sale " + r.number + " recorded to customer credit." :
+      "Sale " + r.number + " complete. Paid by " + how.join(" + ") + "." + (change > 0 ? " Change " + fmt(change) + "." : "");
+    note += (r.customer ? " Customer: " + r.customer + "." : "");
     if (r.etims === "SUBMITTED") note += " eTIMS signed.";
     else if (r.etims === "PENDING") note += " eTIMS signature pending (will retry). " + (r.etims_note || "");
     else if (r.etims === "REJECTED") note += " eTIMS REJECTED: tell the manager. " + (r.etims_note || "");
