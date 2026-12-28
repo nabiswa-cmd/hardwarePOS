@@ -805,7 +805,27 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
       esc(it.stock) + " " + esc(it.base_unit || "units") + " remaining");
     row.innerHTML = pic(it, "") + '<div><div class="pn">' + esc(it.name) + '</div><div class="ps">' + sub.join(" &middot; ") + "</div></div>";
   }
+  /* ---------- customer display (second screen on this till) ---------- */
+  var displayChannel = null;
+  function toDisplay(message) {
+    if (!window.BroadcastChannel || !S.cfg) return;
+    if (!displayChannel) {
+      displayChannel = new BroadcastChannel("pos-display-" + S.cfg.till_number);
+      displayChannel.onmessage = function (e) { if (e.data && e.data.type === "hello") sendDisplayCart(); };
+    }
+    displayChannel.postMessage(message);
+  }
+  function sendDisplayCart() {
+    var c = S.cart || { items: [] };        // only what the customer may see: no names, PINs or stock
+    toDisplay({ type: "cart", cart: { discount: c.discount, vat: c.vat_included, total: c.total,
+      items: (c.items || []).map(function (it) {
+        return { name: it.name, quantity: it.quantity, price: it.unit_price, discount: it.discount, amount: it.line_total };
+      }) } });
+  }
+  window.addEventListener("pagehide", function () { toDisplay({ type: "clear" }); });
+
   function renderCart() {
+    sendDisplayCart();
     var c = S.cart || { items: [] }, box = $("cartbox");
     if (!c.items.length) {
       box.innerHTML = '<div class="empty">Scan a product to start the sale.</div>';
@@ -1478,6 +1498,7 @@ function askApproval(request) {
   }
   function saleDone(r) {
     S.tender = null; setCart(r.cart); S.sel = -1; S.lastSale = r.sale_id;
+    toDisplay({ type: "done", total: r.total, change: r.change });
     var change = Number(r.change);
     if (Number(r.cash) > 0) {
       var t = $("totals"); t.className = "panel done";
@@ -1898,6 +1919,7 @@ function askApproval(request) {
       '<span>' + (S.cfg.unrestricted_selling ? "Turn unrestricted selling OFF" : "Enable unrestricted selling") +
       '</span><kbd>' + (S.cfg.unrestricted_selling ? "ON" : "OFF") + '</kbd></button>');
     items.push('<button type="button" class="ghost" data-more-action="lock"><span>Lock POS and sleep</span><kbd>Ctrl+Alt+L</kbd></button>');
+    items.push('<button type="button" class="ghost" data-more-action="display"><span>Customer display</span><kbd>Second screen</kbd></button>');
     items.push('<button type="button" class="ghost" data-more-action="theme"><span>Switch theme</span><kbd>Alt+T</kbd></button>');
     items.push('<button type="button" class="ghost" data-more-action="stocktaking"><span>Stock taking</span><kbd>Count stock</kbd></button>');
     var d = openDialog('<div class="dlg-head"><h2>More POS actions</h2><button class="ghost dlg-close" id="more-close" type="button" data-first>Close</button></div>' +
@@ -1909,6 +1931,7 @@ function askApproval(request) {
         closeDialog(d, false);
         if (action === "lock") lockPos();
         else if (action === "unrestricted") unrestrictedSelling();
+        else if (action === "display") window.open("/pos/display/", "pos-customer-display", "popup,width=900,height=650");
         else if (action === "theme") {
           var themeButton = document.querySelector("[data-theme-toggle]");
           if (themeButton) themeButton.click();
@@ -2017,6 +2040,7 @@ function askApproval(request) {
         if (!r.ok) { say(r.error || "Could not shut down this till.", "err"); return; }
         var till = S.cfg.till_number, screen = document.createElement("div");
         S.stack.push({});
+        toDisplay({ type: "clear" });
         window.addEventListener("keydown", function (e) { if (e.key !== "Tab" && e.key !== "Enter") e.preventDefault(); e.stopImmediatePropagation(); }, true);
         screen.className = "off-screen";
         screen.innerHTML = '<h1>POS is off</h1><p>The till is locked. You can now close this window or switch off the computer.</p><button type="button">Turn POS on</button>';

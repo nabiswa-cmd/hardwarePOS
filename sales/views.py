@@ -257,6 +257,8 @@ def _queue_drawer_kick_if_needed(sale, requested_by):
 
 
 def _queue_receipt_if_needed(request, sale, requested_by, payload, duplicate):
+    if not sale.till.server_printing:
+        return {}                                       # normal printing: the till screen prints it
     desktop = request.headers.get("X-WinesPOS-Client") == "desktop"
     if desktop and not printing.receipt_agent_device_enabled_for_till(sale.till_id):
         return {}

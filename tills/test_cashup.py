@@ -33,6 +33,11 @@ def count_of(amount):
 
 @override_settings(MPESA=CFG)
 class CashupBase(SalesCase):
+    def refund_approval(self, refund):
+        items = list(refund.items.select_related("sale_item").order_by("sale_item__product_id", "id"))
+        detail = refunds._refund_approval_snapshot(refund, items, {})
+        return self.approval("refund", refunds.ref(refund.pk), detail=detail)
+
     def cash_sale(self, qty=1):
         self.scan(qty=qty)
         return services.checkout_cash(self.cashier, self.shift, str(3500 * qty))
@@ -74,7 +79,7 @@ class CloseTests(CashupBase):
         sale = services.checkout_cash(self.cashier, self.shift, "7000")
         item = sale.items.get()
         r = refunds.request_refund(self.cashier, self.shift, sale.pk, [{"item_id": item.pk, "quantity": 1}], "Faulty bottle", "CASH")
-        refunds.approve_refund(self.cashier, r.pk, approval_token=self.approval("refund", refunds.ref(r.pk)))
+        refunds.approve_refund(self.cashier, r.pk, approval_token=self.refund_approval(r))
         refunds.pay_cash(self.cashier, self.shift, r.pk)
         snap = cashup.snapshot(self.shift)
         self.assertEqual((snap["cash_refunds"], snap["expected_cash"]), (D("3500.00"), D("8500.00")))   # 5000+7000-3500

@@ -11,6 +11,9 @@ class Till(models.Model):
     name = models.CharField(max_length=40)
     active = models.BooleanField(default=True)
     local_server_urls = models.JSONField(default=list, blank=True)
+    server_printing = models.BooleanField(
+        default=True,
+        help_text="On: receipts go to the server printer or till agent. Off: normal browser printing.")
 
     class Meta:
         ordering = ["number"]

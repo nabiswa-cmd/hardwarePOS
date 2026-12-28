@@ -10,6 +10,14 @@
 </form>
 <nav class="report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a class="btn ghost" href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}">{{ label }}</a>{% endfor %}</nav>
 <p class="muted">Report period: {{ day_from|date:"d M Y" }} to {{ day_to|date:"d M Y" }}.</p>
+<p><a class="btn ghost" href="?from={{ day_from|date:'Y-m-d' }}&amp;to={{ day_to|date:'Y-m-d' }}&amp;csv=1">Download for Excel (CSV)</a></p>
+
+<h2>Payments on sales (before refunds)</h2>
+<div style="overflow-x:auto"><table>
+  <thead><tr><th>Method</th><th>Payments</th><th>KES</th></tr></thead>
+  <tbody>{% for p in payments %}<tr><td>{{ p.method }}</td><td>{{ p.count }}</td><td>{{ p.total }}</td></tr>
+  {% empty %}<tr><td colspan="3">No payments in this period.</td></tr>{% endfor %}</tbody>
+</table></div>
 
 <h2>Sales trends</h2>
 <div class="grid report-charts">

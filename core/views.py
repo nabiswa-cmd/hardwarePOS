@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from sales import printing
 from sales.models import ReceiptPrintJob
+from tills.models import Till
 
 from . import audit
 from . import receipt_agent
@@ -96,7 +97,22 @@ def printer_settings(request):
     error = ""
     saved = False
 
-    if request.method == "POST":
+    tills = list(Till.objects.filter(active=True))
+
+    if request.method == "POST" and request.POST.get("form") == "tills":
+        chosen = set(request.POST.getlist("server_printing"))
+        for till in tills:
+            wanted = str(till.pk) in chosen
+            if till.server_printing != wanted:
+                till.server_printing = wanted
+                till.save(update_fields=["server_printing"])
+                audit.record(
+                    "settings.till_print_mode_changed", actor=request.user, object_type="till",
+                    object_ref=till.number, previous={"server_printing": not wanted},
+                    new={"server_printing": wanted}, ip=client_ip(request),
+                )
+        saved = True
+    elif request.method == "POST":
         requested_printer = request.POST.get("printer_name", "").strip()
         if not discovery_error and requested_printer and requested_printer not in printers:
             error = "Choose one of the printers detected on this computer."
@@ -118,6 +134,7 @@ def printer_settings(request):
             saved = True
 
     response = render(request, "core/printer_settings.html", {
+        "tills": tills,
         "printers": printers,
         "selected_printer": selected_printer,
         "environment_printer": environment_printer,

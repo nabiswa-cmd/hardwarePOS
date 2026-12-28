@@ -408,6 +408,31 @@ def main(argv=None):
         def __init__(self, parent=None, update_callback=None):
             super().__init__(parent)
             self.update_callback = update_callback
+            self._display_view = None
+
+        def createWindow(self, window_type):
+            """Open the customer display on the second screen. Only the sales screen may open it."""
+            if args.mode != "pos" or self.url().path() != "/pos/sell/":
+                return None
+
+            view = QWebEngineView()
+            view.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)
+            view.setPage(LockedPage(view))
+            view.setWindowTitle("Customer display")
+            view.resize(900, 650)
+            screens = QApplication.screens()
+
+            if len(screens) > 1:
+                view.setGeometry(screens[1].availableGeometry())
+                view.showFullScreen()
+            else:
+                view.show()
+
+            if self._display_view is not None:
+                self._display_view.close()
+
+            self._display_view = view
+            return view.page()
 
         def acceptNavigationRequest(
             self,

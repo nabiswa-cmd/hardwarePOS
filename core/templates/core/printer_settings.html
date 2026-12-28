@@ -46,6 +46,19 @@
     {% endif %}
   </section>
 
+  <section class="printer-settings-card" style="margin-top:16px">
+    <h2>Printing mode for each till</h2>
+    <p class="help">Ticked: server printing (the server printer or the till's printer agent). Unticked: normal printing from the till itself (a print dialog in a web browser; the assigned printer in the Windows POS app). This applies to receipts and refund slips. The cash drawer is not affected.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="form" value="tills">
+      {% for till in tills %}
+      <label><input type="checkbox" role="switch" name="server_printing" value="{{ till.pk }}"{% if till.server_printing %} checked{% endif %}> {{ till.name }}: server printing</label>
+      {% empty %}<p class="help">No active tills yet.</p>{% endfor %}
+      <div class="printer-settings-actions"><button type="submit">Save printing mode</button></div>
+    </form>
+  </section>
+
   <p class="printer-settings-note">A printer attached to a separate till cannot be detected by the server's browser. Pair that Windows till in <a href="/manage/devices/">Printers &amp; scanners</a> to select from the queues it reports.</p>
 </div>
 {% endblock %}

@@ -42,7 +42,10 @@ class ProfitCase(SalesCase):
         item = sale.items.get()
         r = refunds.request_refund(self.cashier, self.shift, sale.pk,
                                    [{"item_id": item.pk, "quantity": qty, "restock": restock}], "Customer returned it", "CASH")
-        refunds.approve_refund(self.cashier, r.pk, approval_token=self.approval("refund", refunds.ref(r.pk)))
+        items = list(r.items.select_related("sale_item").order_by("sale_item__product_id", "id"))
+        detail = refunds._refund_approval_snapshot(r, items, {})
+        refunds.approve_refund(self.cashier, r.pk,
+                               approval_token=self.approval("refund", refunds.ref(r.pk), detail=detail))
         return r
 
     def partial_sale(self, *, volume="30", price="100", qty=2):
@@ -58,7 +61,10 @@ class ProfitCase(SalesCase):
         r = refunds.request_refund(self.cashier, self.shift, sale.pk,
                                    [{"item_id": item.pk, "quantity": qty, "restock": restock}],
                                    "Customer returned it", "CASH")
-        refunds.approve_refund(self.cashier, r.pk, approval_token=self.approval("refund", refunds.ref(r.pk)))
+        items = list(r.items.select_related("sale_item").order_by("sale_item__product_id", "id"))
+        detail = refunds._refund_approval_snapshot(r, items, {})
+        refunds.approve_refund(self.cashier, r.pk,
+                               approval_token=self.approval("refund", refunds.ref(r.pk), detail=detail))
         return r
 
     def spend(self, amount, **kw):

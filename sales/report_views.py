@@ -3,13 +3,14 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
 from catalog.services import can_see_cost
 from core.decorators import perm_required
 
-from . import reporting
+from . import report_export, reporting
 
 MOVEMENT_PAGE_SIZE = 50
 
@@ -28,6 +29,11 @@ def sales_report(request):
     day_from = _day(request.GET.get("from"), day_to.replace(day=1))
     if day_from > day_to:
         day_from = day_to
+
+    if request.GET.get("csv"):
+        response = HttpResponse(report_export.csv_for(day_from, day_to), content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="sales-{day_from.isoformat()}-to-{day_to.isoformat()}.csv"'
+        return response
 
     start_of_week = today - timedelta(days=today.weekday())
     start_of_last_week = start_of_week - timedelta(days=7)
@@ -74,6 +80,7 @@ def sales_report(request):
 
     context = {
         "r": report, "day_from": day_from, "day_to": day_to,
+        "payments": report_export.payments_by_method(day_from, day_to),
         "today": today, "presets": presets,
         "daily_chart": chart_days, "product_chart": products_chart,
         "chart_start": chart_start,
