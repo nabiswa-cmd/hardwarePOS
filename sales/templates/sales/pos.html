@@ -9,10 +9,13 @@
 <link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}?v=20261209-2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261209-1">
-<meta name="theme-color" content="#fbe9dd">
+<meta name="theme-color" content="#fff1eb">
 <script>
 document.documentElement.setAttribute("data-theme", "light");
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261209-2">
 <script src="{% static 'core/posloader.js' %}?v=20261209-2"></script>
 <script src="{% static 'core/camscan.js' %}?v=20261209-1"></script>
@@ -31,7 +34,7 @@ document.documentElement.setAttribute("data-theme", "light");
   --pay:#2d7a58; --pay-hi:#37926a; --danger:#d9707a; --danger-soft:rgba(217,112,122,.12);
   --ok:#5fc194; --bad:#ff808b;
   --shadow:0 28px 70px rgba(0,0,0,.55);
-  --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sans:"DM Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   /* names the logic script and shared stylesheets still use */
   --line-strong:var(--line2); --glass:var(--surface2); --glass-hi:var(--surface3); --panel2:var(--surface2);
@@ -40,13 +43,13 @@ document.documentElement.setAttribute("data-theme", "light");
   color-scheme:dark;
 }
 [data-theme="light"]{
-  --bg:#e5e7ea; --surface:#ffffff; --surface2:#f2f3f5; --surface3:#e6e8ec;
-  --line:#d8dbe0; --line2:#b9bec6;
-  --text:#171a1f; --muted:#5b6470;
-  --accent:#8c6b2c; --accent-ink:#ffffff; --accent-soft:rgba(140,107,44,.11);
+  --bg:#fff1eb; --surface:#fffaf7; --surface2:#fff0ec; --surface3:#ffe5df;
+  --line:#f2d7d3; --line2:#e9beb8;
+  --text:#541921; --muted:#815b5c;
+  --accent:#a00034; --accent-ink:#ffffff; --accent-soft:rgba(160,0,52,.12);
   --pay:#23694a; --pay-hi:#2b7d59; --danger:#b4343f; --danger-soft:rgba(180,52,63,.08);
   --ok:#23724f; --bad:#b4343f;
-  --shadow:0 28px 70px rgba(20,28,40,.25);
+  --shadow:0 12px 24px -10px rgba(70,43,139,.23);
   color-scheme:light;
 }
 
@@ -312,7 +315,7 @@ td button[data-rm]:hover{background:var(--danger-soft);color:var(--danger)}
 .theme-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
 .swatch{width:17px;height:17px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
 .swatch.brass{background:#c9aa6b}.swatch.ocean{background:#55b8df}
-.swatch.forest{background:#91c47a}.swatch.light{background:linear-gradient(135deg,#f4f5f7 50%,#8c6b2c 50%)}
+.swatch.forest{background:#91c47a}.swatch.light{background:#f4f5f7}
 /* ---------- dialogs (built by the logic script) ---------- */
 .veil{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,7,9,.66)}
 .dlg{width:min(580px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:26px;background:var(--surface);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);color:var(--text)}
@@ -520,31 +523,31 @@ body.pos{background:#eaf0f6}
   #quick-products>.quick-product>img{flex-basis:92px!important;height:92px!important;min-height:92px!important;max-height:92px!important}
   .order-head{margin:-10px -10px 0}.tools{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-body.pos{padding:0;background:#f1f5fa}
+body.pos{padding:0;background:#fff1eb}
 .work{margin:0;width:100%;border:0;border-radius:0;box-shadow:none}
 .bar{margin:0;width:100%;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:none}
 /* Three-layer clay treatment for POS product, cart, dialog, and action cards. */
 body.pos{
-  --cl-01-bg:#fbe9dd;--cl-01-clay:#ffad99;--cl-01-shade:rgba(203,95,75,.38);
-  --cl-01-light:rgba(255,245,238,.92);--cl-01-ink:#55342e;
+  --cl-01-bg:#fff1eb;--cl-01-clay:#fffaf7;--cl-01-shade:rgba(159,40,45,.24);
+  --cl-01-light:rgba(255,255,255,.96);--cl-01-ink:#541921;
 }
 @supports (color:oklch(.9 .02 40)){
   body.pos{
-    --cl-01-bg:oklch(.94 .028 60);
-    --cl-01-shade:color-mix(in oklch,var(--cl-01-clay) 55%,oklch(.42 .12 30));
-    --cl-01-light:oklch(.99 .03 50/.92);--cl-01-ink:oklch(.31 .05 30);
+    --cl-01-bg:oklch(.97 .018 45);
+    --cl-01-shade:rgba(159,40,45,.24);
+    --cl-01-light:oklch(1 0 0/.96);--cl-01-ink:oklch(.3 .07 20);
   }
 }
 body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-user,#quick-cats button,.methods .k,.tools .k){
-  background:var(--cl-01-clay);color:var(--cl-01-ink);border:0;border-radius:18px;
+  background:#fffaf7;color:var(--cl-01-ink);border:0;border-radius:18px;
   box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light);
 }
 body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-user,#quick-cats button,.methods .k,.tools .k):hover{
   transform:none;border:0;
-  box-shadow:0 14px 24px -10px var(--cl-01-shade),inset 0 -8px 14px -8px var(--cl-01-shade),inset 0 10px 16px -6px var(--cl-01-light);
+  box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light);
 }
-.quick-product:hover,.quick-product:focus-visible{border:0;box-shadow:0 14px 24px -10px var(--cl-01-shade),inset 0 -8px 14px -8px var(--cl-01-shade),inset 0 10px 16px -6px var(--cl-01-light)}
-#quick-cats button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+.quick-product:hover,.quick-product:focus-visible{border:0;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+#quick-cats button[aria-pressed="true"]{background:#ff594e;color:#fff;box-shadow:0 8px 18px rgba(116,0,26,.24)}
 </style>
 </head>
 

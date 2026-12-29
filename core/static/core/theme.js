@@ -1,88 +1,41 @@
 
 /* =========================================================
-   K8 SYSTEMS POS — THEME AND UI BEHAVIOUR
-   Light / dark theme, responsive tables and notifications
+   K8 SYSTEMS POS — FIXED LIGHT UI BEHAVIOUR
+   Responsive tables and notifications
    ========================================================= */
 
 (function () {
     "use strict";
 
-    var KEY = "pos-theme";
     var root = document.documentElement;
+    var themeKey = "pos-theme";
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem(themeKey); } catch (error) {}
+    root.setAttribute("data-theme", savedTheme === "dark" ? "dark" : "light");
 
-    /* ---------- Theme storage ---------- */
-
-    function readTheme() {
-        try {
-            return localStorage.getItem(KEY);
-        } catch (error) {
-            return null;
-        }
+    function applyTheme(theme) {
+        var value = theme === "dark" ? "dark" : "light";
+        root.setAttribute("data-theme", value);
+        if (document.body) document.body.setAttribute("data-theme", value);
+        try { localStorage.setItem(themeKey, value); } catch (error) {}
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+            var isDark = value === "dark";
+            var label = isDark ? "Switch to light mode" : "Switch to dark mode";
+            button.setAttribute("aria-label", label);
+            button.setAttribute("title", label);
+            button.setAttribute("aria-pressed", String(isDark));
+        });
     }
-
-    function writeTheme(value) {
-        try {
-            localStorage.setItem(KEY, value);
-        } catch (error) {
-            /* Continue working when browser storage is unavailable. */
-        }
-    }
-
-    function applyTheme(value) {
-        var theme = value === "dark" ? "dark" : "light";
-
-        root.setAttribute("data-theme", theme);
-
-        return theme;
-    }
-
-    /* Apply the saved theme before the page is displayed. */
-    var savedTheme = readTheme();
-
-    applyTheme(
-        savedTheme === "dark" || savedTheme === "light"
-            ? savedTheme
-            : "light"
-    );
-
-    /* ---------- Theme toggle ---------- */
 
     function initialiseThemeToggle() {
-        var buttons = document.querySelectorAll("[data-theme-toggle]");
-
-        function updateButtons() {
-            var currentTheme = root.getAttribute("data-theme");
-            var isLight = currentTheme === "light";
-
-            buttons.forEach(function (button) {
-                var label = isLight
-                    ? "Switch to dark mode"
-                    : "Switch to light mode";
-
-                button.setAttribute("aria-label", label);
-                button.setAttribute("title", label);
-                button.setAttribute("aria-pressed", isLight ? "true" : "false");
-            });
-        }
-
-        buttons.forEach(function (button) {
-            if (button.dataset.themeInitialised === "true") {
-                return;
-            }
-
+        applyTheme(root.getAttribute("data-theme"));
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+            if (button.dataset.themeInitialised === "true") return;
             button.dataset.themeInitialised = "true";
-
             button.addEventListener("click", function () {
-                var current = root.getAttribute("data-theme");
-                var next = current === "light" ? "dark" : "light";
-
-                applyTheme(next);
-                writeTheme(next);
-                updateButtons();
+                applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
             });
         });
-
-        updateButtons();
     }
 
     /* ---------- Mobile responsive tables ---------- */

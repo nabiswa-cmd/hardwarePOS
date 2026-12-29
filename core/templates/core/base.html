@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbe9dd">
+<meta name="theme-color" content="#fff1eb">
 <meta name="color-scheme" content="light dark">
 
 <title>{% block title %}Workspace{% endblock %} | K8 Systems POS</title>
@@ -16,14 +16,14 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261229-4">
+<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261229-9">
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261217-2">
 <link rel="stylesheet" href="{% static 'core/premium.css' %}?v=20261217-2">
 <link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261217-2">
 
-<script src="{% static 'core/theme.js' %}"></script>
+<script src="{% static 'core/theme.js' %}?v=20261229-10"></script>
 <script src="{% static 'core/posloader.js' %}?v=20261209-2"></script>
 <script src="{% static 'core/camscan.js' %}?v=20261217-2"></script>
 <script src="{% static 'core/pwa.js' %}" defer></script>
@@ -31,26 +31,33 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-    /* Fixed coral clay palette */
-    --sb:#fbe9dd; --sb-2:#ffad99; --sb-text:#55342e; --sb-muted:#946b60;
-    --accent:#ffad99; --accent-ink:#55342e;
-    --primary:#bd5d4c; --primary-ink:#fff;
+    /* Fixed cream, burgundy, coral, and orange workspace palette */
+    --sb:#79001e; --sb-2:#79001e; --sb-text:#fff5f0; --sb-muted:#eac6c7;
+    --accent:#ff6256; --accent-ink:#fff;
+    --primary:#a00034; --primary-ink:#fff;
+    --btn:#f36b22; --btn-hi:#df5714; --btn-fg:#fff;
+    --link:#a00034; --link-hi:#79001e; --gold:#f36b22; --copper:#f36b22;
 
     --k8-sidebar-width:256px;
     --k8-header-height:64px;
-    --k8-sans:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+    --k8-sans:"DM Sans","Segoe UI",system-ui,sans-serif;
 
-    --bg:#f5f6f6; --surface:#fff; --panel:#f1f4f3;
-    --text:#12211f; --muted:#6b7b78; --line:#e4e9e8;
+    --bg:#fff1eb; --surface:#fffaf7; --panel:#fff0ec;
+    --text:#541921; --muted:#815b5c; --line:#f2d7d3;
     --danger:#dc3545; --ok:#16a34a; --warn:#f59e0b;
-    --shadow:0 1px 2px rgba(10,30,28,.04),0 6px 20px rgba(10,30,28,.05);
-    --radius:14px;
+    --shadow:0 12px 24px -10px rgba(159,40,45,.22);
+    --radius:20px;
 }
 
 [data-theme="dark"]{
-    --bg:#0c1514; --surface:#131f1e; --panel:#1a2928;
-    --text:#e9f1ef; --muted:#93a8a4; --line:#253634;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+    --sb:#70001c;--sb-2:#70001c;--sb-text:#fff2f2;--sb-muted:#e6aebc;
+    --accent:#ff4f64;--accent-ink:#fff;--primary:#ff4f64;--primary-ink:#fff;
+    --btn:#ff6a22;--btn-hi:#ef5214;--btn-fg:#fff;--link:#ff7542;--link-hi:#ff9a71;
+    --bg:#100006;--surface:#260812;--panel:#350d1c;
+    --text:#fff3f2;--muted:#dcb9c1;--line:#5a1e34;
+    --shadow:0 22px 40px -10px rgba(0,0,0,.5);
+    --cl-01-bg:#100006;--cl-01-clay:#2a0b15;--cl-01-shade:rgba(0,0,0,.5);
+    --cl-01-light:rgba(255,130,150,.11);--cl-01-ink:#fff3f2;--cl-01-mut:#dcb9c1;
 }
 [data-theme="dark"] .brand-mark{filter:brightness(1.08)}
 
@@ -144,10 +151,11 @@ body.has-shell header.topbar{
 }
 .icon-btn{
     width:40px;height:40px;flex:0 0 40px;display:inline-flex;align-items:center;justify-content:center;
-    color:var(--text);background:transparent;border:1px solid transparent;border-radius:10px;
+    color:var(--primary);background:#fff;border:1px solid #eee9fa;border-radius:50%;
+    box-shadow:0 7px 16px -10px rgba(67,43,139,.48);
     cursor:pointer;position:relative;text-decoration:none;
 }
-.icon-btn:hover{background:var(--panel)}
+.icon-btn:hover{background:#fff0ec}
 .icon-btn .badge{
     position:absolute;top:7px;right:7px;min-width:9px;height:9px;border-radius:9px;
     background:var(--danger);border:2px solid var(--surface);
@@ -159,10 +167,11 @@ body.has-shell header.topbar{
 .hsearch label{position:relative;display:block}
 .hsearch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);width:17px;height:17px}
 .hsearch input{
-    width:100%;height:40px;padding:0 14px 0 38px;color:var(--text);background:var(--bg);
-    border:1px solid var(--line);border-radius:10px;outline:none;
+    width:100%;height:40px;padding:0 14px 0 38px;color:var(--text);background:#fff;
+    border:1px solid #f2d7d3;border-radius:999px;outline:none;
+    box-shadow:0 7px 16px -10px rgba(159,40,45,.32);
 }
-.hsearch input:focus{background:var(--surface);border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent)}
+.hsearch input:focus{background:#fffaf7;border-color:#eab8b3;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent),0 7px 16px -10px rgba(159,40,45,.32)}
 .hsearch input::placeholder{color:var(--muted)}
 .tools{display:flex;align-items:center;gap:4px;margin-left:auto}
 .hsearch+.tools{margin-left:0}
@@ -181,11 +190,17 @@ body.has-shell header.topbar{
 
 .user-btn{
     display:flex;align-items:center;gap:10px;height:44px;margin-left:6px;padding:0 8px 0 12px;
-    color:var(--text);background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;cursor:pointer;text-align:left;
+    color:var(--text);background:#fffaf7;border:1px solid #f2d7d3;border-radius:999px;
+    box-shadow:0 7px 16px -10px rgba(159,40,45,.32);cursor:pointer;text-align:left;
 }
 .avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-weight:800;font-size:13px}
 .user-btn b{display:block;font-size:13px;font-weight:700;line-height:1.15}
 .user-btn small{display:block;font-size:11px;color:var(--muted)}
+[data-theme="dark"] body.has-shell .topbar{background:#1b0610;border-bottom-color:#4d172c}
+[data-theme="dark"] body.has-shell .icon-btn,[data-theme="dark"] body.has-shell .user-btn,
+[data-theme="dark"] body.has-shell .hsearch input{background:#2b0b18;border-color:#5a1e34;color:#fff3f2;box-shadow:0 8px 20px -12px rgba(0,0,0,.7)}
+[data-theme="dark"] body.has-shell .hsearch input:focus{background:#310d1b;border-color:#a52a4b}
+[data-theme="dark"] body.has-shell .menu-list a:hover,[data-theme="dark"] body.has-shell .menu-list button:hover{background:#3b1020}
 .menu-list a,.menu-list button{
     display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;color:var(--text);
     background:transparent;border:0;border-radius:9px;text-decoration:none;cursor:pointer;font-size:13px;font-weight:600;text-align:left;
@@ -386,6 +401,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     {% endif %}
 
     <div class="tools">
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+            <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg>
+            <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
         <a class="icon-btn" href="{% if 'stock.view' in perms %}/manage/stock/?low=1{% else %}/manage/{% endif %}" aria-label="Alerts" title="Alerts">
             <svg class="i" viewBox="0 0 24 24"><path d="{{ icons.bell }}"/></svg>
             {% if low_count or refund_count or pending_receivings %}<span class="badge"></span>{% endif %}

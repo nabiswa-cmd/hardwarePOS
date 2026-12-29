@@ -1,11 +1,11 @@
 /* Glass skin for the Django admin (managers only). Square corners. */
-@import url("theme.css?v=20261229-4");
-:root,html[data-theme]{--primary:var(--wine);--secondary:#171717;--accent:var(--muted);--primary-fg:#fff;
+@import url("theme.css?v=20261229-9");
+:root,html[data-theme]{--primary:#a00034;--secondary:#171717;--accent:#ff6256;--primary-fg:#fff;
   --body-fg:var(--text);--body-bg:transparent;--body-quiet-color:var(--muted);--header-color:var(--text);--header-branding-color:var(--text);
   --header-bg:var(--glass);--header-link-color:var(--text);--breadcrumbs-fg:var(--muted);--breadcrumbs-link-fg:var(--text);--breadcrumbs-bg:var(--th);
-  --link-fg:var(--link);--link-hover-color:var(--link-hi);--link-selected-fg:var(--link);--hairline-color:var(--line);--border-color:var(--line);
+  --link-fg:#a00034;--link-hover-color:#79001e;--link-selected-fg:#a00034;--hairline-color:var(--line);--border-color:var(--line);
   --darkened-bg:var(--th);--selected-bg:var(--nav-on);--selected-row:var(--nav-on);
-  --button-fg:var(--btn-fg);--button-bg:var(--btn);--button-hover-bg:var(--btn-hi);--default-button-bg:var(--btn);--default-button-hover-bg:var(--btn-hi);
+  --button-fg:#fff;--button-bg:#f36b22;--button-hover-bg:#df5714;--default-button-bg:#f36b22;--default-button-hover-bg:#df5714;
   --close-button-bg:#555;--close-button-hover-bg:#777;--object-tools-fg:var(--btn-fg);--object-tools-bg:var(--btn);--object-tools-hover-bg:var(--btn-hi);
   --error-fg:var(--bad)}
 body{font-family:var(--sans)}
@@ -63,3 +63,34 @@ body.admin-nav-icons-only .main.shifted > #nav-sidebar + .content{max-width:calc
   .button,input[type=submit],input[type=button],a.button{min-height:44px}
   input[type=date],input[type=datetime-local]{max-width:100%}
 }
+/* Cream and burgundy admin surfaces shared with the manager workspace. */
+#container{background:#fff1eb}
+body{background:#fff1eb;color:#541921}
+#header{background:#fffaf7;border:0;box-shadow:0 4px 16px rgba(110,30,32,.07)}
+#branding h1,#site-name a:link,#site-name a:visited{font-family:var(--sans);color:#541921}
+#user-tools{color:#815b5c}
+#user-tools a,.breadcrumbs a{color:#a00034}
+.breadcrumbs{background:#fffaf7;color:#815b5c;border:0}
+#content{color:#541921}
+#content h1{color:#541921}
+#nav-sidebar{background:#79001e;border:0;color:#fff5f0}
+#nav-sidebar #nav-filter{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;color:#fff}
+#nav-sidebar #nav-filter::placeholder{color:#eac6c7}
+#nav-sidebar .module caption{color:#eac6c7;background:transparent}
+#nav-sidebar .admin-nav-entry{color:#fff5f0;border-radius:13px}
+#nav-sidebar .admin-nav-entry-icon{color:#ffd9d2}
+#nav-sidebar .admin-nav-entry:hover{background:rgba(255,255,255,.12);color:#fff}
+#nav-sidebar .current-model .admin-nav-entry{background:#ff594e;color:#fff;box-shadow:0 8px 18px rgba(116,0,26,.24)}
+#nav-sidebar .current-model .admin-nav-entry-icon{color:#fff}
+#nav-sidebar .admin-nav-mode{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#fff}
+#nav-sidebar .admin-nav-mode:hover{background:rgba(255,255,255,.18)}
+#nav-sidebar .module caption .admin-nav-section-toggle{color:#dec1ff}
+#nav-sidebar .module caption .admin-nav-section-toggle:hover{color:#fff;background:rgba(255,255,255,.12)}
+.module,#changelist-filter,.results,#content-main .module,#content-related .module{background:#fffaf7;color:#541921;border:0;border-radius:20px;box-shadow:0 22px 40px -10px rgba(159,40,45,.24),inset 0 -16px 26px -10px rgba(159,40,45,.24),inset 0 18px 26px -8px rgba(255,255,255,.96)}
+#nav-sidebar .module{background:transparent;border:0;border-radius:0;box-shadow:none}
+.module h2,.module caption,.inline-group h2{background:#fffaf7;color:#541921;border:0;border-bottom:1px solid #f2d7d3}
+thead th{background:#ffe5df;color:#541921}
+tbody tr:nth-child(even){background:#fff8f5}
+tbody tr:hover{background:#fff0ec}
+.button.default,input[type=submit].default,.submit-row input.default{background:#f36b22;color:#fff}
+.button.default:hover,input[type=submit].default:hover,.submit-row input.default:hover{background:#df5714}
