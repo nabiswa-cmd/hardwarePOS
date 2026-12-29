@@ -1,7 +1,7 @@
 
 /* =========================================================
    K8 SYSTEMS POS — FIXED LIGHT UI BEHAVIOUR
-   Responsive tables and notifications
+   Persistent light/dark theme, responsive tables and notifications
    ========================================================= */
 
 (function () {

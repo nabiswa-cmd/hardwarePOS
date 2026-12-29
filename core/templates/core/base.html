@@ -49,16 +49,18 @@
     --radius:20px;
 }
 
-[data-theme="dark"]{
+:root[data-theme="dark"]{
     --sb:#70001c;--sb-2:#70001c;--sb-text:#fff2f2;--sb-muted:#e6aebc;
     --accent:#ff4f64;--accent-ink:#fff;--primary:#ff4f64;--primary-ink:#fff;
     --btn:#ff6a22;--btn-hi:#ef5214;--btn-fg:#fff;--link:#ff7542;--link-hi:#ff9a71;
-    --bg:#100006;--surface:#260812;--panel:#350d1c;
-    --text:#fff3f2;--muted:#dcb9c1;--line:#5a1e34;
-    --shadow:0 22px 40px -10px rgba(0,0,0,.5);
-    --cl-01-bg:#100006;--cl-01-clay:#2a0b15;--cl-01-shade:rgba(0,0,0,.5);
-    --cl-01-light:rgba(255,130,150,.11);--cl-01-ink:#fff3f2;--cl-01-mut:#dcb9c1;
+    --bg:#1c0d12;--surface:#421925;--panel:#51202e;
+    --text:#fff4f1;--muted:#e7c8cd;--line:#79364a;
+    --shadow:0 22px 40px -10px rgba(0,0,0,.4);
+    --cl-01-bg:#1c0d12;--cl-01-clay:#421925;--cl-01-shade:rgba(0,0,0,.4);
+    --cl-01-light:rgba(255,150,165,.15);--cl-01-ink:#fff4f1;--cl-01-mut:#e7c8cd;
+    color-scheme:dark;
 }
+:root[data-theme="light"]{color-scheme:light}
 [data-theme="dark"] .brand-mark{filter:brightness(1.08)}
 
 /* Legacy variable aliases so existing manager pages keep working */
@@ -201,6 +203,10 @@ body.has-shell header.topbar{
 [data-theme="dark"] body.has-shell .hsearch input{background:#2b0b18;border-color:#5a1e34;color:#fff3f2;box-shadow:0 8px 20px -12px rgba(0,0,0,.7)}
 [data-theme="dark"] body.has-shell .hsearch input:focus{background:#310d1b;border-color:#a52a4b}
 [data-theme="dark"] body.has-shell .menu-list a:hover,[data-theme="dark"] body.has-shell .menu-list button:hover{background:#3b1020}
+[data-theme="dark"] body.has-shell main th{background:#42101e;color:#fff3f2}
+[data-theme="dark"] body.has-shell main tbody tr:nth-child(even){background:#260812}
+[data-theme="dark"] body.has-shell main tbody tr:hover{background:#360d1c}
+[data-theme="dark"] body.has-shell main input:not([type=checkbox]):not([type=radio]),[data-theme="dark"] body.has-shell main select,[data-theme="dark"] body.has-shell main textarea{background:#1b0610;color:#fff3f2;border-color:#5a1e34}
 .menu-list a,.menu-list button{
     display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;color:var(--text);
     background:transparent;border:0;border-radius:9px;text-decoration:none;cursor:pointer;font-size:13px;font-weight:600;text-align:left;

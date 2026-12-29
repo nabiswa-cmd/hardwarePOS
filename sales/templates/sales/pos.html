@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261209-1">
 <meta name="theme-color" content="#fff1eb">
 <script>
-document.documentElement.setAttribute("data-theme", "light");
+try { document.documentElement.setAttribute("data-theme", localStorage.getItem("pos-theme") === "dark" ? "dark" : "light"); }
+catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,12 +28,12 @@ document.documentElement.setAttribute("data-theme", "light");
    Layout: [ header ] / [ category rail | product grid | order panel ] / [ status bar ]
    ===================================================================== */
 :root{
-  --bg:#0f1114; --surface:#16191d; --surface2:#1d2126; --surface3:#272c33;
-  --line:#2a2f36; --line2:#3b424b;
-  --text:#ebe9e4; --muted:#8e959e;
-  --accent:#c9aa6b; --accent-ink:#17130a; --accent-soft:rgba(201,170,107,.13);
-  --pay:#2d7a58; --pay-hi:#37926a; --danger:#d9707a; --danger-soft:rgba(217,112,122,.12);
-  --ok:#5fc194; --bad:#ff808b;
+  --bg:#100006; --surface:#260812; --surface2:#350d1c; --surface3:#421020;
+  --line:#5a1e34; --line2:#762640;
+  --text:#fff3f2; --muted:#dcb9c1;
+  --accent:#ff4f64; --accent-ink:#fff; --accent-soft:rgba(255,79,100,.15);
+  --pay:#ff6a22; --pay-hi:#ef5214; --danger:#ff4f64; --danger-soft:rgba(255,79,100,.14);
+  --ok:#72c88a; --bad:#ff8794;
   --shadow:0 28px 70px rgba(0,0,0,.55);
   --sans:"DM Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
@@ -49,7 +50,7 @@ document.documentElement.setAttribute("data-theme", "light");
   --accent:#a00034; --accent-ink:#ffffff; --accent-soft:rgba(160,0,52,.12);
   --pay:#23694a; --pay-hi:#2b7d59; --danger:#b4343f; --danger-soft:rgba(180,52,63,.08);
   --ok:#23724f; --bad:#b4343f;
-  --shadow:0 12px 24px -10px rgba(70,43,139,.23);
+  --shadow:0 12px 24px -10px rgba(159,40,45,.22);
   color-scheme:light;
 }
 
@@ -413,16 +414,16 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
 
 /* ---------- Quick sell / scan refresh: bright retail counter ---------- */
 [data-theme="light"]{
-  --bg:#f1f5fa;--surface:#fff;--surface2:#eef3fa;--surface3:#e3eaf3;
-  --line:#d9e2ee;--line2:#c4d0df;--text:#172235;--muted:#627187;
-  --accent:#087d36;--accent-ink:#fff;--accent-soft:#e3f6e9;
-  --pay:#07883c;--pay-hi:#069849;--danger:#d92d3a;--danger-soft:#fff0f1;
-  --ok:#07883c;--bad:#c62838;--shadow:0 12px 34px rgba(28,48,75,.10);
+  --bg:#fff1eb;--surface:#fffaf7;--surface2:#fff0ec;--surface3:#ffe5df;
+  --line:#f2d7d3;--line2:#e9beb8;--text:#541921;--muted:#815b5c;
+  --accent:#a00034;--accent-ink:#fff;--accent-soft:rgba(160,0,52,.12);
+  --pay:#f36b22;--pay-hi:#df5714;--danger:#c20a45;--danger-soft:#ffe5e2;
+  --ok:#38864c;--bad:#c20a45;--shadow:0 12px 24px -10px rgba(159,40,45,.22);color-scheme:light;
 }
-body.pos{background:#eaf0f6}
+body.pos{background:#fff1eb}
 .work{margin:0;border:0;border-radius:0;overflow:hidden;box-shadow:none}
 .toolbar{gap:10px;padding:8px 12px;background:var(--surface)}
-.menu-trigger{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);border-color:#b9e6c6;color:var(--accent)}
+.menu-trigger{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);border-color:#f2d7d3;color:var(--accent)}
 .menu-trigger:hover,.menu-trigger[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .brand{gap:8px}.brand img{width:34px;height:34px;border:1px solid var(--line);border-radius:10px}.brand b{display:block;font-size:17px;color:#182237}
 .pos-tabs{background:#edf2fa;border-color:#dce4ef;border-radius:11px}
@@ -548,6 +549,93 @@ body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-use
 }
 .quick-product:hover,.quick-product:focus-visible{border:0;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 #quick-cats button[aria-pressed="true"]{background:#ff594e;color:#fff;box-shadow:0 8px 18px rgba(116,0,26,.24)}
+[data-theme="dark"] body.pos{--bg:#1c0d12;--surface:#421925;--surface2:#51202e;--surface3:#622b3a;--line:#79364a;--line2:#91485b;--text:#fff4f1;--muted:#e7c8cd;--accent:#ff5368;--accent-ink:#fff;--accent-soft:rgba(255,83,104,.15);--pay:#ff762b;--pay-hi:#ed5c1c;--danger:#ff5368;--danger-soft:rgba(255,83,104,.14);--ok:#84cf98;--bad:#ff8794;--cl-01-bg:#1c0d12;--cl-01-clay:#421925;--cl-01-shade:rgba(0,0,0,.4);--cl-01-light:rgba(255,150,165,.15);--cl-01-ink:#fff4f1;color-scheme:dark;background:#1c0d12;color:#fff4f1}
+[data-theme="dark"] body.pos .work,[data-theme="dark"] body.pos .toolbar,[data-theme="dark"] body.pos .bar,[data-theme="dark"] body.pos .left,[data-theme="dark"] body.pos .right{background:#2a1019;color:#fff4f1;border-color:#79364a}
+[data-theme="dark"] body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-user,#quick-cats button,.methods .k,.tools .k){background:#421925;color:#fff4f1;border-color:#79364a;box-shadow:0 22px 40px -10px rgba(0,0,0,.4),inset 0 -16px 26px -10px rgba(0,0,0,.4),inset 0 18px 26px -8px rgba(255,150,165,.15)}
+[data-theme="dark"] body.pos :is(#scan,#quick-search,.dlg input,.dlg select,.dlg textarea){background:#2a1019;color:#fff4f1;border-color:#79364a}
+[data-theme="dark"] body.pos #quick-cats{background:#2a1019;border-color:#79364a}
+[data-theme="dark"] body.pos #quick-cats button[aria-pressed="true"]{background:#ff5368;color:#fff}
+/* Fixed quick-sell tracks keep every product card the same size, regardless of its name or details. */
+#quick-products{grid-auto-rows:156px;align-content:start}
+#quick-products>.quick-product{display:grid;grid-template-rows:78px 30px 14px 14px;align-content:space-between;align-self:stretch;height:156px;min-height:156px;gap:4px}
+#quick-products>.quick-product>img{width:100%!important;height:78px!important;min-height:78px!important;max-height:78px!important}
+#quick-products>.quick-product>.qp-name{height:30px;min-height:30px;max-height:30px;align-self:center}
+#quick-products>.quick-product>.qp-meta{height:14px;min-height:14px;max-height:14px;line-height:14px;white-space:nowrap;overflow:hidden}
+#quick-products>.quick-product>.qp-meta>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){#quick-products{grid-auto-rows:170px}#quick-products>.quick-product{height:170px;min-height:170px;grid-template-rows:92px 30px 14px 14px}#quick-products>.quick-product>img{height:92px!important;min-height:92px!important;max-height:92px!important}}
+/* Clay surfaces extend through every dialog, including M-PESA payment and confirmation flows. */
+body.pos .dlg{background:var(--cl-01-clay);border:0;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+body.pos .dlg :is(input,select,textarea,button){transition:background-color .16s ease,box-shadow .16s ease;border-radius:12px;box-shadow:0 12px 22px -12px var(--cl-01-shade),inset 0 -7px 13px -9px var(--cl-01-shade),inset 0 7px 12px -7px var(--cl-01-light)}
+body.pos .dlg :is(input,select,textarea):focus{box-shadow:0 12px 22px -12px var(--cl-01-shade),inset 0 -7px 13px -9px var(--cl-01-shade),inset 0 7px 12px -7px var(--cl-01-light)}
+body.pos .dlg button:hover{filter:none;box-shadow:0 15px 24px -11px var(--cl-01-shade),inset 0 -7px 13px -9px var(--cl-01-shade),inset 0 7px 12px -7px var(--cl-01-light)}
+body.pos #quick-products>.quick-product{transition:background-color .18s ease,box-shadow .18s ease,border-color .18s ease,color .18s ease}
+body.pos #quick-products>.quick-product:hover{background:#fff3f0;box-shadow:0 24px 42px -12px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+[data-theme="dark"] body.pos #quick-products>.quick-product:hover{background:#4c202c;box-shadow:0 24px 42px -12px rgba(0,0,0,.4),inset 0 -16px 26px -10px rgba(0,0,0,.4),inset 0 18px 26px -8px rgba(255,150,165,.15)}
+/* M-PESA has a dedicated split window; payment handlers remain attached to the original IDs. */
+body.pos .dlg.mp-payment-window{width:min(1160px,calc(100vw - 36px));height:min(820px,calc(100dvh - 36px));max-height:calc(100dvh - 36px);padding:0;overflow:hidden;border:0;border-radius:26px;background:#fff4ed;box-shadow:0 30px 70px -28px rgba(79,0,11,.48),inset 0 -15px 24px -18px rgba(79,0,11,.2),inset 0 12px 20px -15px #fff;color:#4f000b}
+body.pos .mp-window{display:grid;grid-template-columns:minmax(245px,29%) minmax(0,1fr);height:100%;min-height:0;overflow:hidden;border-radius:inherit;background:#fff4ed}
+body.pos .mp-brand{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:26px 20px 20px;background:linear-gradient(155deg,#79001f 0%,#4f000b 78%);color:#fff8f4}
+body.pos .mp-brand::before,body.pos .mp-brand::after{content:"";position:absolute;z-index:-1;left:-28%;bottom:-13%;width:165%;height:47%;border-radius:58% 42% 0 0 / 35% 46% 0 0;transform:rotate(-10deg);pointer-events:none}
+body.pos .mp-brand::before{bottom:-18%;background:#720026;opacity:.92}body.pos .mp-brand::after{left:4%;bottom:-24%;width:126%;height:39%;background:linear-gradient(125deg,#ce4257,#ff7f51 66%,#ff9b54);opacity:.9;transform:rotate(-18deg)}
+body.pos .mp-brand-head{display:flex;align-items:center;gap:10px;align-self:stretch;z-index:1}
+body.pos .mp-k8-mark{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:15px;background:#fff6ef;color:#720026;font-size:25px;font-weight:850;letter-spacing:-.09em;box-shadow:0 16px 24px -16px rgba(0,0,0,.7),inset 0 -6px 10px -9px #720026,inset 0 7px 10px -8px #fff}
+body.pos .mp-k8-name{font-size:16px;font-weight:750;line-height:1.15}body.pos .mp-k8-sub{margin-top:4px;color:#f2c7c3;font-size:10px}
+body.pos .mp-brand-logos{z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;margin:35px 0 0}
+body.pos .mp-safaricom-logo{display:block;width:min(184px,80%);height:38px;object-fit:contain;padding:6px 12px;border-radius:13px;background:#fffaf6;box-shadow:0 14px 24px -18px #000,inset 0 -5px 10px -9px #720026,inset 0 6px 9px -8px #fff}
+body.pos .mp-brand-rule{width:74%;height:1px;background:rgba(255,246,239,.3)}
+body.pos .mp-brand-mpesa{display:block;width:min(205px,90%);height:66px;object-fit:contain;padding:8px 12px;border-radius:16px;background:#fffaf6;box-shadow:0 16px 26px -18px #000,inset 0 -7px 12px -10px #720026,inset 0 7px 12px -9px #fff}
+body.pos .mp-brand-tagline{z-index:1;margin:14px 0 0;color:#fff1e9;font-size:12px;letter-spacing:.035em}
+body.pos .mp-phone-art{z-index:1;position:relative;width:148px;height:235px;margin:auto 0 14px;display:grid;place-items:center}
+body.pos .mp-phone{position:relative;width:119px;height:205px;padding:9px;border:4px solid #f8ddd5;border-radius:25px;background:linear-gradient(145deg,#fffaf7,#f5cfc7);box-shadow:0 24px 34px -17px rgba(0,0,0,.7),inset 0 -9px 12px -11px #720026,inset 0 8px 11px -10px #fff}
+body.pos .mp-phone-screen{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:15px;background:#fff8f3;color:#720026;box-shadow:inset 0 0 0 1px rgba(114,0,38,.08)}
+body.pos .mp-phone-speaker{position:absolute;top:10px;left:50%;width:34px;height:5px;transform:translateX(-50%);border-radius:99px;background:#bb8c8e}
+body.pos .mp-phone-check{width:54px;height:54px;display:grid;place-items:center;border-radius:19px;background:#43b02a;color:#fff;font-size:31px;font-weight:800;box-shadow:0 16px 24px -14px rgba(25,104,20,.7),inset 0 -8px 12px -9px #166c19,inset 0 7px 10px -8px #fff}
+body.pos .mp-phone-screen b{font-size:13px}body.pos .mp-phone-screen small{font-size:10px;color:#7e5c5c}
+body.pos .mp-phone-badge{position:absolute;right:-4px;bottom:25px;width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#ff9b54;color:#4f000b;font-size:18px;font-weight:800;box-shadow:0 16px 25px -15px #000,inset 0 -7px 10px -9px #9b341b,inset 0 7px 10px -8px #fff}
+body.pos .mp-brand-foot{z-index:1;color:#f2c7c3;text-align:center;font-size:11px;line-height:1.6}
+body.pos .mp-form-panel{display:flex;flex-direction:column;min-width:0;min-height:0;padding:23px 28px 19px;background:#fff4ed}
+body.pos .mp-form-head{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:0 0 16px;border-bottom:1px solid rgba(114,0,38,.12)}
+body.pos .mp-form-logo{width:49px;height:49px;display:grid;place-items:center;flex:0 0 49px;padding:6px;border-radius:16px;background:#fff9f4;box-shadow:0 18px 28px -19px rgba(79,0,11,.5),inset 0 -7px 12px -10px rgba(114,0,38,.3),inset 0 7px 11px -9px #fff}
+body.pos .mp-form-logo img{width:100%;height:100%;object-fit:contain}
+body.pos .mp-form-head-copy{min-width:0;flex:1}body.pos .mp-form-head h2{margin:0!important;color:#4f000b;font:750 21px/1.2 var(--sans)!important;letter-spacing:-.025em}
+body.pos .mp-form-head p{margin:4px 0 0;color:#815b5c;font-size:12px}
+body.pos .mp-close{width:39px;min-height:39px!important;height:39px;padding:0!important;border-radius:14px!important;background:#fff7f1!important;color:#720026!important;font-size:21px!important;line-height:1;box-shadow:0 12px 20px -15px rgba(79,0,11,.5),inset 0 -5px 9px -9px #720026,inset 0 6px 9px -8px #fff!important}
+body.pos .mp-scroll-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 3px 12px 1px;scrollbar-color:#ce4257 #f7e2da;scrollbar-width:thin}
+body.pos .mp-payment-summary{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:99px;padding:16px 19px;border-radius:18px;background:#ffe8df;box-shadow:0 20px 30px -22px rgba(79,0,11,.42),inset 0 -10px 15px -13px rgba(114,0,38,.32),inset 0 10px 15px -13px #fff}
+body.pos .mp-payment-summary::after{content:"";position:absolute;z-index:-1;right:-5%;bottom:-82%;width:43%;height:160%;border-radius:58% 42% 0 0 / 66% 70% 0 0;background:#ff9b54;opacity:.5;transform:rotate(-12deg);pointer-events:none}
+body.pos .mp-summary-label{color:#815b5c;font-size:12px;font-weight:650}body.pos .mp-summary-value{margin-top:5px;color:#4f000b;font-size:clamp(25px,3vw,34px);font-weight:820;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+body.pos .mp-summary-state{max-width:230px;color:#6b3a3d;font-size:12px;line-height:1.45}
+body.pos .mp-section{margin-top:13px;padding:14px;border-radius:16px;background:#fff9f5;box-shadow:0 18px 28px -23px rgba(79,0,11,.42),inset 0 -8px 13px -12px rgba(114,0,38,.3),inset 0 8px 13px -11px #fff}
+body.pos .mp-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+body.pos .mp-section-title{margin:0;color:#4f000b;font-size:14px;font-weight:750}body.pos .mp-section-copy{margin:3px 0 0;color:#815b5c;font-size:11px}
+body.pos .mp-sync-note{margin:0;color:#815b5c;font-size:11px;line-height:1.4}
+body.pos .mp-pull-btn{min-height:35px!important;padding:0 12px!important;border-radius:11px!important;background:#fff2eb!important;color:#720026!important;font-size:11px!important;white-space:nowrap;box-shadow:0 12px 20px -15px rgba(79,0,11,.46),inset 0 -5px 9px -9px #720026,inset 0 5px 9px -8px #fff!important}
+body.pos #mp-list{display:grid;gap:7px;max-height:145px;overflow:auto;margin:0;padding:0;list-style:none}
+body.pos #mp-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 10px;border-radius:12px;background:#fff2eb;color:#4f000b;font-size:11px;line-height:1.4;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+body.pos #mp-list li>span:first-child{min-width:0;overflow-wrap:anywhere}body.pos #mp-list li>span:last-child{flex:0 0 auto;text-align:right;font-weight:700}body.pos #mp-list li.off{color:#815b5c}
+body.pos #mp-list li[style*="outline"]{outline:2px solid #ce4257!important;outline-offset:1px}
+body.pos .mp-field-grid{display:grid;grid-template-columns:1fr auto;align-items:end;gap:9px}
+body.pos .mp-form-panel .mp-section label{margin:9px 0 5px;color:#815b5c;font-size:11px;font-weight:650}
+body.pos .mp-form-panel .mp-section input{min-height:41px;padding:0 12px;border:0;border-radius:12px;background:#fff4ed;color:#4f000b;box-shadow:0 14px 22px -18px rgba(79,0,11,.48),inset 0 -7px 11px -10px rgba(114,0,38,.35),inset 0 7px 11px -9px #fff}
+body.pos .mp-form-panel .mp-section input:focus{outline:2px solid rgba(206,66,87,.45);outline-offset:1px;box-shadow:0 14px 22px -18px rgba(79,0,11,.48),inset 0 -7px 11px -10px rgba(114,0,38,.35),inset 0 7px 11px -9px #fff}
+body.pos .mp-form-panel .mp-section button{min-height:40px!important;padding:0 14px!important;border-radius:12px!important;box-shadow:0 15px 22px -16px rgba(79,0,11,.46),inset 0 -8px 12px -10px rgba(79,0,11,.32),inset 0 8px 12px -10px rgba(255,255,255,.8)!important}
+body.pos #mp-code-find{background:#720026!important;color:#fff8f4!important}body.pos #mp-send-stk{background:#43b02a!important;color:#fff!important}body.pos #mp-send-stk:disabled{opacity:.5;cursor:not-allowed}
+body.pos #mp-found,body.pos #mp-stk{margin:7px 0 0;color:#815b5c;font-size:11px}body.pos #mp-err{min-height:0;margin:6px 0 0;font-size:12px}
+body.pos .mp-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;padding-top:12px;border-top:1px solid rgba(114,0,38,.12)}
+body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btns{margin:0;gap:9px}body.pos .mp-actions button{min-height:42px!important;padding:0 16px!important;border-radius:13px!important}body.pos .mp-actions #mp-ok{background:#720026;color:#fff8f4}
+[data-theme="dark"] body.pos .dlg.mp-payment-window,[data-theme="dark"] body.pos .mp-window,[data-theme="dark"] body.pos .mp-form-panel{background:#2a1019;color:#fff4f1}
+[data-theme="dark"] body.pos .mp-brand{background:linear-gradient(155deg,#85002d 0%,#4f000b 78%)}
+[data-theme="dark"] body.pos .mp-form-head{border-bottom-color:rgba(255,220,220,.12)}
+[data-theme="dark"] body.pos .mp-form-head h2,[data-theme="dark"] body.pos .mp-section-title,[data-theme="dark"] body.pos .mp-summary-value{color:#fff4f1}
+[data-theme="dark"] body.pos .mp-form-head p,[data-theme="dark"] body.pos .mp-summary-label,[data-theme="dark"] body.pos .mp-summary-state,[data-theme="dark"] body.pos .mp-section-copy,[data-theme="dark"] body.pos .mp-sync-note,[data-theme="dark"] body.pos #mp-found,[data-theme="dark"] body.pos #mp-stk,[data-theme="dark"] body.pos .mp-actions-hint,[data-theme="dark"] body.pos .mp-form-panel .mp-section label{color:#e7c8cd}
+[data-theme="dark"] body.pos .mp-payment-summary{background:#51202e;box-shadow:0 20px 30px -22px rgba(0,0,0,.5),inset 0 -10px 15px -13px rgba(0,0,0,.4),inset 0 10px 15px -13px rgba(255,150,165,.16)}
+[data-theme="dark"] body.pos .mp-section{background:#421925;box-shadow:0 18px 28px -23px rgba(0,0,0,.55),inset 0 -8px 13px -12px rgba(0,0,0,.4),inset 0 8px 13px -11px rgba(255,150,165,.14)}
+[data-theme="dark"] body.pos #mp-list li{background:#51202e;color:#fff4f1;box-shadow:inset 0 1px 0 rgba(255,200,200,.08)}[data-theme="dark"] body.pos #mp-list li.off{color:#e7c8cd}
+[data-theme="dark"] body.pos .mp-form-panel .mp-section input{background:#2a1019;color:#fff4f1;box-shadow:0 14px 22px -18px rgba(0,0,0,.55),inset 0 -7px 11px -10px rgba(0,0,0,.4),inset 0 7px 11px -9px rgba(255,150,165,.14)}
+[data-theme="dark"] body.pos .mp-pull-btn,[data-theme="dark"] body.pos .mp-close{background:#51202e!important;color:#fff4f1!important}[data-theme="dark"] body.pos .mp-actions{border-top-color:rgba(255,220,220,.12)}
+@media(max-width:760px){body.pos .dlg.mp-payment-window{width:min(620px,calc(100vw - 18px));height:calc(100dvh - 18px);max-height:calc(100dvh - 18px);border-radius:20px}body.pos .mp-window{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto}body.pos .mp-brand{min-height:96px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:12px 14px;text-align:left}body.pos .mp-brand-head{align-self:center}body.pos .mp-k8-mark{width:36px;height:36px;flex-basis:36px;border-radius:12px;font-size:21px}body.pos .mp-k8-name{font-size:13px}body.pos .mp-k8-sub{font-size:9px}body.pos .mp-brand-logos{flex-direction:row;justify-content:flex-end;gap:7px;margin:0}body.pos .mp-brand-rule,body.pos .mp-brand-tagline,body.pos .mp-phone-art{display:none}body.pos .mp-safaricom-logo{width:88px;height:29px;padding:5px 7px}body.pos .mp-brand-mpesa{width:100px;height:37px;padding:4px 6px}body.pos .mp-brand-foot{align-self:center;font-size:9px;line-height:1.35}body.pos .mp-form-panel{padding:14px 15px 12px}body.pos .mp-form-head{padding-bottom:11px}body.pos .mp-scroll-body{padding-top:11px}body.pos .mp-payment-summary{min-height:82px;padding:13px}body.pos .mp-section{margin-top:10px;padding:11px}body.pos .mp-actions-hint{display:none}}
+@media(max-width:440px){body.pos .mp-brand{grid-template-columns:1fr auto}body.pos .mp-brand-foot{display:none}body.pos .mp-brand-logos{gap:5px}body.pos .mp-safaricom-logo{width:76px}body.pos .mp-brand-mpesa{width:86px}body.pos .mp-form-head h2{font-size:18px!important}body.pos .mp-form-logo{width:43px;height:43px;flex-basis:43px}body.pos .mp-field-grid{grid-template-columns:1fr}body.pos .mp-field-grid button{width:100%}body.pos .mp-actions{align-items:stretch}body.pos .mp-actions .btns{flex:1}body.pos .mp-actions button{flex:1 1 auto!important;padding:0 10px!important}}
+@media(prefers-reduced-motion:reduce){body.pos .mp-form-panel :is(input,button){transition:none!important}}
 </style>
 </head>
 
@@ -761,6 +849,7 @@ body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-use
   <a id="local-fallback-link" class="pill bad" href="/offline/" hidden>Local connection options</a>
   <span id="clock"></span>
   <button type="button" id="pwa-install" class="ghost" data-pwa-install hidden>Install</button>
+  <button type="button" class="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><svg class="ic i-moon"><use href="#i-moon"/></svg><svg class="ic i-sun"><use href="#i-sun"/></svg></button>
   <button type="button" id="power" title="Shut down the POS"><svg class="ic"><use href="#i-power"/></svg>Power</button>
   <kbd id="helpkey" hidden>F1</kbd>
 </div>
@@ -1677,25 +1766,33 @@ function askApproval(request) {
     var t = tender(), rows = [], idx = 0, poller = null, stkTimer = null, pullTimer = null, pulling = false, codeFilter = "", mcfg = S.cfg.mpesa || {};
     var left0 = leftC(); if (left0 <= 0) { say("Nothing is left to pay.", "err"); return; }
     var whole = left0 % 100 === 0 ? String(left0 / 100) : (left0 / 100).toFixed(2);
-    var d = openDialog('<h2 class="pm-label">' + PM_ICON.MPESA + 'M-PESA payment</h2><div class="grandlbl">' + (left0 === t.total ? "Total payable" : "Still to pay") + ' (KES)</div><div class="grand" style="text-align:left">' + money(left0) + "</div>" +
-      (mcfg.till_capture ? "" : '<p class="err">M-PESA capture is not set up on this shop yet. Ask the manager.</p>') +
-      '<ul class="opts" id="mp-list"></ul>' +
-      '<div class="note" id="mp-sync"></div>' +
-      '<div class="btns" style="justify-content:flex-start"><button class="ghost" id="mp-pull" type="button">Get latest payments</button></div>' +
-      '<label for="mp-code">Or find it by M-PESA code</label>' +
-      '<input id="mp-code" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="e.g. SGL1ABC23D or ABC23D">' +
-      '<div class="btns" style="justify-content:flex-start"><button class="ghost" id="mp-code-find" type="button">Search M-PESA code</button></div>' +
-      '<div class="note" id="mp-found"></div>' +
-      "<label>Or send a payment request to the customer's phone</label>" +
-      '<input id="mp-phone" inputmode="tel" autocomplete="off" placeholder="0712 345 678"' + (mcfg.stk ? "" : " disabled") + ">" +
-      '<label>Amount to request (KES, whole shillings)</label><input id="mp-amt" inputmode="decimal" autocomplete="off" value="' + whole + '"' + (mcfg.stk ? "" : " disabled") + ">" +
-      '<div class="btns" style="justify-content:flex-start"><button id="mp-send-stk" type="button"' + (mcfg.stk ? "" : " disabled") + '>Send STK push</button></div>' +
-      '<div class="note" id="mp-stk">' + (mcfg.stk ? "" : "Phone requests are not set up. The customer can still pay the Till.") + "</div>" +
-      '<div class="err" id="mp-err"></div>' +
-      '<div class="btns"><button class="ghost" id="mp-no" type="button">Back (Esc)</button><button id="mp-ok" data-first type="button">Use selected payment (Enter)</button></div>');
+    var d = openDialog(
+      '<div class="mp-window">' +
+        '<aside class="mp-brand" aria-label="K8 Systems and M-PESA payment">' +
+          '<div class="mp-brand-head"><span class="mp-k8-mark" aria-hidden="true">K8</span><div><div class="mp-k8-name">K8 Systems</div><div class="mp-k8-sub">Shop management</div></div></div>' +
+          '<div class="mp-brand-logos"><img class="mp-safaricom-logo" src="{% static "sales/safaricom-logo.png" %}" alt="Safaricom"><span class="mp-brand-rule"></span><img class="mp-brand-mpesa" src="{% static "sales/mpesa-logo.png" %}" alt="M-PESA"></div>' +
+          '<p class="mp-brand-tagline">Fast. Secure. Reliable.</p>' +
+          '<div class="mp-phone-art" aria-hidden="true"><div class="mp-phone"><span class="mp-phone-speaker"></span><div class="mp-phone-screen"><span class="mp-phone-check">✓</span><b>M-PESA</b><small>Payment request</small></div></div><span class="mp-phone-badge">KSh</span></div>' +
+          '<div class="mp-brand-foot">Powered by<br><strong>Safaricom M-PESA</strong></div>' +
+        '</aside>' +
+          '<section class="mp-form-panel" aria-label="M-PESA payment form">' +
+          '<header class="mp-form-head"><span class="mp-form-logo"><img src="{% static "sales/mpesa-logo.png" %}" alt="M-PESA"></span><div class="mp-form-head-copy"><h2 id="mp-window-title">M-PESA payment</h2><p>Choose a payment or request one from the customer.</p></div><button class="mp-close" id="mp-close" type="button" aria-label="Close payment window">×</button></header>' +
+          '<div class="mp-scroll-body">' +
+            '<section class="mp-payment-summary" aria-label="Payment summary"><div><div class="mp-summary-label">' + (left0 === t.total ? "Total payable" : "Still to pay") + ' · KES</div><div class="mp-summary-value">' + money(left0) + '</div></div><div class="mp-summary-state" id="mp-status">Waiting for a payment of up to ' + money(left0) + '.</div></section>' +
+            (mcfg.till_capture ? "" : '<p class="err mp-capture-warning">M-PESA capture is not set up on this shop yet. Ask the manager.</p>') +
+            '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Recent payments</h3><p class="mp-section-copy" id="mp-sync">Checking payment connection...</p></div><button class="mp-pull-btn" id="mp-pull" type="button">↻ &nbsp;Get latest</button></div><ul id="mp-list"></ul></section>' +
+            '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Find a payment</h3><p class="mp-section-copy">Enter the M-PESA receipt code.</p></div></div><div class="mp-field-grid"><div><label for="mp-code">M-PESA code</label><input id="mp-code" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="e.g. SGL1ABC23D or ABC23D"></div><button class="ghost" id="mp-code-find" type="button">Search code</button></div><div class="note" id="mp-found"></div></section>' +
+            '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Request payment</h3><p class="mp-section-copy">Send an STK prompt to the customer.</p></div></div><div class="mp-field-grid"><div><label for="mp-phone">Customer phone</label><input id="mp-phone" inputmode="tel" autocomplete="off" placeholder="0712 345 678"' + (mcfg.stk ? "" : " disabled") + '></div><div><label for="mp-amt">Amount (KES)</label><input id="mp-amt" inputmode="decimal" autocomplete="off" value="' + whole + '"' + (mcfg.stk ? "" : " disabled") + '></div></div><div class="btns" style="justify-content:flex-start"><button id="mp-send-stk" type="button"' + (mcfg.stk ? "" : " disabled") + '>Send STK push</button></div><div class="note" id="mp-stk">' + (mcfg.stk ? "" : "Phone requests are not set up. The customer can still pay the Till.") + '</div></section>' +
+            '<div class="err" id="mp-err"></div>' +
+          '</div>' +
+          '<footer class="mp-actions"><span class="mp-actions-hint">Payment details are confirmed by M-PESA.</span><div class="btns"><button class="ghost" id="mp-no" type="button">Back (Esc)</button><button id="mp-ok" data-first type="button">Use selected payment (Enter)</button></div></footer>' +
+        '</section>' +
+      '</div>');
+    d.root.classList.add("mp-payment-window");
     function alive() { return S.stack.indexOf(d) >= 0; }
     function staged(id) { return t.mpesa.some(function (p) { return p.id === id; }); }
     function cleanCode(v) { return String(v || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); }
+    function setStatus(text) { var el = $("mp-status"); if (el) el.textContent = text; }
     function visible() {
       return rows.filter(function (p) {
         if (staged(p.id)) return false;
@@ -1709,8 +1806,10 @@ function askApproval(request) {
       var v = visible();
       if (!v.length) {
         ul.innerHTML = '<li class="off"><span>' + (codeFilter ? "No payment ending in " + esc(codeFilter) + " on the list. Press Enter to search for it." : "Waiting for a payment of up to " + money(leftC()) + "...") + "</span><span></span></li>";
+        if (!codeFilter) setStatus("Waiting for a payment of up to " + money(leftC()) + ".");
         return;
       }
+      setStatus(v.length + (v.length === 1 ? " confirmed payment is" : " confirmed payments are") + " available. Select one to continue.");
       ul.innerHTML = v.map(function (p, i) {
         var ok = usable(p), label = (p.name ? esc(p.name) : "Name not provided") + (p.who ? " " + esc(p.who) : "") + " | " + esc(p.receipt) + " | " + esc(p.time);
         var right = fmt(Number(p.amount)) + (!ok ? " (more than the balance)" : cents(p.amount) === leftC() ? "" : " (part payment)");
@@ -1731,13 +1830,18 @@ function askApproval(request) {
     function pull(manual) {
       if (pulling) return; pulling = true;
       var b = $("mp-pull"), el = $("mp-sync"); if (manual && b) b.disabled = true;
-      if (manual && el) el.textContent = "Checking the online server...";
+      if (el) el.textContent = "Checking the online server...";
+      setStatus("Checking for recent payments...");
       api("POST", "/api/sales/mpesa/pull/", { manual: !!manual }).then(function (r) {
         pulling = false; if (b) b.disabled = false; if (!alive()) return;
         var st = r.status || {}, tail = st.last_ok ? " Last successful check: " + st.last_ok + "." : "";
         if (!r.ok) el.textContent = (r.error || "Could not check the online server.") + tail;
+        else if (!st.enabled) el.textContent = "Online relay is not configured. This till still checks for payments received directly.";
+        else if (st.failing) el.textContent = "Online server is unavailable. " + (st.error || "") + tail;
         else if (r.checked) el.textContent = "Checked the online server just now: " + (r.new ? r.new + " new payment" + (r.new === 1 ? "." : "s.") : "nothing new.");
         else if (manual) el.textContent = "Checked a moment ago." + tail;
+        else el.textContent = tail ? "Online relay is up to date." + tail : "Online relay check is current.";
+        setStatus(!r.ok ? "Could not check the online server. Existing payments remain available." : !st.enabled ? "Waiting for Till payments received by this shop." : st.failing ? "Online server is unavailable. Existing local payments remain available." : "Payment connection checked. " + (r.new ? r.new + " new payment" + (r.new === 1 ? " found." : "s found.") : "No new payments found yet."));
         poll();
       });
     }
@@ -1745,15 +1849,15 @@ function askApproval(request) {
       var code = cleanCode($("mp-code").value), out = $("mp-found"), er = $("mp-err");
       out.textContent = ""; er.textContent = "";
       if (code.length < 4) { er.textContent = "Type at least 4 characters of the M-PESA code."; return; }
-      out.textContent = "Searching...";
+      out.textContent = "Searching..."; setStatus("Searching for payment code " + code + "...");
       api("GET", "/api/sales/mpesa/find/?code=" + encodeURIComponent(code)).then(function (r) {
         if (!alive()) return; out.textContent = "";
-        if (!r.ok) { er.textContent = r.error || "Could not search."; return; }
+        if (!r.ok) { er.textContent = r.error || "Could not search."; setStatus("Payment lookup could not be completed."); return; }
         codeFilter = code;
         (r.payments || []).forEach(function (p) { if (!rows.some(function (x) { return x.id === p.id; })) rows.unshift(p); });
         var v = visible(); idx = 0; paint();
-        if (v.length === 1) out.textContent = "Found it. Press Use selected payment (Enter).";
-        else if (v.length > 1) out.textContent = v.length + " payments end with that code. Choose the right one.";
+        if (v.length === 1) { out.textContent = "Found it. Press Use selected payment (Enter)."; setStatus("Confirmed payment found. Check the receipt and amount."); }
+        else if (v.length > 1) { out.textContent = v.length + " payments end with that code. Choose the right one."; setStatus(v.length + " confirmed payments match. Choose the correct one."); }
         else if ((r.used || []).length) { var u = r.used[0]; er.textContent = "That payment (" + u.receipt + ", " + fmt(Number(u.amount)) + ") was already used on sale " + (u.sale || "") + " at " + u.time + "."; }
         else if ((r.set_aside || []).length) er.textContent = "That payment was set aside by the manager and cannot be used here. Ask the manager.";
         else er.textContent = (r.pull_error ? r.pull_error + " " : "") + "No confirmed payment with that code has reached this system yet. Press Get latest payments and try again in a minute. If it never appears, ask the manager to check Reconciliation.";
@@ -1769,19 +1873,20 @@ function askApproval(request) {
     }
     function sendStk() {
       var phone = $("mp-phone").value.trim(); if (!phone) return;
-      $("mp-err").textContent = ""; $("mp-stk").textContent = "Sending request...";
+      $("mp-err").textContent = ""; $("mp-stk").textContent = "Sending request..."; setStatus("Sending a payment request to the customer...");
       api("POST", "/api/sales/mpesa/stk/", { phone: phone, amount: $("mp-amt").value.trim() }).then(function (r) {
         if (!alive()) return;
-        if (!r.ok) { $("mp-stk").textContent = ""; $("mp-err").textContent = r.error || "Could not send the request."; return; }
-        $("mp-stk").textContent = "Request sent. Ask the customer to enter their M-PESA PIN...";
+        if (!r.ok) { $("mp-stk").textContent = ""; $("mp-err").textContent = r.error || "Could not send the request."; setStatus("The payment request could not be sent."); return; }
+        $("mp-stk").textContent = "Request sent. Ask the customer to enter their M-PESA PIN..."; setStatus("Request sent. Waiting for the customer to approve it on their phone.");
         clearInterval(stkTimer);
         stkTimer = setInterval(function () {
           api("GET", "/api/sales/mpesa/stk/" + r.stk_id + "/").then(function (s) {
             if (!alive() || !s.ok) return;
-            if (s.status === "CONFIRMED" && s.transaction_id) { clearInterval(stkTimer); $("mp-stk").textContent = ""; take(s.transaction_id, cents(s.amount), s.receipt); }
+            if (s.status === "CONFIRMED" && s.transaction_id) { clearInterval(stkTimer); $("mp-stk").textContent = ""; setStatus("Payment confirmed by M-PESA."); take(s.transaction_id, cents(s.amount), s.receipt); }
             else if (s.status === "FAILED" || s.status === "EXPIRED") {
               clearInterval(stkTimer); $("mp-stk").textContent = "";
               $("mp-err").textContent = (s.status === "EXPIRED" ? "The customer did not answer. " : "") + (s.message || "The payment did not go through.");
+              setStatus(s.status === "EXPIRED" ? "The payment request expired." : "M-PESA did not confirm the payment.");
             }
           });
         }, 2500);
@@ -1795,6 +1900,7 @@ function askApproval(request) {
     $("mp-send-stk").onclick = sendStk;
     $("mp-code").addEventListener("input", function () { codeFilter = cleanCode(this.value); idx = 0; $("mp-found").textContent = ""; paint(); });
     $("mp-no").onclick = function () { closeDialog(d); };
+    $("mp-close").onclick = function () { closeDialog(d); };
     $("mp-ok").onclick = function () {
       var p = visible()[idx];
       if (p && usable(p)) take(p.id, cents(p.amount), p.receipt);
@@ -2568,6 +2674,14 @@ function askApproval(request) {
     label.addEventListener('click',toggle);
     label.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
   });
+})();
+</script>
+<script>
+(function(){
+  var root=document.documentElement,button=document.querySelector('.bar .theme-toggle');
+  if(!button)return;
+  function sync(){var dark=root.getAttribute('data-theme')==='dark';button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');button.title=dark?'Switch to light mode':'Switch to dark mode';}
+  sync();button.addEventListener('click',function(){var dark=root.getAttribute('data-theme')!=='dark';root.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('pos-theme',dark?'dark':'light')}catch(e){}sync();});
 })();
 </script>
 
