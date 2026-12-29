@@ -518,7 +518,7 @@ def open_shift(request, data):
     till_number = request.session.get("pos_till")
     auth_id = request.session.get("pos_auth_id")
     if not till_number or not request.user.can("sales.make"):
-        return bad("Open the POS from the cashier shortcut first.", 403)
+        return bad("Change/Choose Supervisor First .", 403)
     authorization = (PosAuthorization.objects.select_related("approval__approver")
                      .filter(pk=auth_id, cashier=request.user, cashier_logged_in_at__isnull=False,
                              cancelled_at__isnull=True).first()) if auth_id else None

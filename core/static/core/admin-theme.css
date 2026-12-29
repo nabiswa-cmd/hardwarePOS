@@ -1,5 +1,5 @@
 /* Glass skin for the Django admin (managers only). Square corners. */
-@import url("theme.css?v=20261209-2");
+@import url("theme.css?v=20261229-4");
 :root,html[data-theme]{--primary:var(--wine);--secondary:#171717;--accent:var(--muted);--primary-fg:#fff;
   --body-fg:var(--text);--body-bg:transparent;--body-quiet-color:var(--muted);--header-color:var(--text);--header-branding-color:var(--text);
   --header-bg:var(--glass);--header-link-color:var(--text);--breadcrumbs-fg:var(--muted);--breadcrumbs-link-fg:var(--text);--breadcrumbs-bg:var(--th);
@@ -11,7 +11,7 @@
 body{font-family:var(--sans)}
 #header{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid var(--line)}
 #branding h1,#site-name a:link,#site-name a:visited{font-family:var(--serif);color:var(--text)}
-.module,#changelist-filter,.results,#content-main .module{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line)}
+.module,#changelist-filter,.results,#content-main .module{background:var(--cl-01-clay);color:var(--cl-01-ink);border:0;border-radius:var(--cl-01-radius);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 .module h2,.module caption,.inline-group h2{background:var(--th);color:var(--text);border:0;text-transform:none;letter-spacing:.04em;padding-left:12px}
 thead th{background:var(--th)}
 input[type=text],input[type=password],input[type=number],input[type=email],input[type=search],select,textarea{background:var(--glass-field);color:var(--text);border:1px solid var(--line)}
@@ -34,6 +34,9 @@ input[type=text],input[type=password],input[type=number],input[type=email],input
 #nav-sidebar .admin-nav-entry-icon{display:inline-flex;flex:0 0 20px;align-items:center;justify-content:center;width:20px;height:20px;color:var(--muted)}
 #nav-sidebar .admin-nav-entry-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #nav-sidebar .admin-nav-entry-label{min-width:0;overflow-wrap:anywhere}
+#nav-sidebar .module{background:transparent;border:0;border-radius:0;box-shadow:none}
+#content-main .module,#content-related .module,#changelist-filter,.results{overflow:hidden}
+#content-main .module a:hover,#content-related .module a:hover{color:var(--link-hi)}
 body.admin-nav-icons-only #nav-sidebar{flex:0 0 66px;width:66px;padding-right:6px;padding-left:6px}
 body.admin-nav-icons-only #nav-sidebar #nav-filter{display:none}
 body.admin-nav-icons-only #nav-sidebar .module caption,

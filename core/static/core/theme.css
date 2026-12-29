@@ -569,3 +569,57 @@ h1,
  --link:#c8f36a;--link-hi:#e2f6bc;--nav-on:#293b2b;--focus-ring:#c8f36a;--focus-line:#c8f36a;
  --loader-backdrop:#0e1312;--bad:#ff8d86;--ok:#a9e8a4;--warn:#f1c66c
 }
+
+/* Shared three-layer clay card treatment for manager and admin pages. */
+:root{
+ --cl-01-bg:#fbe9dd;--cl-01-clay:#ffad99;--cl-01-shade:rgba(203,95,75,.38);
+ --cl-01-light:rgba(255,245,238,.92);--cl-01-ink:#55342e;--cl-01-mut:#946b60;
+ --cl-01-radius:22px;
+}
+@supports (color:oklch(.9 .02 40)){
+ :root{
+  --cl-01-bg:oklch(.94 .028 60);
+  --cl-01-shade:color-mix(in oklch,var(--cl-01-clay) 55%,oklch(.42 .12 30));
+  --cl-01-light:oklch(.99 .03 50/.92);--cl-01-ink:oklch(.31 .05 30);--cl-01-mut:oklch(.53 .04 35);
+ }
+}
+:root[data-theme="dark"]{
+ --cl-01-bg:#342d2b;--cl-01-clay:#ffad99;--cl-01-shade:rgba(115,45,39,.42);
+ --cl-01-light:rgba(255,231,222,.78);--cl-01-ink:#55342e;--cl-01-mut:#805e55;
+}
+body.has-shell main :is(.card,.panel,[class$="-card"],[class*="-panel"],.tile,.filter-form,.bulk-toolbar,.bulk-dialog,.product-list-wrap,.catalog-detail-overview,.catalog-detail-section,.catalog-detail-actions){
+ background:var(--cl-01-clay);color:var(--cl-01-ink);border:0;border-radius:var(--cl-01-radius);
+ box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light);
+}
+body.has-shell main a.card:hover,body.has-shell main a.panel:hover{
+ transform:none;background:var(--cl-01-clay);border:0;
+ box-shadow:0 14px 24px -10px var(--cl-01-shade),inset 0 -8px 14px -8px var(--cl-01-shade),inset 0 10px 16px -6px var(--cl-01-light);
+}
+body.has-shell main th{background:#ffd1c2;color:var(--cl-01-ink)}
+body.has-shell main tbody tr:nth-child(even){background:rgba(255,245,238,.48)}
+body.has-shell main tbody tr:hover{background:rgba(255,230,220,.72)}
+/* Light clay sidebar with coral selected navigation states. */
+body.has-shell .sidebar{--accent:var(--cl-01-clay);--accent-ink:var(--cl-01-ink);background:var(--cl-01-bg);color:var(--cl-01-ink);box-shadow:8px 0 24px -18px var(--cl-01-shade)}
+body.has-shell .sidebar .sb-brand{color:var(--cl-01-ink);border-bottom-color:rgba(85,52,46,.12)}
+body.has-shell .sidebar .sb-brand small,body.has-shell .sidebar .sb-foot{color:var(--cl-01-mut)}
+body.has-shell .sidebar .sb-foot{border-top-color:rgba(85,52,46,.12)}
+body.has-shell .sidebar .sb-scroll{scrollbar-color:rgba(85,52,46,.25) transparent}
+body.has-shell .sidebar .sb-scroll::-webkit-scrollbar-thumb{background:rgba(85,52,46,.25)}
+body.has-shell .sidebar .sb-link,body.has-shell .sidebar .nav-group>summary{color:var(--cl-01-ink)}
+body.has-shell .sidebar .nav{color:var(--cl-01-mut)}
+body.has-shell .sidebar .nav-group-links{border-left:0;padding-left:10px}
+body.has-shell .sidebar .sb-link:hover,
+body.has-shell .sidebar .nav:hover,
+body.has-shell .sidebar .nav-group>summary:hover{background:rgba(255,173,153,.22);color:var(--cl-01-ink)}
+body.has-shell .sidebar .sb-link:hover,body.has-shell .sidebar .nav:hover{background:rgba(255,173,153,.22);color:var(--cl-01-ink)}
+body.has-shell .sidebar .sb-link.on,
+body.has-shell .sidebar .nav.on,
+body.has-shell .sidebar .nav-group.has-active>summary{
+ background:var(--cl-01-clay);color:var(--cl-01-ink);border:0;border-radius:18px;font-weight:700;
+ box-shadow:0 10px 18px -9px var(--cl-01-shade),inset 0 -7px 12px -8px var(--cl-01-shade),inset 0 8px 12px -7px var(--cl-01-light);
+}
+body.has-shell .sidebar .nav-group.has-active>summary .chev,
+body.has-shell .sidebar .nav-group.has-active>summary .gicon{color:var(--cl-01-ink)}
+body.has-shell .sidebar a.nav.on::before{content:none}
+body.has-shell .sidebar .sb-logo{background:var(--cl-01-clay)}
+body.has-shell .sidebar .sb-close{color:var(--cl-01-ink);border-color:rgba(85,52,46,.2)}

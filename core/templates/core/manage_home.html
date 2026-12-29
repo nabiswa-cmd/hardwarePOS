@@ -1,9 +1,119 @@
 {% extends "core/base.html" %}
 {% block title %}Manager Dashboard{% endblock %}
 {% block crumb %}Dashboard{% endblock %}
+{% block body_class %} admin-dashboard{% endblock %}
 
 {% block content %}
 <style>
+/* Manager home follows the burgundy admin dashboard palette in the reference. */
+body.has-shell.admin-dashboard{
+    --sb:#650d2b;--sb-2:#7b1237;--sb-text:#f8edf1;--sb-muted:#d49bad;
+    --accent:#f3bfd0;--accent-ink:#510a22;--primary:#9d1d45;--primary-ink:#fff;
+    --bg:#f6f4f6;--surface:#fff;--panel:#fcf8fa;--text:#2b2529;--muted:#7b7278;
+    --line:#e9e3e7;--danger:#bd3157;--ok:#278554;--warn:#ce8b27;
+    --shadow:0 2px 10px rgba(46,20,31,.055);--radius:16px;
+}
+body.has-shell.admin-dashboard .topbar{background:#fff;border-bottom-color:#ece7ea;box-shadow:0 2px 9px rgba(39,22,29,.035)}
+body.has-shell.admin-dashboard .dash{max-width:1500px}
+body.has-shell.admin-dashboard .dash h1{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.035em}
+body.has-shell.admin-dashboard .dash .sub{margin:5px 0 18px;font-size:12.5px}
+body.has-shell.admin-dashboard .dash .card{background:linear-gradient(145deg,#fff,#fbf7f9);border:1px solid #f0e8ec;border-radius:20px;box-shadow:7px 7px 16px rgba(73,37,51,.075),-6px -6px 16px rgba(255,255,255,.92),inset 1px 1px 2px rgba(255,255,255,.8)}
+body.has-shell.admin-dashboard .dash .card-pad{padding:18px}
+body.has-shell.admin-dashboard .dash .kpis{gap:12px;margin-top:16px}
+body.has-shell.admin-dashboard .dash .kpi{min-height:104px;padding:16px;border-radius:14px;transition:background-color .12s ease,box-shadow .12s ease}
+body.has-shell.admin-dashboard .dash a.kpi:hover{transform:none;border-color:#f0e8ec;background:linear-gradient(145deg,#fff,#fbf7f9);box-shadow:8px 8px 18px rgba(73,37,51,.085),-6px -6px 16px rgba(255,255,255,.95),inset 1px 1px 2px rgba(255,255,255,.8)}
+body.has-shell.admin-dashboard .dash .k-value{font-size:24px}
+body.has-shell.admin-dashboard .dash .k-ico{border-radius:11px}
+body.has-shell.admin-dashboard .dash .k-ico{background:transparent!important;color:#9d1d45!important}
+body.has-shell.admin-dashboard .dash .qa i{background:transparent!important;color:#9d1d45!important}
+body.has-shell.admin-dashboard .dash .c-red{background:#f9e5eb;color:#a51e47!important}
+body.has-shell.admin-dashboard .dash .c-blue{background:#e8effb;color:#3562a4}
+body.has-shell.admin-dashboard .dash .c-green{background:#e7f5ed;color:#278554}
+body.has-shell.admin-dashboard .dash .c-amber{background:#fff2dc;color:#aa711b}
+body.has-shell.admin-dashboard .dash .c-violet{background:#f0eafa;color:#704aa5}
+body.has-shell.admin-dashboard .dash .c-teal{background:#e5f4f2;color:#287a70}
+body.has-shell.admin-dashboard .dash .c-lime{background:#f9e5eb;color:#a51e47!important}
+body.has-shell.admin-dashboard .dash .qa{gap:6px;margin-top:12px}
+body.has-shell.admin-dashboard .dash .qa a{border-radius:11px;padding:10px 6px}
+body.has-shell.admin-dashboard .dash .qa a:hover{background:#faf6f8}
+body.has-shell.admin-dashboard .dash .qa i{width:38px;height:38px;border-radius:11px}
+body.has-shell.admin-dashboard .dash .bars .b span{background:linear-gradient(180deg,#c73762,#8e153c);border-radius:6px 6px 0 0}
+body.has-shell.admin-dashboard .dash .empty{background:#faf7f9}
+body.has-shell.admin-dashboard .dash .sc{background:linear-gradient(145deg,#fff,#fbf7f9);border-color:#f0e8ec;border-radius:18px;box-shadow:6px 6px 14px rgba(73,37,51,.07),-5px -5px 14px rgba(255,255,255,.92),inset 1px 1px 2px rgba(255,255,255,.8)}
+body.has-shell.admin-dashboard .dash .sc:hover{background:linear-gradient(145deg,#fff,#fbf7f9);border-color:#f0e8ec;box-shadow:7px 7px 16px rgba(73,37,51,.08),-5px -5px 14px rgba(255,255,255,.95),inset 1px 1px 2px rgba(255,255,255,.8)}
+body.has-shell.admin-dashboard .dash .sc:focus-visible{outline-color:#9d1d45}
+body.has-shell.admin-dashboard .dash .btn{border-color:#e9e3e7;border-radius:9px}
+body.has-shell.admin-dashboard .dash .btn:hover{border-color:#e9e3e7;color:#8e153c;background:#fff8fa}
+body.has-shell.admin-dashboard .dash .btn.solid{background:#8e153c;border-color:#8e153c;color:#fff}
+body.has-shell.admin-dashboard .dash .btn.solid:hover{background:#741135;border-color:#741135;color:#fff}
+body.has-shell.admin-dashboard .dash .sec{margin-top:22px}
+body.has-shell.admin-dashboard .dash .update-panel{border-left:1px solid #f0e8ec}
+body.has-shell.admin-dashboard .dash .mini div{background:linear-gradient(145deg,#fff,#f8f3f6);border:1px solid #f1eaed;border-radius:14px;box-shadow:inset 2px 2px 5px rgba(73,37,51,.035),inset -2px -2px 5px rgba(255,255,255,.95)}
+body.has-shell.admin-dashboard .dash .empty,body.has-shell.admin-dashboard .dash .allgood{background:linear-gradient(145deg,#fff,#f8f3f6);border:1px solid #f1eaed;border-radius:14px;box-shadow:inset 2px 2px 5px rgba(73,37,51,.035),inset -2px -2px 5px rgba(255,255,255,.95)}
+/* Warm clay card surfaces adapted from the supplied cl-01 design. */
+body.has-shell.admin-dashboard{
+    --cl-01-bg:#fbe9dd;
+    --cl-01-clay:#ffad99;
+    --cl-01-shade:rgba(203,95,75,.38);
+    --cl-01-light:rgba(255,245,238,.92);
+    --cl-01-ink:#55342e;
+    --cl-01-mut:#946b60;
+    --cl-01-distance:clamp(6px,1.4vw,11px);
+    --cl-01-blur:clamp(12px,2.8vw,22px);
+    --cl-01-radius:22px;
+    --bg:var(--cl-01-bg);--surface:var(--cl-01-bg);--panel:#f7f1ec;
+    --line:rgba(73,53,45,.18);--muted:var(--cl-01-mut);--text:var(--cl-01-ink);
+}
+@supports (color:oklch(.9 .02 40)){
+    body.has-shell.admin-dashboard{
+        --cl-01-bg:oklch(.94 .028 60);
+        --cl-01-shade:color-mix(in oklch,var(--cl-01-clay) 55%,oklch(.42 .12 30));
+        --cl-01-light:oklch(.99 .03 50/.92);
+        --cl-01-ink:oklch(.31 .05 30);
+        --cl-01-mut:oklch(.53 .04 35);
+    }
+}
+body.has-shell.admin-dashboard .dash .card,
+body.has-shell.admin-dashboard .dash .sc{
+    background:var(--cl-01-clay);
+    border:0;
+    border-radius:var(--cl-01-radius);
+    box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light);
+}
+body.has-shell.admin-dashboard .dash .sc{border-radius:22px}
+body.has-shell.admin-dashboard .dash a.kpi:hover,
+body.has-shell.admin-dashboard .dash .sc:hover{
+    background:var(--cl-01-clay);border:0;transform:none;
+    box-shadow:0 14px 24px -10px var(--cl-01-shade),inset 0 -8px 14px -8px var(--cl-01-shade),inset 0 10px 16px -6px var(--cl-01-light);
+}
+body.has-shell.admin-dashboard .dash .mini div,
+body.has-shell.admin-dashboard .dash .empty,
+body.has-shell.admin-dashboard .dash .allgood{
+    background:var(--cl-01-clay);border:0;
+    box-shadow:0 16px 28px -12px var(--cl-01-shade),inset 0 -10px 18px -10px var(--cl-01-shade),inset 0 12px 18px -8px var(--cl-01-light);
+}
+body.has-shell.admin-dashboard .dash .qa a,
+body.has-shell.admin-dashboard .dash .btn:not(.solid){
+    background:var(--cl-01-clay);border:0;
+    box-shadow:0 10px 18px -9px var(--cl-01-shade),inset 0 -7px 12px -8px var(--cl-01-shade),inset 0 8px 12px -7px var(--cl-01-light);
+}
+body.has-shell.admin-dashboard .dash .qa a:hover,
+body.has-shell.admin-dashboard .dash .btn:not(.solid):hover{
+    background:var(--cl-01-clay);border:0;color:#8e153c;
+    box-shadow:0 6px 12px -8px var(--cl-01-shade),inset 0 -4px 9px -8px var(--cl-01-shade),inset 0 6px 10px -7px var(--cl-01-light);
+}
+body.has-shell.admin-dashboard[data-theme="dark"]{
+    --cl-01-bg:#342d2b;--cl-01-clay:#ffad99;--cl-01-shade:rgba(115,45,39,.42);
+    --cl-01-light:rgba(255,231,222,.78);--cl-01-ink:#55342e;--cl-01-mut:#805e55;
+    --bg:var(--cl-01-bg);--surface:var(--cl-01-bg);--panel:#403735;
+    --line:rgba(241,230,223,.2);--text:var(--cl-01-ink);--muted:var(--cl-01-mut);
+}
+body.has-shell.admin-dashboard .oa-panel{
+    background:var(--cl-01-bg);border:0;
+    box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light);
+}
+body.has-shell.admin-dashboard .oa-item{background:var(--cl-01-clay);border:0;box-shadow:0 16px 28px -12px var(--cl-01-shade),inset 0 -10px 18px -10px var(--cl-01-shade),inset 0 12px 18px -8px var(--cl-01-light)}
+@media(max-width:900px){body.has-shell.admin-dashboard .dash .kpis{gap:10px}}
 .dash{max-width:1500px}
 .dash h1{margin:0;font-size:clamp(24px,3vw,30px);font-weight:800}
 .dash .sub{margin:6px 0 22px;color:var(--muted);font-size:14px}
@@ -79,15 +189,20 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 
 /* Shortcuts */
 .shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.sc{min-height:118px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
-.sc:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow)}
+.sc{min-height:118px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;color:var(--text);background:#fff;border:1px solid #E2E7E2;border-radius:16px;text-decoration:none;box-shadow:0 1px 3px rgba(25,40,30,.035);transition:background-color .12s ease,box-shadow .12s ease}
+.sc:hover{background:#fcfdfc;border-color:#E2E7E2;box-shadow:0 2px 7px rgba(25,40,30,.055)}
+.sc:focus-visible{outline:2px solid #456e50;outline-offset:2px}
 .sc-top{display:flex;justify-content:space-between;align-items:center}
-.sc .k-ico{background:color-mix(in srgb,var(--primary) 11%,transparent);color:var(--primary);width:38px;height:38px;flex-basis:38px}
+.sc .k-ico{background:#e8f8ef;color:#16a34a;width:38px;height:38px;flex-basis:38px;border-radius:11px}
+.sc .k-ico.t-blue{background:#e7f0fe;color:#2f6fe4}
+.sc .k-ico.t-violet{background:#f0eaff;color:#7343d6}
+.sc .k-ico.t-amber{background:#fef3dc;color:#d98a06}
+.sc .k-ico.t-teal{background:#e5f8f4;color:#0f766e}
 .sc .arrow{color:var(--muted)}
 .sc b{display:block;font-size:13.5px;font-weight:700}.sc small{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
-.sc.featured{color:#fff;background:var(--sb);border-color:var(--sb)}
-.sc.featured .k-ico{background:rgba(255,255,255,.13);color:var(--accent)}
-.sc.featured small,.sc.featured .arrow{color:var(--sb-text)}
+.sc.featured{color:var(--text);background:#fff;border-color:#E2E7E2}
+.sc.featured:hover{background:#fcfdfc;border-color:#E2E7E2}
+.sc.featured small,.sc.featured .arrow{color:var(--muted)}
 /* Desktop release notification */
 .update-panel{
     display:none;
@@ -148,9 +263,8 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 </style>
 
 <div class="dash">
-    <h1>Dashboard</h1>
-    <p class="sub">Your shop at a glance.</p>
-    <p class="sub">Welcome back{% if staff_name %}, {{ staff_name }}{% endif %}. Here&rsquo;s the overview of {{ shop_name }}.</p>
+    <h1>Good morning{% if staff_name %}, {{ staff_name }}{% else %}, Admin{% endif %} 👋</h1>
+    <p class="sub">Here&rsquo;s what&rsquo;s happening in {{ shop_name }} today.</p>
 {% if is_manager %}
 <section class="update-panel" id="desktop-update-panel" aria-live="polite">
     <div class="update-info">
@@ -174,34 +288,6 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
     </div>
 </section>
 {% endif %}
-    <!-- Quick actions -->
-    <section class="card card-pad">
-        <h2>Quick actions</h2>
-        <div class="qa">
-            {% if "sales.make" in perms %}
-            <a href="/app/pos/"><i class="c-lime"><svg viewBox="0 0 24 24"><path d="{{ icons.bag }}"/></svg></i>Open POS</a>
-            {% endif %}
-            {% if "products.view" in perms %}
-            <a href="/manage/products/"><i class="c-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></i>Find product</a>
-            {% endif %}
-            {% if "stock.receive" in perms or "stock.approve_receiving" in perms %}
-            <a href="/manage/receiving/"><i class="c-green"><svg viewBox="0 0 24 24"><path d="{{ icons.truck }}"/></svg></i>Receive stock</a>
-            {% endif %}
-            {% if "stock.view" in perms %}
-            <a href="/manage/stocktaking/new/"><i class="c-violet"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg></i>Start stocktake</a>
-            {% endif %}
-            {% if "staff.manage" in perms %}
-            <a href="/manage/staff/"><i class="c-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></i>Manage staff</a>
-            {% endif %}
-            {% if is_manager %}
-            <a href="/manage/devices/"><i class="c-teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></i>Devices</a>
-            {% endif %}
-            {% if low_count %}
-            <a href="/manage/stock/?low=1"><i class="c-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.700 3.900a2 2 0 0 0-3.400 0z"/></svg></i>Low stock</a>
-            {% endif %}
-        </div>
-    </section>
-
     <!-- KPI cards -->
     <div class="kpis">
         {% if sales_today is not None %}
@@ -375,29 +461,29 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
     <div class="sec"><h2>Inventory management</h2><span>Products and stock control</span></div>
     <div class="shortcuts">
         {% if "stock.view" in perms %}
-        <a class="sc" href="/manage/stock/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.box }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock overview</b><small>{% if low_count %}{{ low_count }} low-stock alerts{% else %}View stock levels{% endif %}</small></div></a>
+        <a class="sc" href="/manage/stock/"><div class="sc-top"><span class="k-ico t-green"><svg viewBox="0 0 24 24"><path d="{{ icons.box }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock overview</b><small>{% if low_count %}{{ low_count }} low-stock alerts{% else %}View stock levels{% endif %}</small></div></a>
         {% endif %}
         {% if "products.view" in perms %}
-        <a class="sc" href="/manage/products/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Products</b><small>Browse and manage products</small></div></a>
+        <a class="sc" href="/manage/products/"><div class="sc-top"><span class="k-ico t-violet"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Products</b><small>Browse and manage products</small></div></a>
         {% endif %}
         {% if "stock.receive" in perms or "stock.approve_receiving" in perms %}
-        <a class="sc" href="/manage/receiving/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.truck }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock receiving</b><small>Record and approve deliveries</small></div></a>
+        <a class="sc" href="/manage/receiving/"><div class="sc-top"><span class="k-ico t-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.truck }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock receiving</b><small>Record and approve deliveries</small></div></a>
         {% endif %}
         {% if "products.manage" in perms %}
-        <a class="sc" href="/manage/products/?imported=1&amp;received=1"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Product review</b><small>Open product review queue</small></div></a>
+        <a class="sc" href="/manage/products/?imported=1&amp;received=1"><div class="sc-top"><span class="k-ico t-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Product review</b><small>Open product review queue</small></div></a>
         {% endif %}
     </div>
 
     <div class="sec"><h2>Sales and reporting</h2><span>Business performance</span></div>
     <div class="shortcuts">
         {% if "reports.sales.view" in perms or "reports.financial.view" in perms %}
-        <a class="sc featured" href="/manage/sales-report/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.reports }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Business reports</b><small>Sales and financial reporting</small></div></a>
+        <a class="sc featured" href="/manage/sales-report/"><div class="sc-top"><span class="k-ico t-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.reports }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Business reports</b><small>Sales and financial reporting</small></div></a>
         {% endif %}
         {% if "reports.sales.view" in perms %}
-        <a class="sc" href="/manage/charts/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.chart }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Sales trends</b><small>Review sales performance</small></div></a>
+        <a class="sc" href="/manage/charts/"><div class="sc-top"><span class="k-ico t-violet"><svg viewBox="0 0 24 24"><path d="{{ icons.chart }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Sales trends</b><small>Review sales performance</small></div></a>
         {% endif %}
         {% if "reports.sales.view" in perms or "reports.financial.view" in perms or "stock.view" in perms or "audit.view" in perms %}
-        <a class="sc featured" href="/intelligence/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.2 9l6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2L3.6 11.2 9.8 9 12 2.8Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.100L16 18l2.100-.9L19 15Z"/></svg></span><span class="arrow">&rarr;</span></div><div><b>K8 Intelligence</b><small>Business insights and assistance</small></div></a>
+        <a class="sc featured" href="/intelligence/"><div class="sc-top"><span class="k-ico t-teal"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.2 9l6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2L3.6 11.2 9.8 9 12 2.8Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.100L16 18l2.100-.9L19 15Z"/></svg></span><span class="arrow">&rarr;</span></div><div><b>K8 Intelligence</b><small>Business insights and assistance</small></div></a>
         {% endif %}
     </div>
 
@@ -405,10 +491,10 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
     <div class="sec"><h2>Staff, roles &amp; settings</h2><span>Shop administration</span></div>
     <div class="shortcuts">
         {% if "staff.manage" in perms %}
-        <a class="sc" href="/manage/staff/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Staff management</b><small>Cashiers and supervisors</small></div></a>
+        <a class="sc" href="/manage/staff/"><div class="sc-top"><span class="k-ico t-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Staff management</b><small>Cashiers and supervisors</small></div></a>
         {% endif %}
         {% if is_manager %}
-        <a class="sc" href="/admin/"><div class="sc-top"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>System administration</b><small>Roles and settings</small></div></a>
+        <a class="sc" href="/admin/"><div class="sc-top"><span class="k-ico t-teal"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>System administration</b><small>Roles and settings</small></div></a>
         {% endif %}
     </div>
     {% endif %}

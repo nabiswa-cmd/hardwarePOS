@@ -9,14 +9,9 @@
 <link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}?v=20261209-2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261209-1">
-<meta name="theme-color" content="#101215">
+<meta name="theme-color" content="#fbe9dd">
 <script>
-/* Four persistent POS themes. */
-(function () {
-  var root = document.documentElement, valid = ["brass", "ocean", "forest", "light"], saved = "brass";
-  try { saved = localStorage.getItem("pos-theme") || "brass"; } catch (e) {}
-  root.setAttribute("data-theme", valid.indexOf(saved) >= 0 ? saved : "brass");
-})();
+document.documentElement.setAttribute("data-theme", "light");
 </script>
 <link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261209-2">
 <script src="{% static 'core/posloader.js' %}?v=20261209-2"></script>
@@ -412,6 +407,144 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
   .tools .k{height:46px}.methods .k{height:50px}.k.pay{height:54px}.grand{font-size:30px}.right{gap:8px;padding:10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Quick sell / scan refresh: bright retail counter ---------- */
+[data-theme="light"]{
+  --bg:#f1f5fa;--surface:#fff;--surface2:#eef3fa;--surface3:#e3eaf3;
+  --line:#d9e2ee;--line2:#c4d0df;--text:#172235;--muted:#627187;
+  --accent:#087d36;--accent-ink:#fff;--accent-soft:#e3f6e9;
+  --pay:#07883c;--pay-hi:#069849;--danger:#d92d3a;--danger-soft:#fff0f1;
+  --ok:#07883c;--bad:#c62838;--shadow:0 12px 34px rgba(28,48,75,.10);
+}
+body.pos{background:#eaf0f6}
+.work{margin:0;border:0;border-radius:0;overflow:hidden;box-shadow:none}
+.toolbar{gap:10px;padding:8px 12px;background:var(--surface)}
+.menu-trigger{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);border-color:#b9e6c6;color:var(--accent)}
+.menu-trigger:hover,.menu-trigger[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.brand{gap:8px}.brand img{width:34px;height:34px;border:1px solid var(--line);border-radius:10px}.brand b{display:block;font-size:17px;color:#182237}
+.pos-tabs{background:#edf2fa;border-color:#dce4ef;border-radius:11px}
+.pos-tabs button{height:36px;padding:0 12px;color:#47566d}
+.pos-tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+#scan,#quick-search{height:40px;border-radius:12px;background:#fff;border-color:#cbd8e7;box-shadow:0 1px 3px rgba(24,42,65,.05)}
+#scan:focus,#quick-search:focus{border-color:#61bb7a;box-shadow:0 0 0 3px rgba(8,125,54,.12)}
+.camera-icon-btn{width:40px;height:40px;background:#f4f7fb;border-color:var(--line);border-radius:11px}
+.k8-intel-launch{height:40px;border-color:#b8e6c4;background:#effaf2;color:#116b33;border-radius:11px}
+.k8-intel-launch em,.ki-ai-tag{background:#f2b21b;color:#1f2937}
+.left{background:#f8fafd}
+#quick-view{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:0}
+#quick-cats{grid-column:1;grid-row:1;flex-direction:row;align-items:stretch;gap:7px;padding:9px 10px 8px;overflow-x:auto;overflow-y:hidden;background:#f8fafd;border:0;border-bottom:1px solid var(--line)}
+#quick-cats::before{display:none}
+#quick-cats button{flex:1 0 92px;min-width:92px;max-width:150px;min-height:52px;justify-content:center;gap:6px;padding:6px 9px;border:1px solid #dce4ef;border-radius:12px;background:#edf2fa;color:#253148;font-size:12px;box-shadow:0 1px 2px rgba(26,44,66,.04)}
+#quick-cats button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 9px rgba(8,125,54,.2)}
+#quick-cats button[aria-pressed="true"]::before{display:none}
+#quick-cats img,#quick-cats .mono{width:25px;height:25px;border-radius:7px}
+#quick-cats .mono{background:#fff;color:var(--accent)}
+#quick-cats button[aria-pressed="true"] .mono{background:rgba(255,255,255,.18);color:#fff}
+.catalog-head{grid-column:1;grid-row:2;align-items:center;padding:10px 16px 4px}
+.catalog-head h2{font:700 16px/1.2 var(--sans);letter-spacing:0;color:#26354b}
+.catalog-head span{font-size:11px}
+#quick-products{grid-column:1;grid-row:3;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;padding:8px 12px 14px}
+.quick-product{align-items:stretch;gap:4px;padding:7px 8px 8px;background:#fff;border-color:#dce4ed;border-radius:12px;box-shadow:0 2px 6px rgba(31,51,76,.06)}
+.quick-product:hover,.quick-product:focus-visible{border-color:#69bd80;box-shadow:0 3px 12px rgba(8,125,54,.14)}
+#quick-products>.quick-product>img{flex-basis:78px!important;height:78px!important;min-height:78px!important;max-height:78px!important;padding:3px;border-radius:8px}
+.qp-name{min-height:30px;text-align:center;font-size:12px;line-height:1.2;color:#28364a}
+.qp-meta{justify-content:center;font-size:10px}
+.qp-meta:first-of-type{margin-top:1px}
+.qp-meta:first-of-type>span:first-child,.qp-meta:last-child{display:none}
+.qp-meta:first-of-type .qp-price{font-size:13px;color:#101827}
+#quick-more{grid-column:1;grid-row:4;margin:0 auto 8px;height:34px;border-color:#b7d9c0;background:#fff;color:var(--accent)}
+#quick-msg{grid-column:1;grid-row:5;padding:0 12px 8px}
+.stage-idle{background:#f8fafd}
+.prodrow{padding:26px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.prodrow .pn{color:#1a2b40}
+.right{gap:8px;padding:10px;background:#fff;border-left:1px solid var(--line);overflow:hidden}
+.order-head{min-height:38px;margin:-10px -10px 0;padding:8px 12px;background:var(--accent);color:#fff;align-items:center}
+.order-head h2{display:flex;align-items:center;gap:8px;font:700 16px/1.1 var(--sans)}
+.order-head h2::before{content:"";width:21px;height:21px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h2.4l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20.8 7H6'/%3E%3Ccircle cx='9.5' cy='20' r='1.3'/%3E%3Ccircle cx='17' cy='20' r='1.3'/%3E%3C/svg%3E")}
+.order-head span{color:#e8f7ec;font-size:11px}
+.linetools{gap:5px;background:#f8fafd;border-color:var(--line);border-radius:10px}
+.linetools .k{height:43px;font-size:11px;background:transparent}
+.order-cart{flex:1 1 auto;min-height:120px;border-color:var(--line);border-radius:10px;background:#fff}
+.quick-mode .linetools{display:none}
+.quick-mode .order-cart{flex:1 1 260px;min-height:260px}
+.quick-mode .cartbox{min-height:0;overflow:auto;overscroll-behavior:contain}
+.cartbox th{padding:7px 5px;background:#e9f7ed;color:#294636;font-size:10px}
+.cartbox td{padding:3px 4px;font-size:10.5px;line-height:1.15}
+.cartbox tbody tr:not(.sel):hover td{background:#f0f8f2}
+.cartbox th.num:nth-child(2),.cartbox td.num:nth-child(2){width:82px}
+.cartbox th.num:nth-child(3),.cartbox td.num:nth-child(3){width:55px}
+.cartbox th.num:nth-child(4),.cartbox td.num:nth-child(4){width:68px}
+.cartbox th.num:nth-child(5),.cartbox td.num:nth-child(5){width:68px}
+.cartbox th:nth-child(3),.cartbox td:nth-child(3){display:none}
+.cartbox td.qty button{width:18px;height:18px;border-radius:6px;background:#edf2fa;border-color:#dbe3ef;font-size:13px;vertical-align:middle}
+.cartbox td.qty b{min-width:18px}
+.cartbox td button[data-rm]{color:#d92d3a}
+.cartbox td button[data-rm]{display:inline-grid;place-items:center;vertical-align:middle;margin:0 0 0 3px;width:17px;height:17px;font-size:13px;line-height:1}
+#totals{gap:4px;padding:0 2px}
+#totals .tl{font-size:10.5px}.tot{font-size:11px}
+.gt{padding:5px 8px;background:#e0f5e6;border-radius:8px;color:#183423}
+.grandlbl{font-size:11px}.grand{font-size:19px;color:#111a23}
+.methods{gap:6px}.methods .k{height:42px;gap:3px;background:#fff;border:1px solid #d6e6db;border-radius:9px;font-size:10px}
+.methods .k svg.ic{width:19px;height:19px}.methods .k svg.ic.wide{width:27px;height:18px}
+.k.pay{height:42px;padding:0 12px;border-radius:9px;font-size:14px}
+.k.pay .pay-l{gap:7px}.k.pay .pay-l svg.ic{width:19px}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tools .k{min-height:48px;padding:5px 2px;background:#edf2fa;border-color:#dce4ef;border-radius:9px;font-size:10px}
+.tools .k svg.ic{width:17px;height:17px}
+.tools .k .hk{top:auto;right:3px;bottom:2px;font-size:8px}
+.quick-mode .tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+.quick-mode .tools [data-act="shift"],.quick-mode .tools [data-act="search"],.quick-mode .tools #lock-pos,.quick-mode .tools [data-act="void"]{display:none}
+.bar{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:#fff;color:#526178;box-shadow:none}
+.bar b{color:#1b2b42}
+#msg{left:10px;right:10px;bottom:8px;padding:8px 11px;border:1px solid #a9e5b7;border-left:3px solid var(--ok);border-radius:9px;background:#e7f8eb;color:#17482a;box-shadow:0 2px 8px rgba(8,125,54,.08);font-size:11px}
+@media (max-width:1100px){
+  .toolbar{gap:7px;padding:7px 9px}.brand b{display:block;max-width:135px;font-size:15px}
+  .work{grid-template-columns:minmax(0,1fr) clamp(360px,39vw,420px)}
+  #quick-products{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+}
+@media (max-width:900px){
+  body.pos{padding:8px 8px 0}
+  .work{margin:0;border-radius:14px 14px 0 0;overflow:visible;display:flex;flex-direction:column}
+  .toolbar{border-radius:14px 14px 0 0}
+  .left{min-height:48vh}
+  #quick-cats button{flex:0 0 90px;min-width:90px}
+  #quick-products{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));max-height:none}
+  .right{overflow:visible}.order-cart{max-height:40vh}
+  .bar{margin:0 8px 8px;border-radius:0 0 14px 14px}
+}
+@media (max-width:600px){
+  .toolbar{padding:7px;gap:6px}.menu-trigger{width:36px;height:36px}
+  .pos-tabs button{height:34px;padding:0 8px;font-size:11px}.pos-tabs button svg{width:15px;height:15px}
+  .sbox{order:5}.k8-intel-launch{height:36px;padding:0 8px}.k8-intel-launch span{display:none}
+  #quick-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}
+  #quick-products>.quick-product>img{flex-basis:92px!important;height:92px!important;min-height:92px!important;max-height:92px!important}
+  .order-head{margin:-10px -10px 0}.tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+body.pos{padding:0;background:#f1f5fa}
+.work{margin:0;width:100%;border:0;border-radius:0;box-shadow:none}
+.bar{margin:0;width:100%;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:none}
+/* Three-layer clay treatment for POS product, cart, dialog, and action cards. */
+body.pos{
+  --cl-01-bg:#fbe9dd;--cl-01-clay:#ffad99;--cl-01-shade:rgba(203,95,75,.38);
+  --cl-01-light:rgba(255,245,238,.92);--cl-01-ink:#55342e;
+}
+@supports (color:oklch(.9 .02 40)){
+  body.pos{
+    --cl-01-bg:oklch(.94 .028 60);
+    --cl-01-shade:color-mix(in oklch,var(--cl-01-clay) 55%,oklch(.42 .12 30));
+    --cl-01-light:oklch(.99 .03 50/.92);--cl-01-ink:oklch(.31 .05 30);
+  }
+}
+body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-user,#quick-cats button,.methods .k,.tools .k){
+  background:var(--cl-01-clay);color:var(--cl-01-ink);border:0;border-radius:18px;
+  box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light);
+}
+body.pos :is(.quick-product,.order-cart,.prodrow,.dlg,.theme-picker,.sidebar-user,#quick-cats button,.methods .k,.tools .k):hover{
+  transform:none;border:0;
+  box-shadow:0 14px 24px -10px var(--cl-01-shade),inset 0 -8px 14px -8px var(--cl-01-shade),inset 0 10px 16px -6px var(--cl-01-light);
+}
+.quick-product:hover,.quick-product:focus-visible{border:0;box-shadow:0 14px 24px -10px var(--cl-01-shade),inset 0 -8px 14px -8px var(--cl-01-shade),inset 0 10px 16px -6px var(--cl-01-light)}
+#quick-cats button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 </style>
 </head>
 
@@ -496,16 +629,6 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
 
     <div class="sidebar-label">Preferences</div>
     <a class="sidebar-item" id="menu-settings" href="/app/settings/printer/"><span class="sidebar-icon"><svg class="ic"><use href="#i-sliders"/></svg></span><span>Settings</span></a>
-    <button type="button" class="sidebar-item" id="sidebar-theme"><span class="sidebar-icon"><svg class="ic"><use href="#i-moon"/></svg></span><span>Switch theme</span></button>
-    <div class="theme-picker" aria-label="Choose appearance">
-      <div class="theme-picker-title">Theme colours</div>
-      <div class="theme-swatches">
-        <button type="button" class="theme-choice" data-theme-choice="brass" aria-pressed="true"><i class="swatch brass"></i><span>Brass</span></button>
-        <button type="button" class="theme-choice" data-theme-choice="ocean" aria-pressed="false"><i class="swatch ocean"></i><span>Ocean</span></button>
-        <button type="button" class="theme-choice" data-theme-choice="forest" aria-pressed="false"><i class="swatch forest"></i><span>Forest</span></button>
-        <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><i class="swatch light"></i><span>Light</span></button>
-      </div>
-    </div>
   </nav>
 
   <div class="sidebar-foot"><b>{{ shop_name }}</b><span>Till {{ till_number }}</span></div>
@@ -616,7 +739,7 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
       <button type="button" class="k" data-act="search" title="Search products"><kbd class="hk" data-k="search"></kbd><svg class="ic"><use href="#i-search"/></svg>Search</button>
       <button type="button" class="k" id="lock-pos" title="Lock and put this computer to sleep (Ctrl+Alt+L)"><svg class="ic"><use href="#i-lock"/></svg>Lock</button>
       <button type="button" class="k red" data-act="void" title="Void the whole sale"><svg class="ic"><use href="#i-ban"/></svg>Void</button>
-      <button type="button" class="k" data-act="more" title="More: help, approvals, theme..."><kbd class="hk" data-k="more"></kbd><svg class="ic"><use href="#i-dots"/></svg>More</button>
+      <button type="button" class="k" data-act="more" title="More: help and approvals"><kbd class="hk" data-k="more"></kbd><svg class="ic"><use href="#i-dots"/></svg>More</button>
     </div>
   </aside>
 </div>
@@ -635,9 +758,6 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
   <a id="local-fallback-link" class="pill bad" href="/offline/" hidden>Local connection options</a>
   <span id="clock"></span>
   <button type="button" id="pwa-install" class="ghost" data-pwa-install hidden>Install</button>
-  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme" title="Switch theme (Alt+T)">
-    <svg class="ic i-moon"><use href="#i-moon"/></svg><svg class="ic i-sun"><use href="#i-sun"/></svg>
-  </button>
   <button type="button" id="power" title="Shut down the POS"><svg class="ic"><use href="#i-power"/></svg>Power</button>
   <kbd id="helpkey" hidden>F1</kbd>
 </div>
@@ -758,8 +878,6 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
     }
     if (e.altKey && !e.ctrlKey && !e.shiftKey && String(e.key).toLowerCase() === "t") {
       e.preventDefault();
-      var themeButton = document.querySelector("[data-theme-toggle]");
-      if (themeButton) themeButton.click();
       return;
     }
     var name = keyName(e);
@@ -1785,7 +1903,7 @@ function askApproval(request) {
     var d = openDialog('<h2>Keyboard guide</h2><div class="keys">' + rows +
       "<kbd>Up / Down</kbd><span>Choose a line in the cart</span><kbd>Delete</kbd><span>Remove the chosen line (needs a supervisor)</span><kbd>Enter</kbd><span>Confirm</span>" +
       '<kbd>Esc</kbd><span>Close a window (never approves or skips anything)</span><kbd>3*code</kbd><span>Scan 3 of a product: type 3*, then the code</span>' +
-      '<kbd>Ctrl+Alt+L</kbd><span>Lock this till and put the computer to sleep</span><kbd>Alt+T</kbd><span>Switch between light and dark themes</span></div>' +
+      '<kbd>Ctrl+Alt+L</kbd><span>Lock this till and put the computer to sleep</span></div>' +
       '<div class="btns"><button id="hp-ok" data-first type="button">Close (Enter)</button></div>');
     $("hp-ok").onclick = function () { closeDialog(d); };
     d.onKey = function (e) { if (e.key === "Enter") { e.preventDefault(); closeDialog(d); return true; } return false; };
@@ -1956,7 +2074,6 @@ function askApproval(request) {
       '</span><kbd>' + (S.cfg.unrestricted_selling ? "ON" : "OFF") + '</kbd></button>');
     items.push('<button type="button" class="ghost" data-more-action="lock"><span>Lock POS and sleep</span><kbd>Ctrl+Alt+L</kbd></button>');
     items.push('<button type="button" class="ghost" data-more-action="display"><span>Customer display</span><kbd>Second screen</kbd></button>');
-    items.push('<button type="button" class="ghost" data-more-action="theme"><span>Switch theme</span><kbd>Alt+T</kbd></button>');
     items.push('<button type="button" class="ghost" data-more-action="stocktaking"><span>Stock taking</span><kbd>Count stock</kbd></button>');
     var d = openDialog('<div class="dlg-head"><h2>More POS actions</h2><button class="ghost dlg-close" id="more-close" type="button" data-first>Close</button></div>' +
       '<div class="pos-more-grid">' + items.join("") + '</div>');
@@ -1968,10 +2085,7 @@ function askApproval(request) {
         if (action === "lock") lockPos();
         else if (action === "unrestricted") unrestrictedSelling();
         else if (action === "display") window.open("/pos/display/", "pos-customer-display", "popup,width=900,height=650");
-        else if (action === "theme") {
-          var themeButton = document.querySelector("[data-theme-toggle]");
-          if (themeButton) themeButton.click();
-        } else if (action === "stocktaking") {
+        else if (action === "stocktaking") {
           window.location.href = "/manage/stocktaking/";
         } else run(action);
         if (!S.stack.length) focusScan();
@@ -2417,8 +2531,6 @@ function askApproval(request) {
     var action = item.getAttribute("data-act");
     if (action) {
       closeMenu(false, function () { if (window.posRun) window.posRun(action); });
-    } else if (item.id === "sidebar-theme") {
-      /* Handled by the theme controller. */
     } else if (item.id === "menu-sales") {
       closeMenu();
     }
@@ -2457,65 +2569,5 @@ function askApproval(request) {
 </script>
 
 
-<script>
-(function () {
-  "use strict";
-  var root = document.documentElement;
-  var themes = ["brass", "ocean", "forest", "light"];
-
-  function readSavedTheme() {
-    try {
-      var saved = localStorage.getItem("pos-theme");
-      if (themes.indexOf(saved) !== -1) return saved;
-    } catch (e) {}
-    var current = root.getAttribute("data-theme");
-    return themes.indexOf(current) !== -1 ? current : "brass";
-  }
-
-  function applyTheme(theme) {
-    if (themes.indexOf(theme) === -1) return;
-    root.setAttribute("data-theme", theme);
-    try { localStorage.setItem("pos-theme", theme); } catch (e) {}
-
-    document.querySelectorAll("[data-theme-choice]").forEach(function (button) {
-      var active = button.getAttribute("data-theme-choice") === theme;
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      var colors = {
-        brass: "#0f1114",
-        ocean: "#0c141c",
-        forest: "#101713",
-        light: "#e5e7ea"
-      };
-      meta.setAttribute("content", colors[theme]);
-    }
-  }
-
-  function cycleTheme() {
-    var current = root.getAttribute("data-theme");
-    var index = themes.indexOf(current);
-    applyTheme(themes[(index + 1 + themes.length) % themes.length]);
-  }
-
-  /* One delegated handler supports swatches, the toolbar toggle and sidebar toggle. */
-  document.addEventListener("click", function (event) {
-    var choice = event.target.closest("[data-theme-choice]");
-    if (choice) {
-      event.preventDefault();
-      applyTheme(choice.getAttribute("data-theme-choice"));
-      return;
-    }
-    if (event.target.closest("[data-theme-toggle], #sidebar-theme")) {
-      event.preventDefault();
-      cycleTheme();
-    }
-  });
-
-  applyTheme(readSavedTheme());
-})();
-</script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06302e">
+<meta name="theme-color" content="#fbe9dd">
 <meta name="color-scheme" content="light dark">
 
 <title>{% block title %}Workspace{% endblock %} | K8 Systems POS</title>
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261217-2">
+<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261229-4">
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261217-2">
 <link rel="stylesheet" href="{% static 'core/premium.css' %}?v=20261217-2">
 <link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261217-2">
@@ -28,22 +28,13 @@
 <script src="{% static 'core/camscan.js' %}?v=20261217-2"></script>
 <script src="{% static 'core/pwa.js' %}" defer></script>
 
-<script>
-/* Apply saved palette before first paint so there is no colour flash */
-(function(){try{
-    var p=localStorage.getItem("k8-interface-palette");
-    if(["emerald","navy","ocean","burgundy","violet"].indexOf(p)<0)p="emerald";
-    document.documentElement.setAttribute("data-palette",p);
-}catch(e){document.documentElement.setAttribute("data-palette","emerald");}})();
-</script>
-
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-    /* palette: emerald (default) */
-    --sb:#06302e; --sb-2:#0a3f3c; --sb-text:#c3d8d4; --sb-muted:#86a8a2;
-    --accent:#c6f432; --accent-ink:#0b2b1b;
-    --primary:#0b7a5a; --primary-ink:#fff;
+    /* Fixed coral clay palette */
+    --sb:#fbe9dd; --sb-2:#ffad99; --sb-text:#55342e; --sb-muted:#946b60;
+    --accent:#ffad99; --accent-ink:#55342e;
+    --primary:#bd5d4c; --primary-ink:#fff;
 
     --k8-sidebar-width:256px;
     --k8-header-height:64px;
@@ -55,17 +46,12 @@
     --shadow:0 1px 2px rgba(10,30,28,.04),0 6px 20px rgba(10,30,28,.05);
     --radius:14px;
 }
-html[data-palette="navy"]{--sb:#17243a;--sb-2:#22334d;--sb-text:#c5cfdd;--sb-muted:#8e9db4;--accent:#ff5a60;--accent-ink:#fff;--primary:#d71920}
-html[data-palette="ocean"]{--sb:#0b2547;--sb-2:#123563;--sb-text:#c2d3ea;--sb-muted:#86a0c5;--accent:#4cc9f0;--accent-ink:#06223f;--primary:#1d6fd1}
-html[data-palette="burgundy"]{--sb:#3a1422;--sb-2:#52202f;--sb-text:#e7cdd4;--sb-muted:#b58a96;--accent:#f4b860;--accent-ink:#3a1422;--primary:#a02a4b}
-html[data-palette="violet"]{--sb:#261748;--sb-2:#37246a;--sb-text:#d6cdee;--sb-muted:#a094c8;--accent:#c4a8ff;--accent-ink:#261748;--primary:#6d3fd1}
 
 [data-theme="dark"]{
     --bg:#0c1514; --surface:#131f1e; --panel:#1a2928;
     --text:#e9f1ef; --muted:#93a8a4; --line:#253634;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
 }
-[data-theme="dark"][data-palette="x"]{}
 [data-theme="dark"] .brand-mark{filter:brightness(1.08)}
 
 /* Legacy variable aliases so existing manager pages keep working */
@@ -192,20 +178,6 @@ body.has-shell header.topbar{
 }
 .pop.open .pop-panel{opacity:1;visibility:visible;transform:none}
 .pop-panel h4{margin:2px 4px 10px;font-size:12px;font-weight:700;color:var(--muted)}
-.swatches{display:grid;gap:6px}
-.swatch{
-    display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;color:var(--text);
-    background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;font-weight:600;font-size:13px;
-}
-.swatch:hover{background:var(--panel)}
-.swatch[aria-pressed="true"]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,transparent)}
-.swatch i{display:flex;width:34px;height:22px;border-radius:7px;overflow:hidden;border:1px solid rgba(0,0,0,.1);flex:0 0 34px}
-.swatch i b{flex:1}.swatch i b+b{flex:.6}
-.swatch .tick{margin-left:auto;opacity:0;color:var(--primary)}
-.swatch[aria-pressed="true"] .tick{opacity:1}
-.mode-row{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.mode-row button{flex:1;height:34px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:600;font-size:12px}
-.mode-row button:hover{border-color:var(--primary)}
 
 .user-btn{
     display:flex;align-items:center;gap:10px;height:44px;margin-left:6px;padding:0 8px 0 12px;
@@ -304,7 +276,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 {% block head %}{% endblock %}
 </head>
 
-<body class="has-shell" data-theme="light" data-scanner-mode="{{ scanner_mode|default:'USB_CAMERA' }}">
+<body class="has-shell{% block body_class %}{% endblock %}" data-theme="light" data-scanner-mode="{{ scanner_mode|default:'USB_CAMERA' }}">
 
 <!-- ================= Sidebar ================= -->
 <nav class="sidebar" id="workspace-nav" aria-label="Main navigation">
@@ -414,26 +386,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     {% endif %}
 
     <div class="tools">
-        <!-- Theme picker -->
-        <div class="pop" id="theme-pop">
-            <button type="button" class="icon-btn" id="theme-btn" aria-label="Choose theme" aria-haspopup="true" aria-expanded="false" title="Themes">
-                <svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-3.9-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
-            </button>
-            <div class="pop-panel" role="menu">
-                <h4>Colour theme</h4>
-                <div class="swatches" id="swatches">
-                    <button type="button" class="swatch" data-pal="emerald"><i><b style="background:#06302e"></b><b style="background:#c6f432"></b></i>Emerald<svg class="i tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
-                    <button type="button" class="swatch" data-pal="navy"><i><b style="background:#17243a"></b><b style="background:#d71920"></b></i>Navy &amp; red<svg class="i tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
-                    <button type="button" class="swatch" data-pal="ocean"><i><b style="background:#0b2547"></b><b style="background:#4cc9f0"></b></i>Ocean<svg class="i tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
-                    <button type="button" class="swatch" data-pal="burgundy"><i><b style="background:#3a1422"></b><b style="background:#f4b860"></b></i>Burgundy<svg class="i tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
-                    <button type="button" class="swatch" data-pal="violet"><i><b style="background:#261748"></b><b style="background:#c4a8ff"></b></i>Violet<svg class="i tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
-                </div>
-                <div class="mode-row">
-                    <button type="button" data-theme-toggle class="theme-toggle">Light / dark mode</button>
-                </div>
-            </div>
-        </div>
-
         <a class="icon-btn" href="{% if 'stock.view' in perms %}/manage/stock/?low=1{% else %}/manage/{% endif %}" aria-label="Alerts" title="Alerts">
             <svg class="i" viewBox="0 0 24 24"><path d="{{ icons.bell }}"/></svg>
             {% if low_count or refund_count or pending_receivings %}<span class="badge"></span>{% endif %}
@@ -510,31 +462,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <script>
 (function(){
     "use strict";
-    var root=document.documentElement, body=document.body;
+    var body=document.body;
     var csrf=(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1]||"";
-    var PALETTES=["emerald","navy","ocean","burgundy","violet"];
     var nav=document.getElementById("workspace-nav");
     var scrim=document.getElementById("nav-scrim");
     var menuOpen=document.getElementById("menu-open");
     var mobileToggle=document.getElementById("mobile-nav-toggle");
     var navClose=document.getElementById("nav-close");
     function isMobile(){return window.matchMedia("(max-width:760px)").matches;}
-
-    /* ---- Palette ---- */
-    function setPalette(p,save){
-        if(PALETTES.indexOf(p)<0)p="emerald";
-        root.setAttribute("data-palette",p);
-        document.querySelectorAll("#swatches .swatch").forEach(function(b){
-            b.setAttribute("aria-pressed",b.dataset.pal===p?"true":"false");
-        });
-        if(save){try{localStorage.setItem("k8-interface-palette",p);}catch(e){}}
-        var m=document.querySelector('meta[name="theme-color"]');
-        if(m)m.setAttribute("content",getComputedStyle(root).getPropertyValue("--sb").trim()||"#06302e");
-    }
-    setPalette(root.getAttribute("data-palette"),false);
-    document.getElementById("swatches").addEventListener("click",function(e){
-        var b=e.target.closest(".swatch");if(b)setPalette(b.dataset.pal,true);
-    });
 
     /* ---- Popovers ---- */
     function pops(){return document.querySelectorAll(".pop");}

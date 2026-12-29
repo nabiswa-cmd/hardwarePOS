@@ -273,22 +273,11 @@ def service_worker(request):
 @require_http_methods(["GET", "POST"])
 @perm_required("settings.manage")
 def interface_settings(request):
-    """Manager controls for workspace palette and remote authorization destination."""
-    import re
+    """Manage the owner destination for remote authorization requests."""
     shop = ShopSettings.load()
-    fields = {
-        "dashboard_primary": "#003B3B",
-        "dashboard_accent": "#A6E52B",
-        "dashboard_sidebar": "#003333",
-        "dashboard_surface": "#FFFFFF",
-        "dashboard_background": "#F4F7F7",
-        "dashboard_button": "#003B3B",
-    }
     error = ""
     saved = False
     if request.method == "POST":
-        values = {key: request.POST.get(key, "").strip().upper() for key in fields}
-        invalid = [key for key, value in values.items() if not re.fullmatch(r"#[0-9A-F]{6}", value)]
         email = request.POST.get("remote_approval_email", "").strip()
         from django.core.validators import validate_email
         from django.core.exceptions import ValidationError
@@ -296,14 +285,10 @@ def interface_settings(request):
             if email:
                 validate_email(email)
         except ValidationError:
-            invalid.append("remote_approval_email")
-        if invalid:
-            error = "Enter valid six-digit HEX colours and a valid manager email address."
+            error = "Enter a valid manager email address."
         else:
-            for key, value in values.items():
-                setattr(shop, key, value)
             shop.remote_approval_email = email
-            shop.save(update_fields=[*fields.keys(), "remote_approval_email"])
+            shop.save(update_fields=["remote_approval_email"])
             saved = True
     return render(request, "core/interface_settings.html", {
         "shop": shop, "saved": saved, "error": error,

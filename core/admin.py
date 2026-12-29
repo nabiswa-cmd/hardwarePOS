@@ -19,6 +19,11 @@ class SingletonAdmin(admin.ModelAdmin):
 
 @admin.register(ShopSettings)
 class ShopSettingsAdmin(SingletonAdmin):
+    exclude = (
+        "dashboard_primary", "dashboard_accent", "dashboard_sidebar",
+        "dashboard_surface", "dashboard_background", "dashboard_button",
+    )
+
     def get_readonly_fields(self, request, obj=None):
         # Costing method may only change while no sale has locked it.
         return ["costing_locked"] + (["costing_method"] if obj and obj.costing_locked else [])

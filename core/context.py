@@ -53,7 +53,7 @@ NAV = [
     ("Setup", "Backups", "/manage/backups/", "backup", ("settings.manage",), ()),
     ("Setup", "Server sync", "/manage/sync/", "sync", ("settings.manage",), ()),
     ("Setup", "Staff", "/manage/staff/", "people", ("staff.manage",), ()),
-    ("Setup", "Interface & remote access", "/manage/interface-settings/", "intelligence", ("settings.manage",), ()) ,
+    ("Setup", "Remote authorization", "/manage/interface-settings/", "intelligence", ("settings.manage",), ()),
 ]
 
 REPORT_TABS = [
@@ -83,14 +83,6 @@ def workspace(request):
             "report_tabs": report_tabs, "icons": ICONS, "home_on": path.rstrip("/") == "/manage",
             "quick_search_on": path.startswith("/manage/products/"),
             "quick_alerts_on": path.startswith("/manage/stock/"),
-            "shop_palette": {
-                "primary": shop.dashboard_primary,
-                "accent": shop.dashboard_accent,
-                "sidebar": shop.dashboard_sidebar,
-                "surface": shop.dashboard_surface,
-                "background": shop.dashboard_background,
-                "button": shop.dashboard_button,
-            },
             "owner_terminal_enabled": bool(
                 user.is_manager and user.email and
                 user.email.casefold() == (shop.remote_approval_email or getattr(settings, "POS_OWNER_EMAIL", "")).strip().casefold()
