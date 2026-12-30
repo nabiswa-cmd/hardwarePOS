@@ -1,5 +1,19 @@
 {% extends "core/base.html" %}{% block title %}Profit and reports{% endblock %}
 {% block content %}
+<style>
+.financial-report-presets{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
+.financial-report-presets a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 15px;border:0;border-radius:999px;background:var(--cl-01-clay);color:var(--text);font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;box-shadow:0 10px 18px -14px var(--cl-01-shade),inset 0 -5px 9px -8px var(--cl-01-shade),inset 0 5px 9px -8px var(--cl-01-light);transition:transform .18s ease,box-shadow .18s ease}
+.financial-report-presets a:hover{transform:translateY(-1px);box-shadow:0 13px 20px -14px var(--cl-01-shade),inset 0 -5px 9px -8px var(--cl-01-shade),inset 0 5px 9px -8px var(--cl-01-light)}
+.financial-report-presets a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.financial-report-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:14px;margin:0 0 24px}
+.financial-report-metric{display:flex;min-width:0;min-height:122px;flex-direction:column;align-items:flex-start;gap:7px;padding:17px 18px;border:0;border-radius:20px;background:var(--cl-01-clay);box-shadow:0 18px 28px -22px var(--cl-01-shade),inset 0 -8px 14px -11px var(--cl-01-shade),inset 0 8px 14px -10px var(--cl-01-light)}
+.financial-report-metric-label{color:var(--muted);font-size:13px;font-weight:700;line-height:1.35}
+.financial-report-metric-value{max-width:100%;color:var(--text);font-size:clamp(20px,2vw,25px);font-weight:800;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
+.financial-report-metric-note{color:var(--muted);font-size:12px;line-height:1.4}
+@media(max-width:520px){.financial-report-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.financial-report-metric{min-height:112px;padding:14px}.financial-report-metric-value{font-size:20px}}
+@media(max-width:360px){.financial-report-summary{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.financial-report-presets a{transition:none}}
+</style>
 {% include "core/_report_tabs.html" %}
 {% with f=r.f %}
 <h1>Profit and reports</h1>
@@ -9,15 +23,15 @@
   <div><label for="to">To</label><input id="to" type="date" name="to" value="{{ day_to|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
   <div class="filter-actions"><button type="submit">Show</button></div>
 </form>
-<nav class="report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a class="btn ghost" href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}">{{ label }}</a>{% endfor %}</nav>
+<nav class="financial-report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}">{{ label }}</a>{% endfor %}</nav>
 
 {% if f.unknown_cost_lines %}<div class="toast error" role="alert">{{ f.unknown_cost_lines }} sold line(s) have no recorded cost, so cost of goods and profit are wrong for this period. Tell whoever maintains the system.</div>{% endif %}
 
-<div class="grid">
-  <div class="tile"><b>Net sales</b><span class="muted">KES {{ f.net_sales }}<br>{{ f.sales_count }} sale{{ f.sales_count|pluralize }}</span></div>
-  <div class="tile"><b>Gross profit</b><span class="muted">KES {{ f.gross_profit }}{% if f.gross_margin != None %}<br>{{ f.gross_margin }}% of net sales{% endif %}</span></div>
-  <div class="tile"><b>Expenses</b><span class="muted">KES {{ f.expenses }}</span></div>
-  <div class="tile"><b>Net profit</b><span class="muted">KES {{ f.net_profit }}{% if f.net_margin != None %}<br>{{ f.net_margin }}% of net sales{% endif %}</span></div>
+<div class="financial-report-summary" aria-label="Financial summary">
+  <article class="financial-report-metric"><span class="financial-report-metric-label">Net sales</span><strong class="financial-report-metric-value">KES {{ f.net_sales }}</strong><span class="financial-report-metric-note">{{ f.sales_count }} sale{{ f.sales_count|pluralize }}</span></article>
+  <article class="financial-report-metric"><span class="financial-report-metric-label">Gross profit</span><strong class="financial-report-metric-value">KES {{ f.gross_profit }}</strong>{% if f.gross_margin != None %}<span class="financial-report-metric-note">{{ f.gross_margin }}% of net sales</span>{% endif %}</article>
+  <article class="financial-report-metric"><span class="financial-report-metric-label">Expenses</span><strong class="financial-report-metric-value">KES {{ f.expenses }}</strong></article>
+  <article class="financial-report-metric"><span class="financial-report-metric-label">Net profit</span><strong class="financial-report-metric-value">KES {{ f.net_profit }}</strong>{% if f.net_margin != None %}<span class="financial-report-metric-note">{{ f.net_margin }}% of net sales</span>{% endif %}</article>
 </div>
 
 <h2>Profit and loss, {{ day_from|date:"d M" }} to {{ day_to|date:"d M Y" }}</h2>

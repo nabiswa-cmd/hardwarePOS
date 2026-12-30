@@ -13,27 +13,67 @@
     try { savedTheme = localStorage.getItem(themeKey); } catch (error) {}
     root.setAttribute("data-theme", savedTheme === "dark" ? "dark" : "light");
 
-    function applyTheme(theme) {
+    var themeTransitionRunning = false;
+
+    function applyTheme(theme, persist) {
         var value = theme === "dark" ? "dark" : "light";
         root.setAttribute("data-theme", value);
         if (document.body) document.body.setAttribute("data-theme", value);
-        try { localStorage.setItem(themeKey, value); } catch (error) {}
+        if (persist !== false) {
+            try { localStorage.setItem(themeKey, value); } catch (error) {}
+        }
         document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
             var isDark = value === "dark";
             var label = isDark ? "Switch to light mode" : "Switch to dark mode";
+            button.checked = isDark;
             button.setAttribute("aria-label", label);
             button.setAttribute("title", label);
-            button.setAttribute("aria-pressed", String(isDark));
         });
     }
 
+    function switchTheme(button) {
+        if (themeTransitionRunning) return;
+        var nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var switchLabel = button.closest(".k8-theme-switch");
+        var rect = switchLabel ? switchLabel.getBoundingClientRect() : button.getBoundingClientRect();
+        root.style.setProperty("--k8-theme-reveal-x", (rect.left + rect.width / 2) + "px");
+        root.style.setProperty("--k8-theme-reveal-y", (rect.top + rect.height / 2) + "px");
+
+        if (!reduceMotion && typeof document.startViewTransition === "function") {
+            themeTransitionRunning = true;
+            root.classList.add("k8-theme-reveal-active");
+            try {
+                var transition = document.startViewTransition(function () {
+                    applyTheme(nextTheme);
+                });
+                function finishTransition() {
+                    root.classList.remove("k8-theme-reveal-active");
+                    root.style.removeProperty("--k8-theme-reveal-x");
+                    root.style.removeProperty("--k8-theme-reveal-y");
+                    themeTransitionRunning = false;
+                }
+                transition.finished.then(finishTransition, finishTransition);
+                return;
+            } catch (error) {
+                root.classList.remove("k8-theme-reveal-active");
+                themeTransitionRunning = false;
+            }
+        }
+
+        applyTheme(nextTheme);
+        root.style.removeProperty("--k8-theme-reveal-x");
+        root.style.removeProperty("--k8-theme-reveal-y");
+    }
+
     function initialiseThemeToggle() {
-        applyTheme(root.getAttribute("data-theme"));
+        applyTheme(root.getAttribute("data-theme"), false);
         document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
             if (button.dataset.themeInitialised === "true") return;
             button.dataset.themeInitialised = "true";
-            button.addEventListener("click", function () {
-                applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+            button.addEventListener("click", function (event) {
+                event.preventDefault();
+                switchTheme(button);
             });
         });
     }

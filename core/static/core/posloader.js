@@ -1,5 +1,8 @@
 /* =====================================================================
-   POS loader: animated K8 figure-eight mark. Pair with posloader.css.
+   From Uiverse.io by Admin12121 - https://uiverse.io/Admin12121/black-sheep-17
+   MIT License, Copyright (c) Admin12121 (Admin12121)
+
+   POS loader: animated K8 cube mark with layered wave background. Pair with posloader.css.
 
    Full-screen overlay (same API as before):
      PosLoader.show(message, subtext)   show the overlay
@@ -29,13 +32,12 @@ var PosLoader = (function () {
 
     /* ---------------- animated logo (overlay and buttons) ---------------- */
     function markup() {
-        return '<div class="pl-stage" aria-hidden="true"><svg class="pl-svg" viewBox="0 0 190 210" xmlns="http://www.w3.org/2000/svg">' +
-            '<path class="pl-guide" d="M136 62C134 36 114 24 92 24 66 24 52 42 52 64c0 20 16 32 34 40-20 8-36 22-36 44 0 24 18 38 44 38 22 0 40-12 44-36"/>' +
-            '<path class="pl-loop" d="M136 62C134 36 114 24 92 24 66 24 52 42 52 64c0 20 16 32 34 40-20 8-36 22-36 44 0 24 18 38 44 38 22 0 40-12 44-36"/>' +
-            '<rect class="pl-stem" x="88" y="56" width="14" height="96"/>' +
-            '<line class="pl-arm-top" x1="98" y1="102" x2="148" y2="62"/>' +
-            '<line class="pl-arm-bottom" x1="98" y1="106" x2="152" y2="154"/>' +
-            '</svg></div>';
+        var cubes = '';
+        for (var i = 0; i < 8; i++) cubes += '<span class="pl-cube pl-cube-' + i + '"><i></i></span>';
+        return '<div class="pl-stage" aria-hidden="true"><div class="pl-cubes">' + cubes +
+            '<span class="pl-ground"></span><svg class="pl-mark" viewBox="0 0 190 210" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M136 62C134 36 114 24 92 24 66 24 52 42 52 64c0 20 16 32 34 40-20 8-36 22-36 44 0 24 18 38 44 38 22 0 40-12 44-36"/>' +
+            '<rect x="88" y="56" width="14" height="96"/><path d="M98 102 148 62M98 106l54 48"/></svg></div></div>';
     }
 
     /* ---------------- overlay control ---------------- */
@@ -46,7 +48,7 @@ var PosLoader = (function () {
         overlay.setAttribute('role', 'status');
         overlay.setAttribute('aria-live', 'polite');
         overlay.tabIndex = -1;
-        overlay.innerHTML = '<div class="pl-box"><div class="pl-host"></div><p class="pl-msg"></p><p class="pl-sub" hidden></p><div class="pl-bar" aria-hidden="true"></div></div>';
+        overlay.innerHTML = '<div class="pl-waves" aria-hidden="true"><i></i><i></i><i></i></div><div class="pl-box"><div class="pl-host"></div><p class="pl-msg"></p><p class="pl-sub" hidden></p><div class="pl-bar" aria-hidden="true"></div></div>';
         document.body.appendChild(overlay);
         stageHost = overlay.querySelector('.pl-host');
         msgEl = overlay.querySelector('.pl-msg');
@@ -159,12 +161,12 @@ var PosLoader = (function () {
     }
 
     // A busy button ignores further clicks and Enter presses, so nothing is posted twice
-    var lastClick = { el: null, at: 0 };
+    var lastClick = { el: null, at: 0, modal: false };
     document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('button, input[type=submit], input[type=button], [data-pc]');
         if (!b || b.hasAttribute('data-no-loader')) return;
         if (b.classList.contains('pc-busy')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-        lastClick = { el: b, at: Date.now() };
+        lastClick = { el: b, at: Date.now(), modal: !!(b.closest && b.closest('.veil,[role="dialog"][aria-modal="true"]')) };
     }, true);
 
     /* ---------------- automatic wiring around fetch ---------------- */
@@ -179,8 +181,12 @@ var PosLoader = (function () {
             var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
             var t1 = null, t2 = null, wd = null, stopBtn = null, overlayed = false, btn = null;
             if (method !== 'GET' && method !== 'HEAD') {      // polling and page loads (GET) never trigger a loader
-                if (lastClick.el && Date.now() - lastClick.at < 1200 && document.contains(lastClick.el)) btn = lastClick.el;
-                if (btn) {
+                var recentClick = lastClick.el && Date.now() - lastClick.at < 1200 && document.contains(lastClick.el);
+                var fromModal = recentClick && lastClick.modal;
+                if (recentClick && !fromModal) btn = lastClick.el;
+                if (fromModal) {
+                    // Short modal actions should not start the page loader or move modal controls.
+                } else if (btn) {
                     t1 = setTimeout(function () { stopBtn = start(btn); }, btnDelay);
                 } else if (ovDelay > 0) {
                     t2 = setTimeout(function () {

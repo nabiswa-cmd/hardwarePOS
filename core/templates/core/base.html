@@ -18,13 +18,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261229-9">
+<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261230-2">
+<link rel="stylesheet" href="{% static 'core/theme-switch.css' %}?v=20261230-2">
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261217-2">
 <link rel="stylesheet" href="{% static 'core/premium.css' %}?v=20261217-2">
-<link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261217-2">
+<link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261230-4">
 
-<script src="{% static 'core/theme.js' %}?v=20261229-10"></script>
-<script src="{% static 'core/posloader.js' %}?v=20261209-2"></script>
+<script src="{% static 'core/theme.js' %}?v=20261230-1"></script>
+<script src="{% static 'core/posloader.js' %}?v=20261230-4"></script>
 <script src="{% static 'core/camscan.js' %}?v=20261217-2"></script>
 <script src="{% static 'core/pwa.js' %}" defer></script>
 
@@ -237,6 +238,9 @@ body.has-shell button.primary,body.has-shell .btn-primary,body.has-shell input[t
 .toasts{position:fixed;top:calc(var(--k8-header-height) + 12px);right:20px;z-index:200;display:flex;flex-direction:column;gap:9px;width:min(370px,calc(100vw - 30px))}
 .toast{padding:13px 16px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:11px;box-shadow:var(--shadow);font-size:13px;line-height:1.5;animation:toast-in .25s ease-out}
 .toast.success{border-left-color:var(--ok)}.toast.error{border-left-color:var(--danger)}.toast.warning{border-left-color:var(--warn)}
+/* Toast status uses color and text, with a clean clay surface instead of a colored edge. */
+.toast,.toast.success,.toast.error,.toast.warning{border:0;box-shadow:0 16px 28px -22px rgba(79,0,11,.22),inset 0 -8px 13px -12px rgba(114,0,38,.12),inset 0 8px 13px -11px rgba(255,255,255,.9)}
+[data-theme="dark"] .toast,[data-theme="dark"] .toast.success,[data-theme="dark"] .toast.error,[data-theme="dark"] .toast.warning{box-shadow:0 16px 28px -22px rgba(0,0,0,.4),inset 0 -8px 13px -12px rgba(0,0,0,.28),inset 0 8px 13px -11px rgba(255,150,165,.1)}
 @keyframes toast-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 50%,transparent);outline-offset:2px}
 .sidebar a:focus-visible,.sidebar summary:focus-visible,.pos-sidebar button:focus-visible{outline-color:var(--accent)}
@@ -292,6 +296,74 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     .pop-panel{position:fixed;top:calc(var(--k8-header-height) + 6px);right:10px;left:10px;min-width:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Shared K8 palette and clay navigation for every management route. */
+body.has-shell{
+ --sb:#79001e;--sb-2:#79001e;--sb-text:#541921;--sb-muted:#815b5c;
+ --accent:#ff6256;--accent-ink:#fff;--primary:#a00034;--primary-ink:#fff;
+ --btn:#a00034;--btn-hi:#85002c;--btn-fg:#fff;--gold:#a00034;--crimson:#a00034;--crimson-hi:#85002c;--copper:#ff7f51;
+ --link:#a00034;--link-hi:#720026;--focus-ring:#ce4257;--focus-line:#ce4257;--nav-on:#ffe4df;
+ --bg:#fff1eb;--surface:#fffaf7;--panel:#fff0ec;--text:#541921;--muted:#815b5c;
+ --line:#f2d7d3;--line2:#e9beb8;--danger:#c20a45;--ok:#38864c;--warn:#e95d18;
+ --cl-01-bg:#fff1eb;--cl-01-clay:#fffaf7;--cl-01-shade:rgba(159,40,45,.24);
+ --cl-01-light:rgba(255,255,255,.96);--cl-01-ink:#541921;--cl-01-mut:#815b5c;
+}
+[data-theme="dark"] body.has-shell{
+ --sb:#70001c;--sb-2:#70001c;--sb-text:#fff5f0;--sb-muted:#eac6c7;
+ --accent:#ff5368;--accent-ink:#fff;--accent-soft:rgba(255,83,104,.15);
+ --primary:#ff5368;--primary-ink:#fff;--btn:#ff762b;--btn-hi:#ed5c1c;--btn-fg:#fff;--gold:#ff5368;--crimson:#ff5368;--crimson-hi:#ed5c1c;--copper:#ff9b54;
+ --link:#ff8794;--link-hi:#fff4f1;--focus-ring:#ff5368;--focus-line:#ff5368;--nav-on:#51202e;
+ --bg:#1c0d12;--surface:#421925;--surface2:#51202e;--surface3:#622b3a;--panel:#51202e;
+ --text:#fff4f1;--muted:#e7c8cd;--line:#79364a;--line2:#91485b;
+ --danger:#ff5368;--danger-soft:rgba(255,83,104,.14);--ok:#84cf98;--bad:#ff8794;
+ --cl-01-bg:#1c0d12;--cl-01-clay:#421925;--cl-01-shade:rgba(0,0,0,.4);
+ --cl-01-light:rgba(255,150,165,.15);--cl-01-ink:#fff4f1;--cl-01-mut:#e7c8cd;
+}
+body.has-shell .sidebar{--nav-clay:#fff1eb;--nav-shade:rgba(159,40,45,.22);--nav-light:rgba(255,255,255,.96);background:var(--nav-clay);color:#541921;border:0;box-shadow:0 22px 40px -10px var(--nav-shade),inset 0 -16px 26px -10px var(--nav-shade),inset 0 18px 26px -8px var(--nav-light)}
+body.has-shell .sidebar .sb-brand{color:#541921;border-bottom-color:rgba(114,0,38,.12)}
+body.has-shell .sidebar .sb-brand small,body.has-shell .sidebar .sb-foot{color:#815b5c}
+body.has-shell .sidebar .sb-foot{border-top-color:rgba(114,0,38,.12)}
+body.has-shell .sidebar .sb-link,body.has-shell .sidebar .nav-group>summary{color:#541921;background:transparent;border-radius:13px;transition:transform .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+body.has-shell .sidebar .nav{color:#815b5c;background:transparent;border-radius:12px;transition:transform .2s ease,background-color .2s ease,color .2s ease}
+body.has-shell .sidebar .sb-link:hover,body.has-shell .sidebar .nav:hover,body.has-shell .sidebar .nav-group>summary:hover{transform:translateX(2px);background:rgba(160,0,52,.07);color:#a00034}
+body.has-shell .sidebar .sb-link.on,body.has-shell .sidebar .nav.on,body.has-shell .sidebar .nav-group.has-active>summary{color:#a00034;background:#fffaf7;border:1px solid #f2d7d3;border-radius:13px;font-weight:700;box-shadow:0 12px 22px -18px rgba(159,40,45,.42),inset 0 -8px 14px -10px rgba(159,40,45,.16),inset 0 8px 14px -10px rgba(255,255,255,.96)}
+body.has-shell .sidebar .nav-group[open]>summary{color:#a00034}
+body.has-shell .sidebar .sb-logo{background:#fffaf7}
+body.has-shell header.topbar{background:#fff1eb;border:0;box-shadow:0 22px 40px -10px rgba(159,40,45,.2),inset 0 -16px 26px -10px rgba(159,40,45,.14),inset 0 18px 26px -8px rgba(255,255,255,.96);transition:left .2s,box-shadow .2s ease}
+body.has-shell .topbar .icon-btn,body.has-shell .topbar .user-btn{background:#fffaf7;border:0;color:#a00034;box-shadow:0 18px 30px -12px rgba(159,40,45,.24),inset 0 -10px 18px -9px rgba(159,40,45,.18),inset 0 10px 16px -7px rgba(255,255,255,.96);transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease,color .2s ease}
+body.has-shell .topbar .icon-btn:hover,body.has-shell .topbar .user-btn:hover{transform:translateY(-2px);background:#fffaf7;color:#720026;box-shadow:0 22px 32px -14px rgba(159,40,45,.3),inset 0 -10px 18px -9px rgba(159,40,45,.18),inset 0 10px 16px -7px rgba(255,255,255,.96)}
+body.has-shell .topbar .k8-theme-switch{transition:transform .2s ease;}
+body.has-shell .topbar .k8-theme-switch:hover{transform:translateY(-2px)}
+body.has-shell .k8-theme-switch{--container-light-bg:#ffb6a9;--container-night-bg:#4f000b;--sun-bg:#ff9b54;--moon-bg:#fff1eb;--spot-color:#ce4257;--clouds-color:#fffaf7;--back-clouds-color:#ff9b54}
+body.has-shell .topbar .hsearch input{background:#fffaf7;border:0;box-shadow:0 18px 30px -12px rgba(159,40,45,.2),inset 0 -8px 14px -9px rgba(159,40,45,.13),inset 0 8px 14px -8px rgba(255,255,255,.96);transition:transform .2s ease,box-shadow .2s ease}
+body.has-shell .topbar .hsearch input:hover{transform:translateY(-1px)}
+body.has-shell .pop-panel.menu-list{background:#fff1eb;border:0;border-radius:18px;box-shadow:0 22px 40px -10px rgba(159,40,45,.24),inset 0 -12px 20px -10px rgba(159,40,45,.16),inset 0 12px 20px -10px rgba(255,255,255,.96)}
+body.has-shell .menu-list a,body.has-shell .menu-list button{border-radius:12px;transition:transform .2s ease,background-color .2s ease,color .2s ease}
+body.has-shell .menu-list a:hover,body.has-shell .menu-list button:hover{transform:translateX(2px);background:#fffaf7;color:#a00034}
+body.has-shell .menu-list .out{color:#c20a45}
+@media(max-width:760px){
+ body.has-shell .bottom-nav{background:#fff1eb;border-top:1px solid rgba(114,0,38,.1);box-shadow:0 -18px 32px -22px rgba(159,40,45,.3),inset 0 8px 14px -10px rgba(255,255,255,.96)}
+ body.has-shell .bottom-nav a,body.has-shell .bottom-nav button{color:#815b5c;border-radius:12px;transition:transform .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+ body.has-shell .bottom-nav a:hover,body.has-shell .bottom-nav button:hover{transform:translateY(-2px);background:rgba(255,255,255,.7);color:#a00034}
+ body.has-shell .bottom-nav a.on{color:#a00034;background:#fffaf7;box-shadow:0 12px 22px -18px rgba(159,40,45,.42),inset 0 -7px 12px -9px rgba(159,40,45,.16),inset 0 7px 12px -9px rgba(255,255,255,.96)}
+}
+[data-theme="dark"] body.has-shell .sidebar{--nav-clay:#70001c;--nav-shade:rgba(0,0,0,.52);--nav-light:rgba(255,130,150,.12);background:var(--nav-clay);color:#fff5f0;box-shadow:0 22px 40px -10px var(--nav-shade),inset 0 -16px 26px -10px var(--nav-shade),inset 0 18px 26px -8px var(--nav-light)}
+[data-theme="dark"] body.has-shell .sidebar .sb-brand{color:#fff5f0;border-bottom-color:rgba(255,255,255,.12)}
+[data-theme="dark"] body.has-shell .sidebar .sb-brand small,[data-theme="dark"] body.has-shell .sidebar .sb-foot{color:#eac6c7}
+[data-theme="dark"] body.has-shell .sidebar .sb-foot{border-top-color:rgba(255,255,255,.12)}
+[data-theme="dark"] body.has-shell .sidebar .sb-link,[data-theme="dark"] body.has-shell .sidebar .nav-group>summary{color:#fff5f0}
+[data-theme="dark"] body.has-shell .sidebar .nav{color:#eac6c7}
+[data-theme="dark"] body.has-shell .sidebar .sb-link:hover,[data-theme="dark"] body.has-shell .sidebar .nav:hover,[data-theme="dark"] body.has-shell .sidebar .nav-group>summary:hover{background:rgba(255,255,255,.1);color:#fff}
+[data-theme="dark"] body.has-shell .sidebar .sb-link.on,[data-theme="dark"] body.has-shell .sidebar .nav.on,[data-theme="dark"] body.has-shell .sidebar .nav-group.has-active>summary{color:#fff4f1;background:rgba(255,245,240,.1);border-color:rgba(255,220,220,.14);box-shadow:0 12px 22px -18px rgba(0,0,0,.8),inset 0 -8px 14px -10px rgba(0,0,0,.55),inset 0 8px 14px -10px rgba(255,180,190,.15)}
+[data-theme="dark"] body.has-shell header.topbar{background:#2a1019;border-color:#79364a;box-shadow:0 22px 40px -10px rgba(0,0,0,.4),inset 0 -16px 26px -10px rgba(0,0,0,.32),inset 0 18px 26px -8px rgba(255,150,165,.15)}
+[data-theme="dark"] body.has-shell .topbar .icon-btn,[data-theme="dark"] body.has-shell .topbar .user-btn{background:#421925;color:#fff4f1;box-shadow:0 18px 30px -12px rgba(0,0,0,.4),inset 0 -10px 18px -9px rgba(0,0,0,.32),inset 0 10px 16px -7px rgba(255,150,165,.15)}
+[data-theme="dark"] body.has-shell .topbar .icon-btn:hover,[data-theme="dark"] body.has-shell .topbar .user-btn:hover{background:#51202e;color:#fff;box-shadow:0 22px 32px -14px rgba(0,0,0,.5),inset 0 -10px 18px -9px rgba(0,0,0,.34),inset 0 10px 16px -7px rgba(255,150,165,.15)}
+[data-theme="dark"] body.has-shell .topbar .hsearch input{background:#421925;color:#fff4f1;border-color:#79364a;box-shadow:0 18px 30px -12px rgba(0,0,0,.4),inset 0 -8px 14px -9px rgba(0,0,0,.3),inset 0 8px 14px -8px rgba(255,150,165,.12)}
+[data-theme="dark"] body.has-shell .topbar .hsearch input:hover{background:#51202e}
+[data-theme="dark"] body.has-shell .pop-panel.menu-list{background:#2a1019;border-color:#79364a;box-shadow:0 22px 40px -10px rgba(0,0,0,.5),inset 0 -12px 20px -10px rgba(0,0,0,.32),inset 0 12px 20px -10px rgba(255,150,165,.14)}
+[data-theme="dark"] body.has-shell .menu-list a:hover,[data-theme="dark"] body.has-shell .menu-list button:hover{background:#51202e;color:#fff4f1}
+@media(max-width:760px){[data-theme="dark"] body.has-shell .bottom-nav{background:#70001c;border-top-color:rgba(255,255,255,.12);box-shadow:0 -18px 32px -22px rgba(0,0,0,.62),inset 0 8px 14px -10px rgba(255,150,165,.12)}[data-theme="dark"] body.has-shell .bottom-nav a,[data-theme="dark"] body.has-shell .bottom-nav button{color:#eac6c7}[data-theme="dark"] body.has-shell .bottom-nav a:hover,[data-theme="dark"] body.has-shell .bottom-nav button:hover{background:rgba(255,245,240,.1);color:#fff}[data-theme="dark"] body.has-shell .bottom-nav a.on{background:rgba(255,245,240,.1);color:#fff4f1;box-shadow:0 12px 22px -18px rgba(0,0,0,.8),inset 0 -8px 14px -10px rgba(0,0,0,.55),inset 0 8px 14px -10px rgba(255,180,190,.15)}}
+@media(prefers-reduced-motion:reduce){body.has-shell .sidebar .sb-link,body.has-shell .sidebar .nav,body.has-shell .sidebar .nav-group>summary,body.has-shell .topbar .icon-btn,body.has-shell .topbar .user-btn,body.has-shell .topbar .hsearch input,body.has-shell .bottom-nav a,body.has-shell .bottom-nav button{transition:none!important}}
 </style>
 
 {% block head %}{% endblock %}
@@ -392,7 +464,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <!-- ================= Header ================= -->
 <header class="topbar">
     <button type="button" class="icon-btn" id="menu-open" aria-label="Minimize main navigation" aria-expanded="true" aria-controls="workspace-nav">
-        <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
 
     <div class="crumbs"><a href="/manage/">Home</a><span>&rsaquo;</span><b>{% block crumb %}Dashboard{% endblock %}</b></div>
@@ -407,10 +479,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     {% endif %}
 
     <div class="tools">
-        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
-            <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg>
-            <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        </button>
+        {% include "core/theme_switch.html" %}
         <a class="icon-btn" href="{% if 'stock.view' in perms %}/manage/stock/?low=1{% else %}/manage/{% endif %}" aria-label="Alerts" title="Alerts">
             <svg class="i" viewBox="0 0 24 24"><path d="{{ icons.bell }}"/></svg>
             {% if low_count or refund_count or pending_receivings %}<span class="badge"></span>{% endif %}
@@ -483,6 +552,72 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         Shortcuts: <kbd>/</kbd> Search &nbsp; <kbd>Alt</kbd> + <kbd>H</kbd> Home &nbsp; <kbd>Esc</kbd> Back &nbsp; <kbd>Enter</kbd> Submit
     </p>
 </main>
+
+<style>
+/* Separated table rows sit like soft clay tiles, without colored edges. */
+body.has-shell main table{border-collapse:separate;border-spacing:0 7px;min-width:100%;}
+body.has-shell main thead th{padding:10px 13px;background:transparent;color:var(--muted);border:0;font-size:10px;font-weight:800;letter-spacing:.075em;text-align:left;text-transform:uppercase;}
+body.has-shell main tbody tr{transition:transform .16s ease;}
+body.has-shell main tbody tr td{padding:12px 13px;background:var(--surface);border:0;}
+body.has-shell main tbody tr td:first-child{border-radius:12px 0 0 12px;}
+body.has-shell main tbody tr td:last-child{border-radius:0 12px 12px 0;}
+body.has-shell main tbody tr td:only-child{border-radius:12px;}
+body.has-shell main tbody tr:hover td{background:var(--panel);}
+body.has-shell main .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:14px;margin:0 0 16px;padding:16px;border:0;border-radius:18px;background:var(--cl-01-clay);box-shadow:0 18px 30px -22px var(--cl-01-shade),inset 0 -8px 14px -11px var(--cl-01-shade),inset 0 8px 14px -10px var(--cl-01-light);}
+body.has-shell main .row>*{min-width:0;}
+body.has-shell main .row>div{min-width:0;}
+body.has-shell main .row>div:has(>button:only-child){display:flex;align-items:flex-end;}
+body.has-shell main .row>div>label{display:block;margin:0 0 5px;color:var(--muted);font-size:12px;font-weight:700;line-height:1.4;}
+body.has-shell main .row>div>input,body.has-shell main .row>div>select{width:100%;min-width:0;}
+body.has-shell main .filter-form,body.has-shell main .bulk-toolbar{border:0;border-radius:18px;box-shadow:0 18px 30px -22px var(--cl-01-shade),inset 0 -8px 14px -11px var(--cl-01-shade),inset 0 8px 14px -10px var(--cl-01-light);}
+@media(prefers-reduced-motion:reduce){body.has-shell main tbody tr{transition:none}}
+/* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/nice-walrus-6
+   MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
+body.has-shell .manage-gooey{position:relative;isolation:isolate;overflow:hidden}
+body.has-shell .manage-gooey-label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:inherit}
+body.has-shell .manage-gooey-content{position:relative;z-index:1}
+body.has-shell .manage-gooey-blobs{position:absolute;inset:0 -1px -3px 0;z-index:0;overflow:hidden;pointer-events:none;filter:url(#manage-goo-filter)}
+body.has-shell .manage-gooey-blobs i{position:absolute;left:-5%;top:0;width:34%;height:100%;border-radius:100%;background:var(--accent,#ff6256);transform:scale(1.4) translateY(125%) translateZ(0);transition:transform 700ms ease}
+body.has-shell .manage-gooey-blobs i:nth-child(2){left:30%;transition-delay:60ms}
+body.has-shell .manage-gooey-blobs i:nth-child(3){left:66%;transition-delay:25ms}
+body.has-shell .manage-gooey:hover,body.has-shell .manage-gooey:focus-visible{color:var(--cl-01-ink,var(--text,#541921))}
+body.has-shell .manage-gooey:hover :is(b,small),body.has-shell .manage-gooey:focus-visible :is(b,small){color:var(--cl-01-ink,var(--text,#541921))}
+body.has-shell .manage-gooey:hover .manage-gooey-blobs i,body.has-shell .manage-gooey:focus-visible .manage-gooey-blobs i{transform:scale(1.4) translateY(0) translateZ(0)}
+@media(prefers-reduced-motion:reduce){body.has-shell .manage-gooey-blobs i{transition:none!important}}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs><filter id="manage-goo-filter"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"></feGaussianBlur><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"></feColorMatrix><feBlend in="SourceGraphic" in2="goo"></feBlend></filter></defs>
+</svg>
+<script>
+/* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/nice-walrus-6
+   MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
+(function(){
+    "use strict";
+    function addManageGooey(button){
+        if(button.classList.contains("manage-gooey"))return;
+        button.classList.add("manage-gooey");
+        var isCard=button.classList.contains("sc");
+        if(isCard){
+            Array.prototype.forEach.call(button.children,function(child){child.classList.add("manage-gooey-content");});
+        }else{
+            var label=document.createElement("span");label.className="manage-gooey-label";
+            while(button.firstChild)label.appendChild(button.firstChild);
+            button.appendChild(label);
+        }
+        var blobs=document.createElement("span");blobs.className="manage-gooey-blobs";blobs.setAttribute("aria-hidden","true");
+        for(var i=0;i<3;i++)blobs.appendChild(document.createElement("i"));
+        button.appendChild(blobs);
+    }
+    function scanManageGooey(root){
+        var selector="body.has-shell main button,body.has-shell main a.btn,body.has-shell main a.sc,body.has-shell header.topbar button,body.has-shell header.topbar a.icon-btn,body.has-shell .sidebar button,body.has-shell .sidebar .sb-link,body.has-shell .sidebar .nav,body.has-shell .sidebar .nav-group>summary,body.has-shell .bottom-nav button,body.has-shell .bottom-nav a,body.has-shell .menu-list button,body.has-shell .menu-list a";
+        if(root.matches&&root.matches(selector))addManageGooey(root);
+        if(root.querySelectorAll)root.querySelectorAll(selector).forEach(addManageGooey);
+    }
+    scanManageGooey(document);
+    var main=document.querySelector("body.has-shell main");
+    if(main)new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)scanManageGooey(node);});});}).observe(main,{childList:true,subtree:true});
+})();
+</script>
 
 <script>
 (function(){

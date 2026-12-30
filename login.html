@@ -1,352 +1,435 @@
-<!doctype html>
+<!--
+From Uiverse.io by Admin12121 - https://uiverse.io/Admin12121/black-sheep-17
+MIT License, Copyright (c) Admin12121 (Admin12121)
+-->
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Opening Wi-Fi packages</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K8 SYSTEMS POS — Unified Loader (Palette)</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #121215;
-      color: #f4f4f6;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-
-    .pcl-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
+      background: #FFF1EB;
+      color: #4F000B;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(18, 18, 21, 0.98);
-      overflow: hidden;
-      padding: 20px;
+      padding: 24px;
     }
-
-    /* Background Wi-Fi Signal Rain Layer */
-    .pcl-rain-layer {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .pcl-rain-drop {
-      position: absolute;
-      top: -45px;
-      opacity: 0;
-      animation-name: pclWifiFall;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-
-    .pcl-rain-drop svg {
-      display: block;
+    .demo-card {
+      background: #FFFAF7;
+      border: 1px solid rgba(79, 0, 11, 0.14);
+      padding: 28px;
+      max-width: 420px;
       width: 100%;
-      height: 100%;
-    }
-
-    /* Foreground Emblem & Status */
-    .pcl-foreground {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       text-align: center;
     }
-
-    .pcl-stage {
-      position: relative;
-      width: 184px;
-      height: 132px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .pcl-ambient {
-      position: absolute;
-      width: 160px;
-      height: 96px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(209, 178, 113, 0.16) 0%, rgba(201, 51, 63, 0.09) 45%, transparent 72%);
-      filter: blur(10px);
-      animation: pclGlow 2.6s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .pcl-svg {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
-    }
-
-    .pcl-gold-path {
-      fill: none;
-      stroke: #d1b271;
-      stroke-width: 10.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 230;
-      animation: pclTraceGold 2.2s cubic-bezier(0.37, 0, 0.23, 1) infinite;
-    }
-
-    .pcl-arrow {
-      fill: #d1b271;
-      transform-origin: 136px 66px;
-      animation: pclArrowDrive 2.2s cubic-bezier(0.37, 0, 0.23, 1) infinite;
-    }
-
-    .pcl-crimson-path {
-      fill: none;
-      stroke: #c9333f;
-      stroke-width: 10.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 220;
-      animation: pclTraceCrimson 2.2s cubic-bezier(0.37, 0, 0.23, 1) infinite;
-    }
-
-    .pcl-crest {
-      fill: #c9333f;
-      transform-origin: 102px 44px;
-      animation: pclCrestFloat 2.2s ease-in-out infinite;
-    }
-
-    .pcl-drop-red {
-      fill: #c9333f;
-      transform-origin: 90px 49px;
-      animation: pclDropRise 2.2s ease-in-out infinite 0.15s;
-    }
-
-    .pcl-drop-gold {
-      fill: #d1b271;
-      transform-origin: 118px 46px;
-      animation: pclDropRise 2.2s ease-in-out infinite 0.35s;
-    }
-
-    .pcl-brand {
-      margin-top: 12px;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: 0.11em;
-      color: #f4f4f6;
-      text-transform: uppercase;
-    }
-
-    .pcl-brand span {
-      color: #d1b271;
-      font-weight: 600;
-    }
-
-    .pcl-tagline {
-      margin-top: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #f4f4f6;
-      opacity: 0.75;
-      letter-spacing: 0.02em;
-    }
-
-    .pcl-rule {
-      margin-top: 18px;
-      width: 148px;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-
-    .pcl-rule-bar {
-      width: 48%;
-      height: 100%;
-      background: linear-gradient(90deg, #c9333f, #d1b271);
-      animation: pclBarSweep 1.4s ease-in-out infinite;
-    }
-
-    .pcl-fallback-btn {
-      margin-top: 18px;
-      background: #c9333f;
-      color: #ffffff;
-      border: none;
-      padding: 10px 18px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+    .demo-card h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 8px; color: #4F000B; }
+    .demo-card p { font-size: 14px; color: #720026; margin-bottom: 20px; }
+    button {
       cursor: pointer;
+      border: 1px solid #4F000B;
+      background: #4F000B;
+      color: #FFFAF7;
+      padding: 11px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
-
-    @keyframes pclWifiFall {
-      0% {
-        transform: translateY(-40px);
-        opacity: 0;
-      }
-      12% {
-        opacity: var(--drop-opacity, 0.16);
-      }
-      85% {
-        opacity: var(--drop-opacity, 0.16);
-      }
-      100% {
-        transform: translateY(108vh);
-        opacity: 0;
-      }
-    }
-
-    @keyframes pclGlow {
-      0%, 100% { transform: scale(0.95); opacity: 0.7; }
-      50% { transform: scale(1.08); opacity: 1; }
-    }
-
-    @keyframes pclTraceGold {
-      0% { stroke-dashoffset: 230; opacity: 0.45; }
-      45%, 80% { stroke-dashoffset: 0; opacity: 1; }
-      100% { stroke-dashoffset: -230; opacity: 0.45; }
-    }
-
-    @keyframes pclTraceCrimson {
-      0% { stroke-dashoffset: -220; opacity: 0.5; }
-      45%, 80% { stroke-dashoffset: 0; opacity: 1; }
-      100% { stroke-dashoffset: 220; opacity: 0.5; }
-    }
-
-    @keyframes pclArrowDrive {
-      0%, 22% { transform: translate(-4px, 3px) scale(0.94); opacity: 0.75; }
-      55%, 85% { transform: translate(2px, -2px) scale(1.04); opacity: 1; }
-      100% { transform: translate(-4px, 3px) scale(0.94); opacity: 0.75; }
-    }
-
-    @keyframes pclCrestFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-3px) scale(1.03); }
-    }
-
-    @keyframes pclDropRise {
-      0%, 100% { transform: translateY(2px) scale(0.9); opacity: 0.7; }
-      50% { transform: translateY(-4px) scale(1.08); opacity: 1; }
-    }
-
-    @keyframes pclBarSweep {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(310%); }
-    }
+    button:hover { background: #720026; border-color: #720026; }
   </style>
 </head>
 <body>
-  <div class="pcl-overlay" role="status" aria-live="polite">
-    <div class="pcl-rain-layer" id="wifiRainLayer" aria-hidden="true"></div>
-
-    <div class="pcl-foreground">
-      <div class="pcl-stage">
-        <div class="pcl-ambient" aria-hidden="true"></div>
-        <svg class="pcl-svg" viewBox="0 0 184 132" xmlns="http://www.w3.org/2000/svg">
-          <path class="pcl-gold-path" d="
-            M 48 81
-            C 48 65, 68 65, 82 81
-            C 96 97, 114 97, 134 72
-          " />
-          <polygon class="pcl-arrow" points="122,60 149,56 144,83" />
-          <path class="pcl-crimson-path" d="
-            M 78 76
-            C 62 96, 44 96, 44 80
-            C 44 64, 64 62, 82 72
-            C 96 79, 106 67, 104 46
-          " />
-          <path class="pcl-crest" d="
-            M 103 64
-            C 114 54, 114 34, 102 26
-            C 95 22, 89 27, 92 34
-            C 96 42, 101 52, 103 64 Z
-          " />
-          <path class="pcl-drop-red" d="
-            M 94 56
-            C 95 48, 91 41, 86 42
-            C 82 43, 83 49, 88 52
-            C 91 54, 93 55, 94 56 Z
-          " />
-          <path class="pcl-drop-gold" d="
-            M 115 55
-            C 122 51, 125 41, 120 37
-            C 116 34, 113 38, 114 44
-            C 115 49, 115 52, 115 55 Z
-          " />
-        </svg>
-      </div>
-
-      <div class="pcl-brand">Nabiswa <span>Logic</span></div>
-      <div class="pcl-tagline">Opening your internet provider's Wi-Fi packages...</div>
-       <div class="pcl-tagline">Not displaying reach us 07 8010 8074</div>
-
-      <div class="pcl-rule" aria-hidden="true">
-        <div class="pcl-rule-bar"></div>
-      </div>
-
-      <form id="portal" action="https://logic.ispkenya.online/" method="get">
-        <input type="hidden" name="mac" value="$(mac)">
-        <input type="hidden" name="link" value="$(link-login-only)">
-        <noscript><button type="submit" class="pcl-fallback-btn">Continue</button></noscript>
-      </form>
-    </div>
+  <div class="demo-card">
+    <h1>K8 SYSTEMS POS</h1>
+    <p>Preview with burgundy, coral, warm orange, and cream clay surfaces.</p>
+    <button id="btnReplay">Replay Loader (4s)</button>
   </div>
 
   <script>
-    (function () {
-      var rainLayer = document.getElementById("wifiRainLayer");
-      if (rainLayer) {
-        var count = 24;
-        for (var i = 0; i < count; i++) {
-          var drop = document.createElement("div");
-          drop.className = "pcl-rain-drop";
+    /*
+      From Uiverse.io by Admin12121 - https://uiverse.io/Admin12121/black-sheep-17
+      MIT License, Copyright (c) Admin12121 (Admin12121)
+    */
+    class K8UnifiedLoader {
+      constructor(options = {}) {
+        this.options = {
+          brand: options.brand || "K8 SYSTEMS",
+          subtitle: options.subtitle || "Preparing POS register...",
+          background: options.background || "#FFF1EB",
+          surface: options.surface || "#FFFAF7",
+          burgundy: options.burgundy || "#4F000B",
+          deepBurgundy: options.deepBurgundy || "#720026",
+          coral: options.coral || "#CE4257",
+          coralOrange: options.coralOrange || "#FF7F51",
+          warmOrange: options.warmOrange || "#FF9B54",
+          primary: options.primary || "#720026",
+          primaryLight: options.primaryLight || "#CE4257",
+          primaryRgba: options.primaryRgba || "rgba(114, 0, 38, 0)",
+          brandFont: options.brandFont || 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+          duration: options.duration || "3.2s",
+          zIndex: options.zIndex || 99999,
+        };
 
-          var laneWidth = 100 / count;
-          var leftPos = i * laneWidth + Math.random() * (laneWidth * 0.7);
-          var size = 16 + Math.floor(Math.random() * 14);
-          var duration = (4.2 + Math.random() * 3.8).toFixed(2);
-          var delay = (-Math.random() * 7).toFixed(2);
-          var opacity = (0.09 + Math.random() * 0.13).toFixed(2);
-          var color = i % 3 === 0 ? "#c9333f" : "#d1b271";
-
-          drop.style.left = leftPos + "%";
-          drop.style.width = size + "px";
-          drop.style.height = size + "px";
-          drop.style.animationDuration = duration + "s";
-          drop.style.animationDelay = delay + "s";
-          drop.style.setProperty("--drop-opacity", opacity);
-
-          drop.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-              '<path d="M2 8.82a15 15 0 0 1 20 0" />' +
-              '<path d="M5 12.86a10 10 0 0 1 14 0" />' +
-              '<path d="M8.5 16.42a5 5 0 0 1 7 0" />' +
-              '<circle cx="12" cy="20" r="1" fill="' + color + '" />' +
-            '</svg>';
-
-          rainLayer.appendChild(drop);
-        }
+        this._injectStyles();
+        this._buildDom();
       }
 
-      // Brief delay so the user sees the animated emblem before redirect submission
-      setTimeout(function () {
-        var form = document.getElementById("portal");
-        if (form) {
-          form.submit();
+      _injectStyles() {
+        if (document.getElementById("k8u-loader-styles")) return;
+
+        const {
+          background,
+          surface,
+          burgundy,
+          deepBurgundy,
+          coral,
+          coralOrange,
+          warmOrange,
+          primary,
+          primaryLight,
+          primaryRgba,
+          brandFont,
+          duration,
+          zIndex,
+        } = this.options;
+
+        const style = document.createElement("style");
+        style.id = "k8u-loader-styles";
+        style.textContent = `
+          .k8u-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: ${zIndex};
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 42%, ${surface} 0%, ${background} 72%);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            padding: 24px;
+            overflow: hidden;
+          }
+
+          .k8u-overlay.is-visible {
+            opacity: 1;
+            visibility: visible;
+          }
+
+          .k8u-stage {
+            position: relative;
+            width: 240px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            isolation: isolate;
+          }
+
+          .k8u-cubes {
+            --duration: ${duration};
+            --primary: ${primary};
+            --primary-light: ${primaryLight};
+            --primary-rgba: ${primaryRgba};
+            width: 200px;
+            height: 320px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: translateY(36px) scale(0.72);
+          }
+
+          @media (max-width: 480px) {
+            .k8u-cubes { zoom: 0.56; }
+          }
+
+          .k8u-cubes:before,
+          .k8u-cubes:after {
+            --r: 20.5deg;
+            content: "";
+            width: 220px;
+            height: 90px;
+            position: absolute;
+            right: 36%;
+            bottom: 46px;
+            background: ${background};
+            transform: translateZ(120px) rotate(var(--r));
+            animation: k8u-mask var(--duration) linear forwards infinite;
+            pointer-events: none;
+          }
+
+          .k8u-cubes:after {
+            --r: -20.5deg;
+            right: auto;
+            left: 36%;
+          }
+
+          .k8u-cubes .k8u-ground {
+            position: absolute;
+            left: -50px;
+            bottom: -120px;
+            transform-style: preserve-3d;
+            transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1);
+          }
+
+          .k8u-cubes .k8u-ground div {
+            transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0);
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, ${burgundy} 0%, ${deepBurgundy} 52%, ${coral} 100%);
+            transform-style: preserve-3d;
+            animation: k8u-ground var(--duration) linear forwards infinite;
+          }
+
+          .k8u-cubes .k8u-ground div:before,
+          .k8u-cubes .k8u-ground div:after {
+            --rx: 90deg; --ry: 0deg; --x: 44px; --y: 162px; --z: -50px;
+            content: ""; width: 156px; height: 300px; opacity: 0;
+            background: linear-gradient(${coralOrange}, var(--primary-rgba));
+            position: absolute;
+            transform: rotateX(var(--rx)) rotateY(var(--ry)) translate(var(--x), var(--y)) translateZ(var(--z));
+            animation: k8u-ground-shine var(--duration) linear forwards infinite;
+          }
+
+          .k8u-cubes .k8u-ground div:after {
+            --rx: 90deg; --ry: 90deg; --x: 0; --y: 177px; --z: 150px;
+          }
+
+          .k8u-cubes .k8u-box {
+            --x: 0; --y: 0; position: absolute;
+            animation: var(--duration) linear forwards infinite;
+            transform: translate(var(--x), var(--y));
+          }
+
+          .k8u-cubes .k8u-box div {
+            background-color: var(--primary);
+            width: 48px; height: 48px; position: relative;
+            transform-style: preserve-3d;
+            animation: var(--duration) ease forwards infinite;
+            transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0);
+          }
+
+          .k8u-cubes .k8u-box div:before,
+          .k8u-cubes .k8u-box div:after {
+            --rx: 90deg; --ry: 0deg; --z: 24px; --y: -24px; --x: 0;
+            content: ""; position: absolute; background-color: ${coralOrange};
+            width: inherit; height: inherit;
+            transform: rotateX(var(--rx)) rotateY(var(--ry)) translate(var(--x), var(--y)) translateZ(var(--z));
+            filter: brightness(var(--b, 1.05));
+          }
+
+          .k8u-cubes .k8u-box div:after {
+            --rx: 0deg; --ry: 90deg; --x: 24px; --y: 0;
+            background-color: ${warmOrange};
+            --b: 1.08;
+          }
+
+          .k8u-cubes .k8u-mark {
+            position: absolute;
+            left: 50%;
+            top: 108px;
+            width: 64px;
+            height: 72px;
+            transform: translate(-50%, 0) translateZ(90px);
+            pointer-events: none;
+            z-index: 20;
+            opacity: 0;
+            animation: k8u-mark-sync var(--duration) ease forwards infinite;
+          }
+
+          .k8u-cubes .k8u-mark svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+          }
+
+          .k8u-cubes .k8u-box.box0 { --x: -220px; --y: -120px; left: 58px; top: 108px; animation-name: k8u-box-move0; }
+          .k8u-cubes .k8u-box.box0 div { animation-name: k8u-box-scale0; }
+          .k8u-cubes .k8u-box.box1 { --x: -260px; --y: 120px; left: 25px; top: 120px; animation-name: k8u-box-move1; }
+          .k8u-cubes .k8u-box.box1 div { animation-name: k8u-box-scale1; }
+          .k8u-cubes .k8u-box.box2 { --x: 120px; --y: -190px; left: 58px; top: 64px; animation-name: k8u-box-move2; }
+          .k8u-cubes .k8u-box.box2 div { animation-name: k8u-box-scale2; }
+          .k8u-cubes .k8u-box.box3 { --x: 280px; --y: -40px; left: 91px; top: 120px; animation-name: k8u-box-move3; }
+          .k8u-cubes .k8u-box.box3 div { animation-name: k8u-box-scale3; }
+          .k8u-cubes .k8u-box.box4 { --x: 60px; --y: 200px; left: 58px; top: 132px; animation-name: k8u-box-move4; }
+          .k8u-cubes .k8u-box.box4 div { animation-name: k8u-box-scale4; }
+          .k8u-cubes .k8u-box.box5 { --x: -220px; --y: -120px; left: 25px; top: 76px; animation-name: k8u-box-move5; }
+          .k8u-cubes .k8u-box.box5 div { animation-name: k8u-box-scale5; }
+          .k8u-cubes .k8u-box.box6 { --x: -260px; --y: 120px; left: 91px; top: 76px; animation-name: k8u-box-move6; }
+          .k8u-cubes .k8u-box.box6 div { animation-name: k8u-box-scale6; }
+          .k8u-cubes .k8u-box.box7 { --x: -240px; --y: 200px; left: 58px; top: 87px; animation-name: k8u-box-move7; }
+          .k8u-cubes .k8u-box.box7 div { animation-name: k8u-box-scale7; }
+
+          .k8u-meta {
+            position: relative;
+            z-index: 30;
+            margin-top: 8px;
+            text-align: center;
+          }
+
+          .k8u-brand {
+            font-family: ${brandFont};
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: ${burgundy};
+            line-height: 1.25;
+          }
+
+          .k8u-subtitle {
+            margin-top: 6px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: ${deepBurgundy};
+            opacity: 0.85;
+            min-height: 18px;
+          }
+
+          .k8u-progress {
+            margin: 14px auto 0;
+            width: 148px;
+            height: 3px;
+            background: rgba(79, 0, 11, 0.12);
+            overflow: hidden;
+          }
+
+          .k8u-progress-bar {
+            width: 48%;
+            height: 100%;
+            background: linear-gradient(90deg, ${coral}, ${coralOrange}, ${warmOrange});
+            animation: k8u-progress-sweep 1.5s ease-in-out infinite;
+          }
+
+          @keyframes k8u-progress-sweep {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(310%); }
+          }
+
+          @keyframes k8u-mark-sync {
+            0%, 40% { opacity: 0; transform: translate(-50%, 6px) translateZ(90px) scale(0.88); }
+            50%, 54% { opacity: 1; transform: translate(-50%, 0) translateZ(90px) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -32px) translateZ(90px) scale(1); }
+            90%, 100% { opacity: 0; transform: translate(-50%, 110px) translateZ(90px) scale(0.92); }
+          }
+
+          @keyframes k8u-box-move0 { 12% { transform: translate(var(--x), var(--y)); } 25%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale0 { 6% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 14%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move1 { 16% { transform: translate(var(--x), var(--y)); } 29%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale1 { 10% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 18%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move2 { 20% { transform: translate(var(--x), var(--y)); } 33%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale2 { 14% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 22%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move3 { 24% { transform: translate(var(--x), var(--y)); } 37%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale3 { 18% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 26%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move4 { 28% { transform: translate(var(--x), var(--y)); } 41%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale4 { 22% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 30%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move5 { 32% { transform: translate(var(--x), var(--y)); } 45%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale5 { 26% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 34%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move6 { 36% { transform: translate(var(--x), var(--y)); } 49%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale6 { 30% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 38%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-box-move7 { 40% { transform: translate(var(--x), var(--y)); } 53%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+          @keyframes k8u-box-scale7 { 34% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 42%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+          @keyframes k8u-ground { 0%, 65% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0); } 75%, 90% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(1); } 100% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0); } }
+          @keyframes k8u-ground-shine { 0%, 70% { opacity: 0; } 75%, 87% { opacity: 0.2; } 100% { opacity: 0; } }
+          @keyframes k8u-mask { 0%, 65% { opacity: 0; } 66%, 100% { opacity: 1; } }
+        `;
+        document.head.appendChild(style);
+      }
+
+      _buildDom() {
+        this.overlay = document.createElement("div");
+        this.overlay.className = "k8u-overlay";
+        this.overlay.setAttribute("role", "status");
+        this.overlay.setAttribute("aria-live", "polite");
+
+        const markStroke = this.options.surface;
+
+        this.overlay.innerHTML = `
+          <div class="k8u-stage">
+            <div class="k8u-cubes" aria-hidden="true">
+              <div class="k8u-box box0"><div></div></div>
+              <div class="k8u-box box1"><div></div></div>
+              <div class="k8u-box box2"><div></div></div>
+              <div class="k8u-box box3"><div></div></div>
+              <div class="k8u-box box4"><div></div></div>
+              <div class="k8u-box box5"><div></div></div>
+              <div class="k8u-box box6"><div></div></div>
+              <div class="k8u-box box7"><div></div></div>
+              <div class="k8u-ground"><div></div></div>
+
+              <div class="k8u-mark">
+                <svg viewBox="0 0 190 210" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="none" stroke="${markStroke}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M 136 62 C 134 36, 114 24, 92 24 C 66 24, 52 42, 52 64 C 52 84, 68 96, 86 104 C 66 112, 50 126, 50 148 C 50 172, 68 186, 94 186 C 116 186, 134 174, 138 150" />
+                  <rect fill="${markStroke}" x="88" y="56" width="14" height="96" />
+                  <line stroke="${markStroke}" stroke-width="15" stroke-linecap="butt" x1="98" y1="102" x2="148" y2="62" />
+                  <line stroke="${markStroke}" stroke-width="15" stroke-linecap="butt" x1="98" y1="106" x2="152" y2="154" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="k8u-meta">
+            <div class="k8u-brand">${this._escape(this.options.brand)}</div>
+            <div class="k8u-subtitle" data-k8u-subtitle>${this._escape(this.options.subtitle)}</div>
+            <div class="k8u-progress" aria-hidden="true">
+              <div class="k8u-progress-bar"></div>
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(this.overlay);
+        this.subtitleEl = this.overlay.querySelector("[data-k8u-subtitle]");
+      }
+
+      _escape(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      show(message) {
+        if (typeof message === "string" && this.subtitleEl) {
+          this.subtitleEl.textContent = message;
         }
-      }, 900);
-    })();
+        requestAnimationFrame(() => this.overlay.classList.add("is-visible"));
+        return this;
+      }
+
+      hide() {
+        this.overlay.classList.remove("is-visible");
+        return this;
+      }
+
+      async wrap(promiseOrFn, message) {
+        this.show(message);
+        try {
+          return typeof promiseOrFn === "function" ? await promiseOrFn() : await promiseOrFn;
+        } finally {
+          this.hide();
+        }
+      }
+    }
+
+    const k8uLoader = new K8UnifiedLoader({
+      brand: "K8 SYSTEMS",
+      subtitle: "Preparing POS register...",
+    });
+
+    k8uLoader.show("Preparing POS register...");
+    setTimeout(() => k8uLoader.hide(), 4000);
+
+    document.getElementById("btnReplay").addEventListener("click", () => {
+      k8uLoader.show("Syncing register...");
+      setTimeout(() => k8uLoader.hide(), 4000);
+    });
   </script>
 </body>
 </html>

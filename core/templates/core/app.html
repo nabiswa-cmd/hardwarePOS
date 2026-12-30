@@ -14,12 +14,13 @@
 
 <meta name="theme-color" content="#17243a">
 
-<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261217-1">
+<link rel="stylesheet" href="{% static 'core/theme.css' %}?v=20261230-2">
+<link rel="stylesheet" href="{% static 'core/theme-switch.css' %}?v=20261230-2">
 <link rel="stylesheet" href="{% static 'core/premium.css' %}?v=20261217-1">
-<link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261217-1">
+<link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261230-4">
 
-<script src="{% static 'core/theme.js' %}"></script>
-<script src="{% static 'core/posloader.js' %}"></script>
+<script src="{% static 'core/theme.js' %}?v=20261230-1"></script>
+<script src="{% static 'core/posloader.js' %}?v=20261230-4"></script>
 <script src="{% static 'core/pwa.js' %}" defer></script>
 
 <style>
@@ -436,13 +437,95 @@ body.auth #s-ready #r-who {
   }
 }
 
+/* Manager login: K8 Systems burgundy claymorphism */
+body.auth.k8-auth{
+  --auth-bg:#4f000b;--auth-card:#fff1eb;--auth-text:#541921;--auth-muted:#815b5c;
+  --auth-border:#f3c2bf;--auth-field:#fff8f4;--auth-soft:#ffe4df;--auth-blue:#a00034;
+  --auth-navy:#720026;--auth-navy-deep:#4f000b;--auth-shadow:0 34px 72px -24px rgba(35,0,10,.68),inset 0 -12px 20px -13px rgba(114,0,38,.28),inset 0 12px 20px -13px rgba(255,255,255,.92);
+  position:relative;isolation:isolate;overflow-x:hidden;background:linear-gradient(145deg,#4f000b 0%,#720026 48%,#4f000b 100%);
+}
+body.auth.k8-auth::before,body.auth.k8-auth::after{content:"";position:fixed;z-index:-1;inset:-10%;pointer-events:none}
+body.auth.k8-auth::before{background:radial-gradient(ellipse 58% 24% at 104% 18%,#ff9b54 0 45%,#ff7f51 46% 56%,transparent 57%),radial-gradient(ellipse 58% 25% at 104% 25%,#ce4257 0 47%,transparent 48%),radial-gradient(ellipse 38% 18% at -2% 86%,#ff9b54 0 42%,#ff7f51 43% 55%,transparent 56%)}
+body.auth.k8-auth::after{background:radial-gradient(ellipse 72% 25% at 103% 44%,#ce4257 0 42%,transparent 43%),radial-gradient(ellipse 62% 20% at 0% 95%,#a00034 0 48%,transparent 49%),radial-gradient(ellipse 85% 32% at 51% 115%,rgba(206,66,87,.7) 0 42%,transparent 43%)}
+body.auth.k8-auth main.auth{position:relative;isolation:isolate;overflow:hidden;width:min(700px,calc(100% - 32px));margin:28px auto;padding:38px 48px 30px;border:1px solid rgba(255,178,171,.8);border-radius:32px;background:#fff1eb;box-shadow:0 34px 72px -24px rgba(35,0,10,.68),inset 0 -12px 20px -13px rgba(114,0,38,.28),inset 0 12px 20px -13px rgba(255,255,255,.92)}
+body.auth.k8-auth main.auth::before,body.auth.k8-auth main.auth::after{content:"";position:absolute;z-index:0;width:360px;height:150px;border-radius:50%;pointer-events:none;filter:blur(.2px)}
+body.auth.k8-auth main.auth::before{top:-96px;right:-110px;background:linear-gradient(145deg,#ff9b54,#ff7f51 58%,#ce4257);transform:rotate(17deg)}
+body.auth.k8-auth main.auth::after{bottom:-105px;left:-135px;background:linear-gradient(30deg,#ce4257,#ff7f51 56%,#ff9b54);transform:rotate(-13deg)}
+body.auth.k8-auth main.auth>*{position:relative;z-index:1}
+body.auth.k8-auth .auth-topbar{min-height:88px;margin-bottom:7px}
+body.auth.k8-auth .auth-logo{width:90px;height:90px;margin:0;padding:12px;border:1px solid #f4c0bc;border-radius:27px;background:linear-gradient(145deg,#ffe3df,#ffd2cd);box-shadow:0 15px 26px -17px rgba(114,0,38,.58),inset 0 -7px 12px -9px rgba(114,0,38,.24),inset 0 7px 12px -9px #fff;transition:transform .22s ease}
+body.auth.k8-auth .auth-logo:hover{transform:translateY(-2px)}
+body.auth.k8-auth .auth-logo img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+body.auth.k8-auth h1{margin:10px 0 0;color:#720026;font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,4.2vw,38px);font-weight:800;letter-spacing:.015em;line-height:1.15}
+body.auth.k8-auth h1::after{display:none}
+body.auth.k8-auth .shop{margin:13px 0 24px;color:#815b5c;font-size:18px;font-weight:700}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift){margin-top:8px}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) label{display:flex;align-items:center;gap:11px;margin:16px 0 8px;color:#720026;font-size:14px;font-weight:750}
+body.auth.k8-auth .auth-label-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid #f4c0bc;border-radius:13px;background:#ffe3df;color:#a00034;box-shadow:0 10px 16px -12px rgba(114,0,38,.5),inset 0 -5px 8px -7px rgba(114,0,38,.25),inset 0 5px 8px -7px #fff}
+body.auth.k8-auth .auth-label-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.auth.k8-auth .auth-field-text{line-height:1.3}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) :is(input,select){min-height:54px;padding:0 17px;border:1px solid #efaaa9;border-radius:17px;background:#fff8f4;color:#541921;box-shadow:inset 0 5px 12px -10px rgba(114,0,38,.4),inset 0 -5px 12px -10px #fff;transition:border-color .2s ease,box-shadow .2s ease}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) :is(input,select):focus{border-color:#ce4257;box-shadow:0 0 0 3px rgba(206,66,87,.16),inset 0 5px 12px -10px rgba(114,0,38,.4)}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) :is(input,select,button):focus-visible{outline-color:#ce4257}
+body.auth.k8-auth .auth-secret-wrap{position:relative}
+body.auth.k8-auth .auth-secret-wrap input{padding-right:56px!important}
+body.auth.k8-auth .password-toggle{position:absolute;right:7px;top:50%;display:grid;width:42px;height:42px;min-height:42px;margin:0;padding:0;place-items:center;transform:translateY(-50%);border:0;border-radius:12px;background:transparent;color:#720026;box-shadow:none}
+body.auth.k8-auth .password-toggle:hover{background:#ffe4df;border-color:transparent;color:#720026;transform:translateY(-50%)}
+body.auth.k8-auth .password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.auth.k8-auth .password-toggle .eye-slash{display:none}
+body.auth.k8-auth .password-toggle[aria-pressed="true"] .eye-slash{display:block}
+body.auth.k8-auth main.auth button:not(.theme-toggle),body.auth.k8-auth main.auth a.btn{border:1px solid #efaaa9;border-radius:14px;background:linear-gradient(145deg,#fff8f4,#ffe8e2);color:#720026;box-shadow:0 13px 22px -16px rgba(114,0,38,.45),inset 0 -6px 10px -9px rgba(114,0,38,.24),inset 0 6px 10px -9px #fff;transition:transform .22s ease,background-color .22s ease,box-shadow .22s ease}
+body.auth.k8-auth main.auth button:not(.theme-toggle):hover,body.auth.k8-auth main.auth a.btn:hover{transform:translateY(-2px);background:linear-gradient(145deg,#fff8f4,#ffe8e2);border-color:#efaaa9;color:#720026}
+body.auth.k8-auth main.auth button.ghost,body.auth.k8-auth main.auth a.btn.ghost{background:#fff8f4;color:#720026}
+body.auth.k8-auth main.auth .tillpick button[aria-pressed="true"]{background:linear-gradient(105deg,#720026,#a00034 55%,#720026);border-color:#720026;color:#fff;box-shadow:0 13px 22px -16px rgba(79,0,11,.7)}
+[data-theme="dark"] body.auth.k8-auth main.auth button:not(.theme-toggle),[data-theme="dark"] body.auth.k8-auth main.auth a.btn{border-color:#79364a;background:linear-gradient(145deg,#51202e,#35111e);color:#fff4f1;box-shadow:0 13px 22px -16px rgba(0,0,0,.65),inset 0 -6px 10px -9px rgba(0,0,0,.4),inset 0 6px 10px -9px rgba(255,150,165,.14)}
+[data-theme="dark"] body.auth.k8-auth main.auth button:not(.theme-toggle):hover,[data-theme="dark"] body.auth.k8-auth main.auth a.btn:hover{background:linear-gradient(145deg,#51202e,#35111e);border-color:#91485b;color:#fff4f1}
+[data-theme="dark"] body.auth.k8-auth main.auth .tillpick button[aria-pressed="true"]{background:linear-gradient(105deg,#720026,#a00034 55%,#720026);border-color:#ff5368;color:#fff}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) button[type="submit"]{min-height:58px;margin-top:24px;border:0;border-radius:18px;background:linear-gradient(105deg,#720026,#a00034 55%,#720026);color:#fff;font-size:16px;font-weight:800;box-shadow:0 18px 30px -20px rgba(79,0,11,.75),inset 0 -8px 13px -11px rgba(30,0,8,.65),inset 0 8px 13px -11px rgba(255,180,188,.38);transition:transform .22s ease}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) button[type="submit"]:hover{transform:translateY(-3px);background:linear-gradient(105deg,#720026,#a00034 55%,#720026);border-color:transparent}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) button[type="submit"] svg{width:21px;height:21px;margin-right:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.auth.k8-auth button:active{transform:translateY(-1px)}
+body.auth.k8-auth .password-toggle:active{transform:translateY(calc(-50% - 1px))}
+body.auth.k8-auth .msg{margin-top:11px}
+body.auth.k8-auth .auth-footer{margin-top:24px;padding-top:14px;border-top:1px solid rgba(206,66,87,.19);color:#720026;text-align:center;font-size:12px;font-weight:650;line-height:1.65}
+body.auth.k8-auth .auth-footer span{display:block;color:#815b5c;font-weight:500}
+[data-theme="dark"] body.auth.k8-auth{--auth-bg:#1c0d12;--auth-card:#421925;--auth-text:#fff4f1;--auth-muted:#e7c8cd;--auth-border:#79364a;--auth-field:#2a1019;--auth-soft:#51202e;--auth-blue:#ff5368;--auth-navy:#720026;--auth-navy-deep:#4f000b;--auth-shadow:0 34px 72px -24px rgba(0,0,0,.72),inset 0 -12px 20px -13px rgba(0,0,0,.42),inset 0 12px 20px -13px rgba(255,150,165,.16);background:linear-gradient(145deg,#1c0d12 0%,#42101e 52%,#1c0d12 100%)}
+[data-theme="dark"] body.auth.k8-auth main.auth{background:#421925;border-color:#79364a;box-shadow:var(--auth-shadow)}
+[data-theme="dark"] body.auth.k8-auth h1,[data-theme="dark"] body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) label,[data-theme="dark"] body.auth.k8-auth .auth-footer{color:#fff4f1}
+[data-theme="dark"] body.auth.k8-auth .shop,[data-theme="dark"] body.auth.k8-auth .auth-footer span{color:#e7c8cd}
+[data-theme="dark"] body.auth.k8-auth .auth-logo,[data-theme="dark"] body.auth.k8-auth .auth-label-icon{background:linear-gradient(145deg,#622b3a,#51202e);border-color:#91485b;color:#ff9b8e;box-shadow:0 15px 26px -17px rgba(0,0,0,.62),inset 0 -7px 12px -9px rgba(0,0,0,.35),inset 0 7px 12px -9px rgba(255,150,165,.18)}
+[data-theme="dark"] body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) :is(input,select){background:#2a1019;color:#fff4f1;border-color:#91485b}
+[data-theme="dark"] body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) :is(input,select):focus{border-color:#ff7f51;box-shadow:0 0 0 3px rgba(255,127,81,.18)}
+[data-theme="dark"] body.auth.k8-auth .password-toggle{color:#fff4f1}
+[data-theme="dark"] body.auth.k8-auth .password-toggle:hover{background:#51202e;color:#fff4f1}
+[data-theme="dark"] body.auth.k8-auth .auth-footer{border-top-color:rgba(255,127,81,.25)}
+@media(max-width:600px){body.auth.k8-auth{align-items:center}body.auth.k8-auth main.auth{width:calc(100% - 24px);margin:12px auto;padding:28px 21px 23px;border-radius:25px}body.auth.k8-auth .auth-topbar{justify-content:center;margin-bottom:7px}body.auth.k8-auth .auth-logo{width:75px;height:75px;border-radius:22px}body.auth.k8-auth .shop{font-size:16px;margin-bottom:20px}body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) label{font-size:12.5px}}
+@media(max-height:680px){body.auth.k8-auth{align-items:flex-start}body.auth.k8-auth main.auth{margin:12px auto}}
+
+/* Compact the POS login and till setup steps so they fit without a tall scroll. */
+body.auth.k8-auth main.auth{width:min(520px,calc(100% - 32px));margin:16px auto;padding:25px 34px 21px;border-radius:27px}
+body.auth.k8-auth .auth-topbar{min-height:64px;margin-bottom:3px}
+body.auth.k8-auth .auth-logo{width:64px;height:64px;border-radius:20px;padding:9px}
+body.auth.k8-auth h1{margin-top:7px;font-size:clamp(25px,3.5vw,32px)}
+body.auth.k8-auth .shop{margin:7px 0 14px;font-size:15px}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift){margin-top:2px}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) label{gap:9px;margin:10px 0 5px;font-size:13px}
+body.auth.k8-auth .auth-label-icon{width:32px;height:32px;flex-basis:32px;border-radius:11px}
+body.auth.k8-auth .auth-label-icon svg{width:17px;height:17px}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) :is(input,select){min-height:46px;padding:0 14px;border-radius:14px}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) button[type="submit"]{min-height:49px;margin-top:16px;border-radius:15px;font-size:15px}
+body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) button[type="submit"] svg{width:19px;height:19px}
+body.auth.k8-auth .auth-footer{margin-top:16px;padding-top:10px;font-size:11px}
+@media(max-width:600px){body.auth.k8-auth main.auth{width:calc(100% - 24px);margin:10px auto;padding:20px 18px 17px;border-radius:23px}body.auth.k8-auth .auth-topbar{min-height:58px;margin-bottom:2px}body.auth.k8-auth .auth-logo{width:56px;height:56px;border-radius:17px;padding:8px}body.auth.k8-auth h1{margin-top:6px;font-size:26px}body.auth.k8-auth .shop{margin:5px 0 10px;font-size:14px}}
+@media(max-height:600px){body.auth.k8-auth main.auth{padding-top:16px;padding-bottom:14px}body.auth.k8-auth .auth-logo{width:48px;height:48px}body.auth.k8-auth .shop{margin-bottom:7px}body.auth.k8-auth main.auth :is(#f-login,#f-authorize,#f-cashier,#f-shift) label{margin-top:7px}body.auth.k8-auth .auth-footer{margin-top:10px;padding-top:7px}}
+
 .remote-open-box{margin-top:18px;padding:14px;border:1px solid var(--auth-border);border-radius:12px;background:var(--auth-soft)}
 .remote-open-box .hint{margin:9px 0 0;font-size:12px}
 .remote-open-box button{width:100%;margin-top:10px}
 </style>
 </head>
 
-<body class="auth">
+<body class="auth k8-auth" data-mode="{{ mode }}">
 
 <main class="auth">
 
@@ -467,7 +550,7 @@ body.auth #s-ready #r-who {
   </div>
 
   <h1>{{ area_title }}</h1>
-  <p class="shop">{{ shop_name }}</p>
+  <p class="shop">{% if mode == "manager" %}Dragon Annex{% else %}{{ shop_name }}{% endif %}</p>
 
   {% if mode == "pos" %}
     <a id="local-fallback-link" class="btn ghost" href="/offline/" hidden>
@@ -489,13 +572,13 @@ body.auth #s-ready #r-who {
     <label for="a-till">Till</label>
     <select id="a-till"></select>
 
-    <label for="a-user">Supervisor / manager username</label>
-    <input id="a-user" autocomplete="off">
+    <label for="a-user"><span class="auth-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.6 3.3-5.4 7.5-5.4s6.7 1.8 7.5 5.4"/></svg></span><span class="auth-field-text">Supervisor / manager username</span></label>
+    <input id="a-user" autocomplete="off" placeholder="Enter your username">
 
-    <label for="a-secret">Password or PIN</label>
-    <input id="a-secret" type="password" autocomplete="off">
+    <label for="a-secret"><span class="auth-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><span class="auth-field-text">Password or PIN</span></label>
+    <div class="auth-secret-wrap"><input id="a-secret" type="password" autocomplete="off" placeholder="Enter your password or PIN"><button class="password-toggle" type="button" data-password-toggle="a-secret" aria-label="Show password or PIN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></div>
 
-    <button type="submit">Authorize POS</button>
+    <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7V4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8v-3M3 12h12M10 7l5 5-5 5"/></svg>Authorize POS</button>
 
     <div class="remote-open-box">
       <label for="a-cashier">Cashier username (for owner email approval)</label>
@@ -521,13 +604,13 @@ body.auth #s-ready #r-who {
          role="group"
          aria-label="Choose till"></div>
 
-    <label for="c-user">Cashier username</label>
-    <input id="c-user" autocomplete="off">
+    <label for="c-user"><span class="auth-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.6 3.3-5.4 7.5-5.4s6.7 1.8 7.5 5.4"/></svg></span><span class="auth-field-text">Cashier username</span></label>
+    <input id="c-user" autocomplete="off" placeholder="Enter your username">
 
-    <label for="c-secret">Password or PIN</label>
-    <input id="c-secret" type="password" autocomplete="off">
+    <label for="c-secret"><span class="auth-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><span class="auth-field-text">Password or PIN</span></label>
+    <div class="auth-secret-wrap"><input id="c-secret" type="password" autocomplete="off" placeholder="Enter your password or PIN"><button class="password-toggle" type="button" data-password-toggle="c-secret" aria-label="Show password or PIN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></div>
 
-    <button type="submit">Log in</button>
+    <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7V4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8v-3M3 12h12M10 7l5 5-5 5"/></svg>Log in</button>
 
     <button type="button" class="ghost" id="b-back-authorize">
       Back to supervisor authorization
@@ -585,14 +668,23 @@ body.auth #s-ready #r-who {
   <!-- Manager / receiving login -->
 
   <form id="f-login" hidden autocomplete="off">
-    <label for="l-user" id="l-user-label">Username</label>
-    <input id="l-user" autocomplete="off">
+    <label for="l-user" id="l-user-label">
+      <span class="auth-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.6 3.3-5.4 7.5-5.4s6.7 1.8 7.5 5.4"/></svg></span>
+      <span class="auth-field-text" id="l-user-label-text">Username</span>
+    </label>
+    <input id="l-user" autocomplete="off" placeholder="Enter your username">
 
-    <label for="l-secret" id="l-secret-label">Password or PIN</label>
-    <input id="l-secret" type="password" autocomplete="off">
-
-    <button type="submit">Log in</button>
-
+    <label for="l-secret" id="l-secret-label">
+      <span class="auth-label-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+      <span class="auth-field-text" id="l-secret-label-text">Password or PIN</span>
+    </label>
+    <div class="auth-secret-wrap">
+      <input id="l-secret" type="password" autocomplete="off" placeholder="Enter your password or PIN">
+      <button class="password-toggle" type="button" id="l-secret-toggle" data-password-toggle="l-secret" aria-label="Show password" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="m4 4 16 16"/></svg>
+      </button>
+    </div>
+    <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7V4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8v-3M3 12h12M10 7l5 5-5 5"/></svg>Log in</button>
     <div class="msg" id="m-login" role="alert"></div>
   </form>
 
@@ -613,6 +705,8 @@ body.auth #s-ready #r-who {
     </button>
   </section>
 
+  <footer class="auth-footer">K8 Systems v1.0.0<span>&copy; 2026. All rights reserved.</span></footer>
+
 </main>
 
 <script>
@@ -622,6 +716,17 @@ body.auth #s-ready #r-who {
   var $ = function (id) {
     return document.getElementById(id);
   };
+
+  document.querySelectorAll("[data-password-toggle]").forEach(function (toggle) {
+    var input = $(toggle.getAttribute("data-password-toggle"));
+    if (!input) return;
+    toggle.addEventListener("click", function () {
+      var showing = input.type === "password";
+      input.type = showing ? "text" : "password";
+      toggle.setAttribute("aria-pressed", showing ? "true" : "false");
+      toggle.setAttribute("aria-label", showing ? "Hide password or PIN" : "Show password or PIN");
+    });
+  });
 
   var current = null;
   var tills = [];
@@ -1230,10 +1335,10 @@ body.auth #s-ready #r-who {
     };
 
     if (MODE === "manager") {
-      $("l-user-label").textContent =
+      $("l-user-label-text").textContent =
         "Manager / supervisor username";
 
-      $("l-secret-label").textContent =
+      $("l-secret-label-text").textContent =
         "Manager / supervisor password or PIN";
     }
 

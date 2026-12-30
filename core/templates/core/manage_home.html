@@ -5,21 +5,24 @@
 
 {% block content %}
 <style>
+/* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/nice-walrus-6
+   MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
 /* Cream, burgundy, coral, and orange dashboard skin from the supplied reference. */
 body.has-shell.admin-dashboard{
     --sb:#79001e;--sb-2:#79001e;--sb-text:#fff5f0;--sb-muted:#eac6c7;
     --accent:#ff6256;--accent-ink:#fff;--primary:#a00034;--primary-ink:#fff;
     --bg:#fff1eb;--surface:#fffaf7;--panel:#fff0ec;--text:#541921;--muted:#815b5c;
     --line:#f2d7d3;--danger:#c20a45;--ok:#38864c;--warn:#e95d18;
+    --btn:#a00034;--btn-hi:#85002c;--btn-fg:#fff;
     --shadow:0 12px 24px -10px rgba(159,40,45,.22);--radius:20px;
     --cl-01-bg:#fff1eb;--cl-01-clay:#fffaf7;--cl-01-shade:rgba(159,40,45,.24);
     --cl-01-light:rgba(255,255,255,.96);--cl-01-ink:#541921;--cl-01-mut:#815b5c;
 }
-body.has-shell.admin-dashboard .sidebar{background:#79001e;color:#fff5f0}
-body.has-shell.admin-dashboard .sidebar .sb-brand{color:#fff;border-bottom-color:rgba(255,255,255,.12)}
-body.has-shell.admin-dashboard .sidebar .sb-brand small,body.has-shell.admin-dashboard .sidebar .sb-foot{color:#eac6c7}
-body.has-shell.admin-dashboard .sidebar .sb-link,body.has-shell.admin-dashboard .sidebar .nav-group>summary{color:#fff5f0}
-body.has-shell.admin-dashboard .sidebar .nav{color:#eac6c7}
+body.has-shell.admin-dashboard .sidebar{background:#fff1eb;color:#541921}
+body.has-shell.admin-dashboard .sidebar .sb-brand{color:#541921;border-bottom-color:rgba(114,0,38,.12)}
+body.has-shell.admin-dashboard .sidebar .sb-brand small,body.has-shell.admin-dashboard .sidebar .sb-foot{color:#815b5c}
+body.has-shell.admin-dashboard .sidebar .sb-link,body.has-shell.admin-dashboard .sidebar .nav-group>summary{color:#541921}
+body.has-shell.admin-dashboard .sidebar .nav{color:#815b5c}
 body.has-shell.admin-dashboard .sidebar .sb-logo{background:#fff}
 body.has-shell.admin-dashboard .sidebar .sb-logo img{filter:none}
 body.has-shell.admin-dashboard .sidebar .sb-link.on,
@@ -27,24 +30,25 @@ body.has-shell.admin-dashboard .sidebar .nav.on{color:#fff;background:#ff594e;bo
 body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary{color:#fff;background:rgba(255,255,255,.13);box-shadow:none}
 body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary .chev{color:#fff}
 body.has-shell.admin-dashboard .sidebar .nav-group-links{border-left:0;padding-left:10px}
-body.has-shell.admin-dashboard .sidebar .nav:hover,body.has-shell.admin-dashboard .sidebar .sb-link:hover,body.has-shell.admin-dashboard .sidebar .nav-group>summary:hover{background:rgba(255,255,255,.12);color:#fff}
+body.has-shell.admin-dashboard .sidebar .nav:hover,body.has-shell.admin-dashboard .sidebar .sb-link:hover,body.has-shell.admin-dashboard .sidebar .nav-group>summary:hover{background:rgba(160,0,52,.07);color:#a00034}
 body.has-shell.admin-dashboard .topbar{background:#fffaf7;border-bottom-color:#f2d7d3;box-shadow:0 4px 16px rgba(110,30,32,.07)}
 body.has-shell.admin-dashboard .icon-btn,body.has-shell.admin-dashboard .user-btn{background:#fffaf7;border:1px solid #f2d7d3;border-radius:14px;box-shadow:0 7px 16px -10px rgba(159,40,45,.32)}
 body.has-shell.admin-dashboard .user-btn{border-radius:999px}
 body.has-shell.admin-dashboard .avatar{background:#a00034;color:#fff}
 /* Keep the dashboard navigation in the same three-layer clay treatment as its cards. */
-body.has-shell.admin-dashboard .sidebar{--nav-clay:#79001e;--nav-shade:rgba(55,0,14,.42);--nav-light:rgba(255,220,215,.14);background:var(--nav-clay);border:0;box-shadow:0 22px 40px -10px var(--nav-shade),inset 0 -16px 26px -10px var(--nav-shade),inset 0 18px 26px -8px var(--nav-light)}
+body.has-shell.admin-dashboard .sidebar{--nav-clay:#fff1eb;--nav-shade:rgba(159,40,45,.22);--nav-light:rgba(255,255,255,.96);background:var(--nav-clay);border:0;box-shadow:0 22px 40px -10px var(--nav-shade),inset 0 -16px 26px -10px var(--nav-shade),inset 0 18px 26px -8px var(--nav-light)}
 body.has-shell.admin-dashboard .sidebar .sb-link,
 body.has-shell.admin-dashboard .sidebar .nav,
 body.has-shell.admin-dashboard .sidebar .nav-group>summary{background:transparent;box-shadow:none;transition:background-color .16s ease,color .16s ease}
-body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary{background:transparent;box-shadow:none}
+body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary{background:#ff594e;box-shadow:0 22px 40px -10px rgba(103,0,21,.42),inset 0 -16px 26px -10px rgba(103,0,21,.34),inset 0 18px 26px -8px rgba(255,255,255,.48)}
 body.has-shell.admin-dashboard .sidebar .sb-link.on,
-body.has-shell.admin-dashboard .sidebar .nav.on{background:#ff594e;box-shadow:0 22px 40px -10px rgba(103,0,21,.42),inset 0 -16px 26px -10px rgba(103,0,21,.34),inset 0 18px 26px -8px rgba(255,255,255,.48)}
+body.has-shell.admin-dashboard .sidebar .nav.on,
+body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary{color:#a00034;background:#fffaf7;border:1px solid #f2d7d3;border-radius:13px;box-shadow:0 12px 22px -18px rgba(159,40,45,.42),inset 0 -8px 14px -10px rgba(159,40,45,.16),inset 0 8px 14px -10px rgba(255,255,255,.96)}
 body.has-shell.admin-dashboard .sidebar .sb-link:hover,
 body.has-shell.admin-dashboard .sidebar .nav:hover,
 body.has-shell.admin-dashboard .sidebar .nav-group>summary:hover{background:rgba(255,255,255,.09);box-shadow:none}
-body.has-shell.admin-dashboard .sidebar .sb-link:hover,body.has-shell.admin-dashboard .sidebar .nav:hover{background:rgba(255,255,255,.09);box-shadow:none}
-body.has-shell.admin-dashboard .sidebar .sb-link.on:hover,body.has-shell.admin-dashboard .sidebar .nav.on:hover{background:#ff6b60;box-shadow:0 22px 40px -10px rgba(103,0,21,.4),inset 0 -16px 26px -10px rgba(103,0,21,.3),inset 0 18px 26px -8px rgba(255,255,255,.48)}
+body.has-shell.admin-dashboard .sidebar .sb-link:hover,body.has-shell.admin-dashboard .sidebar .nav:hover{background:rgba(160,0,52,.07);color:#a00034;box-shadow:none}
+body.has-shell.admin-dashboard .sidebar .sb-link.on:hover,body.has-shell.admin-dashboard .sidebar .nav.on:hover,body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary:hover{background:#fffaf7;box-shadow:0 12px 22px -18px rgba(159,40,45,.42),inset 0 -8px 14px -10px rgba(159,40,45,.16),inset 0 8px 14px -10px rgba(255,255,255,.96)}
 body.has-shell.admin-dashboard .topbar{background:#fff1eb;border:0;box-shadow:0 22px 40px -10px rgba(159,40,45,.2),inset 0 -16px 26px -10px rgba(159,40,45,.14),inset 0 18px 26px -8px rgba(255,255,255,.96)}
 body.has-shell.admin-dashboard .crumbs{padding:9px 15px;background:#fffaf7;border:0;border-radius:999px;box-shadow:0 18px 30px -12px rgba(159,40,45,.24),inset 0 -10px 18px -9px rgba(159,40,45,.18),inset 0 10px 16px -7px rgba(255,255,255,.96);transition:background-color .2s ease,box-shadow .2s ease,color .2s ease}
 body.has-shell.admin-dashboard .crumbs a{color:#815b5c}
@@ -95,15 +99,42 @@ body.has-shell.admin-dashboard .dash .qa{gap:6px;margin-top:12px}
 body.has-shell.admin-dashboard .dash .qa a{border-radius:11px;padding:10px 6px}
 body.has-shell.admin-dashboard .dash .qa a:hover{background:#f8f5ff}
 body.has-shell.admin-dashboard .dash .qa i{width:38px;height:38px;border-radius:11px}
-body.has-shell.admin-dashboard .dash .bars .b span{background:#a00034;border-radius:999px;min-height:4px}
+body.has-shell.admin-dashboard .dash .bars .b span{background:linear-gradient(180deg,#ff7a69 0%,#a00034 100%);border-radius:9px 9px 4px 4px;min-height:5px;box-shadow:0 7px 16px -8px rgba(160,0,52,.55)}
 body.has-shell.admin-dashboard .dash .empty{background:#fff0ec}
 body.has-shell.admin-dashboard .dash .sc{background:#fffaf7;border:0;border-radius:18px;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 body.has-shell.admin-dashboard .dash .sc:hover{background:#fff;border:0;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 body.has-shell.admin-dashboard .dash .sc:focus-visible{outline-color:#a00034}
+/* Animate the existing KPI corner without changing its resting design. */
+body.has-shell.admin-dashboard .dash .kpi::after{transform-origin:left bottom;transition:transform .55s ease,border-radius .55s ease}
+body.has-shell.admin-dashboard .dash .kpi:hover::after,
+body.has-shell.admin-dashboard .dash .kpi:focus-visible::after{animation:manage-kpi-liquid 2.8s ease-in-out infinite alternate}
+body.has-shell.admin-dashboard .dash a.kpi:hover,
+body.has-shell.admin-dashboard .dash a.kpi:focus-visible{animation:manage-kpi-shake .48s ease-in-out 1}
+@keyframes manage-kpi-liquid{0%{transform:translate3d(5%,0,0) rotate(-5deg);border-radius:86% 14% 0 0}50%{transform:translate3d(-5%,-3px,0) rotate(-11deg);border-radius:100% 0 0 0}100%{transform:translate3d(6%,0,0) rotate(-4deg);border-radius:88% 12% 0 0}}
+@keyframes manage-kpi-shake{0%,100%{translate:0 0}18%{translate:-1.5px 0}38%{translate:1.5px 0}58%{translate:-1px 0}78%{translate:1px 0}}
 body.has-shell.admin-dashboard .dash .btn{border:0;border-radius:12px;box-shadow:0 7px 16px -10px rgba(70,43,139,.32)}
 body.has-shell.admin-dashboard .dash .btn:hover{border:0;color:#a00034;background:#fff0ec}
 body.has-shell.admin-dashboard .dash .btn.solid{background:#f36b22;border:0;color:#fff}
 body.has-shell.admin-dashboard .dash .btn.solid:hover{background:#df5714;border:0;color:#fff}
+/* Gooey fill for dashboard action buttons, recolored to the existing coral accent. */
+body.has-shell.admin-dashboard .manage-gooey{position:relative;isolation:isolate;overflow:hidden}
+body.has-shell.admin-dashboard .manage-gooey-label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:inherit}
+body.has-shell.admin-dashboard .manage-gooey-content{position:relative;z-index:1}
+body.has-shell.admin-dashboard .manage-gooey-blobs{position:absolute;inset:0 -1px -3px 0;z-index:0;overflow:hidden;pointer-events:none;filter:url(#manage-goo-filter)}
+body.has-shell.admin-dashboard .manage-gooey-blobs i{position:absolute;left:-5%;top:0;width:34%;height:100%;border-radius:100%;background:#ff6256;transform:scale(1.4) translateY(125%) translateZ(0);transition:transform 700ms ease}
+body.has-shell.admin-dashboard .manage-gooey-blobs i:nth-child(2){left:30%;transition-delay:60ms}
+body.has-shell.admin-dashboard .manage-gooey-blobs i:nth-child(3){left:66%;transition-delay:25ms}
+body.has-shell.admin-dashboard .manage-gooey:hover,
+body.has-shell.admin-dashboard .manage-gooey:focus-visible{color:#541921}
+body.has-shell.admin-dashboard .manage-gooey:hover :is(b,small),
+body.has-shell.admin-dashboard .manage-gooey:focus-visible :is(b,small){color:#541921}
+[data-theme="dark"] body.has-shell.admin-dashboard .manage-gooey:hover,
+[data-theme="dark"] body.has-shell.admin-dashboard .manage-gooey:focus-visible,
+[data-theme="dark"] body.has-shell.admin-dashboard .manage-gooey:hover :is(b,small),
+[data-theme="dark"] body.has-shell.admin-dashboard .manage-gooey:focus-visible :is(b,small){color:#fff4f1}
+body.has-shell.admin-dashboard .manage-gooey:hover .manage-gooey-blobs i,
+body.has-shell.admin-dashboard .manage-gooey:focus-visible .manage-gooey-blobs i{transform:scale(1.4) translateY(0) translateZ(0)}
+@media(prefers-reduced-motion:reduce){body.has-shell.admin-dashboard .manage-gooey-blobs i{transition:none!important}}
 body.has-shell.admin-dashboard .dash .sec{margin-top:22px}
 body.has-shell.admin-dashboard .dash .update-panel{border:0;border-left:0;background:#ffdcd5;box-shadow:0 22px 40px -10px rgba(159,40,45,.24),inset 0 -16px 26px -10px rgba(159,40,45,.24),inset 0 18px 26px -8px rgba(255,255,255,.96)}
 body.has-shell.admin-dashboard .dash .mini div{background:#fff0ec;border:0;border-radius:14px;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
@@ -153,12 +184,14 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 /* Two-column area */
 .split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;margin-top:16px}
 .chart-wrap{margin-top:16px;min-height:220px}
-.bars{height:220px;display:flex;align-items:flex-end;gap:10px;padding-top:10px;border-bottom:1px solid var(--line)}
-.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
-.bars .b span{width:100%;max-width:44px;border-radius:7px 7px 0 0;background:var(--primary);min-height:3px;transition:filter .15s}
-.bars .b:hover span{filter:brightness(1.15)}
-.bars-x{display:flex;gap:10px;margin-top:7px}
+.bars{height:220px;position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 10px 0;border:0;border-radius:15px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),rgba(160,0,52,.08) calc(25% - 1px),rgba(160,0,52,.08) 25%)}
+.bars .b{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.bars .b::before{content:"";position:absolute;bottom:0;width:min(58%,44px);height:88%;border-radius:9px 9px 4px 4px;background:rgba(160,0,52,.055)}
+.bars .b span{position:relative;z-index:1;width:min(58%,44px);border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#ff7a69 0%,#a00034 100%);min-height:5px;box-shadow:0 7px 16px -8px rgba(160,0,52,.55);transition:filter .15s,height .45s cubic-bezier(.2,.7,.2,1)}
+.bars .b:hover span{filter:brightness(1.12)}
+.bars-x{display:flex;gap:10px;margin-top:8px}
 .bars-x div{flex:1;text-align:center;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-empty-note{margin:8px 0 0;color:var(--muted);font-size:11.5px}
 .empty{margin:16px 0 0;padding:34px 14px;text-align:center;color:var(--muted);background:var(--panel);border-radius:12px;font-size:13px}
 .empty a{color:var(--primary);font-weight:700}
 
@@ -234,10 +267,16 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 .update-install{
     min-height:40px;padding:0 17px;
     display:inline-flex;align-items:center;justify-content:center;
-    border:0;border-radius:9px;
-    background:var(--primary);color:var(--primary-ink);
+    border:0;border-radius:12px;
+    background:var(--cl-01-clay);color:var(--cl-01-ink);
+    box-shadow:0 12px 22px -12px var(--cl-01-shade),inset 0 -7px 12px -8px var(--cl-01-shade),inset 0 7px 12px -8px var(--cl-01-light);
     font-size:13px;font-weight:800;cursor:pointer;
 }
+body.has-shell.admin-dashboard main .dash .update-install{background:var(--cl-01-clay);color:var(--cl-01-ink);box-shadow:0 12px 22px -12px var(--cl-01-shade),inset 0 -7px 12px -8px var(--cl-01-shade),inset 0 7px 12px -8px var(--cl-01-light)}
+body.has-shell.admin-dashboard main .dash .update-install:hover,
+body.has-shell.admin-dashboard main .dash .update-install:focus-visible{background:var(--cl-01-clay);color:#541921;box-shadow:0 14px 24px -12px var(--cl-01-shade),inset 0 -7px 12px -8px var(--cl-01-shade),inset 0 7px 12px -8px var(--cl-01-light)}
+[data-theme="dark"] body.has-shell.admin-dashboard main .dash .update-install:hover,
+[data-theme="dark"] body.has-shell.admin-dashboard main .dash .update-install:focus-visible{color:#fff4f1}
 .update-install:disabled{opacity:.6;cursor:wait}
 @media(max-width:650px){
     .update-panel.visible{align-items:flex-start;flex-direction:column}
@@ -262,16 +301,20 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.split,.feature{grid-template-columns:1fr}.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.kpis{gap:10px}.kpi{padding:14px}.kpi .k-value{font-size:22px}.k-ico{width:36px;height:36px;flex-basis:36px}.sc{padding:12px;min-height:104px}.qa{grid-template-columns:repeat(3,1fr)}.oa-panel{padding:20px}.oa-item dl{grid-template-columns:90px 1fr}.mini{grid-template-columns:1fr 1fr 1fr;gap:6px}}
-[data-theme="dark"] body.has-shell.admin-dashboard{--sb:#70001c;--sb-2:#70001c;--sb-text:#fff2f2;--sb-muted:#edc5cc;--accent:#ff5368;--primary:#ff5368;--primary-ink:#fff;--btn:#ff762b;--btn-hi:#ed5c1c;--bg:#1c0d12;--surface:#421925;--panel:#51202e;--text:#fff4f1;--muted:#e7c8cd;--line:#79364a;--cl-01-bg:#1c0d12;--cl-01-clay:#421925;--cl-01-shade:rgba(0,0,0,.4);--cl-01-light:rgba(255,150,165,.15);--cl-01-ink:#fff4f1;--cl-01-mut:#e7c8cd}
+[data-theme="dark"] body.has-shell.admin-dashboard{--sb:#70001c;--sb-2:#70001c;--sb-text:#fff2f2;--sb-muted:#edc5cc;--accent:#ff5368;--accent-ink:#fff;--accent-soft:rgba(255,83,104,.15);--primary:#ff5368;--primary-ink:#fff;--btn:#ff762b;--btn-hi:#ed5c1c;--btn-fg:#fff;--bg:#1c0d12;--surface:#421925;--surface2:#51202e;--surface3:#622b3a;--panel:#51202e;--text:#fff4f1;--muted:#e7c8cd;--line:#79364a;--line2:#91485b;--danger:#ff5368;--danger-soft:rgba(255,83,104,.14);--ok:#84cf98;--bad:#ff8794;--pay:#ff762b;--pay-hi:#ed5c1c;--cl-01-bg:#1c0d12;--cl-01-clay:#421925;--cl-01-shade:rgba(0,0,0,.4);--cl-01-light:rgba(255,150,165,.15);--cl-01-ink:#fff4f1;--cl-01-mut:#e7c8cd}
 [data-theme="dark"] body.has-shell.admin-dashboard .topbar{background:#2a1019;border-bottom-color:#79364a}
 [data-theme="dark"] body.has-shell.admin-dashboard .crumbs{background:#421925;color:#e7c8cd;box-shadow:0 18px 30px -12px rgba(0,0,0,.4),inset 0 -10px 18px -9px rgba(0,0,0,.32),inset 0 10px 16px -7px rgba(255,150,165,.15)}
 [data-theme="dark"] body.has-shell.admin-dashboard .crumbs a{color:#e7c8cd}
 [data-theme="dark"] body.has-shell.admin-dashboard .crumbs b{color:#ff8b91}
 [data-theme="dark"] body.has-shell.admin-dashboard .icon-btn,[data-theme="dark"] body.has-shell.admin-dashboard .user-btn,[data-theme="dark"] body.has-shell.admin-dashboard .hsearch input{background:#421925;border-color:#79364a;color:#fff4f1;box-shadow:0 8px 20px -12px rgba(0,0,0,.45)}
 [data-theme="dark"] body.has-shell.admin-dashboard .sidebar{--nav-clay:#70001c;--nav-shade:rgba(0,0,0,.52);--nav-light:rgba(255,130,150,.12);background:var(--nav-clay);box-shadow:0 22px 40px -10px var(--nav-shade),inset 0 -16px 26px -10px var(--nav-shade),inset 0 18px 26px -8px var(--nav-light)}
+[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-brand{color:#fff5f0;border-bottom-color:rgba(255,255,255,.12)}
+[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-brand small,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-foot{color:#eac6c7}
+[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-link,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav-group>summary{color:#fff5f0}
+[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav{color:#eac6c7}
 [data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-link,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav-group>summary{background:transparent;box-shadow:none}
 [data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-link:hover,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav:hover,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav-group>summary:hover{background:rgba(255,255,255,.1);box-shadow:none}
-[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-link.on,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav.on{background:#ff594e;box-shadow:0 22px 40px -10px rgba(0,0,0,.38),inset 0 -16px 26px -10px rgba(130,0,29,.38),inset 0 18px 26px -8px rgba(255,180,185,.32)}
+[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .sb-link.on,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav.on,[data-theme="dark"] body.has-shell.admin-dashboard .sidebar .nav-group.has-active>summary{color:#fff;background:rgba(255,245,240,.1);border-color:rgba(255,220,220,.14);box-shadow:0 12px 22px -18px rgba(0,0,0,.8),inset 0 -8px 14px -10px rgba(0,0,0,.55),inset 0 8px 14px -10px rgba(255,180,190,.15)}
 [data-theme="dark"] body.has-shell.admin-dashboard .icon-btn,[data-theme="dark"] body.has-shell.admin-dashboard .user-btn,[data-theme="dark"] body.has-shell.admin-dashboard .hsearch input{background:#421925;border:0;box-shadow:0 18px 30px -12px rgba(0,0,0,.4),inset 0 -10px 18px -9px rgba(0,0,0,.32),inset 0 10px 16px -7px rgba(255,150,165,.15)}
 [data-theme="dark"] body.has-shell.admin-dashboard .dash .card,[data-theme="dark"] body.has-shell.admin-dashboard .dash .kpi,[data-theme="dark"] body.has-shell.admin-dashboard .dash .sc,[data-theme="dark"] body.has-shell.admin-dashboard .dash .oa-panel{background:#421925;color:#fff4f1;box-shadow:0 22px 40px -10px rgba(0,0,0,.4),inset 0 -16px 26px -10px rgba(0,0,0,.4),inset 0 18px 26px -8px rgba(255,150,165,.15)}
 [data-theme="dark"] body.has-shell.admin-dashboard .dash .kpi::after{opacity:1}
@@ -281,8 +324,9 @@ a.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}
 [data-theme="dark"] body.has-shell.admin-dashboard .dash .update-panel{background:#5a1c32;color:#fff4f1}
 [data-theme="dark"] body.has-shell.admin-dashboard .dash .btn:not(.solid){background:#350d1c;color:#fff3f2;border-color:#642038}
 [data-theme="dark"] body.has-shell.admin-dashboard .dash .bars .b span{background:#ff6a22}
-@media(prefers-reduced-motion:reduce){.oa-panel{animation:none!important}.kpi,.sc{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.oa-panel{animation:none!important}.kpi,.sc{transition:none!important}body.has-shell.admin-dashboard .dash .kpi::after,body.has-shell.admin-dashboard .dash a.kpi:hover,body.has-shell.admin-dashboard .dash a.kpi:focus-visible{animation:none!important}}
 /* Stationary page ribbons sit behind the dashboard; the card ribbons stay local to each surface. */
+body.has-shell.admin-dashboard .dash .oa-item{border:0}
 body.has-shell.admin-dashboard .dash{position:relative;isolation:isolate;overflow:clip}
 body.has-shell.admin-dashboard .dash::before,body.has-shell.admin-dashboard .dash::after{content:"";position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;}
 body.has-shell.admin-dashboard .dash::before{top:-100px;right:-17%;width:min(1040px,92vw);height:530px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 560' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23FF9B54' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23FF7F51' stop-opacity='.23'/%3E%3Cstop offset='1' stop-color='%23CE4257' stop-opacity='.2'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23CE4257' stop-opacity='.14'/%3E%3Cstop offset='1' stop-color='%23720026' stop-opacity='.18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M260 0C350 105 430 80 545 144c107 60 142 39 232 6 124-46 225-32 323 50v360H0V372c111-30 166-56 206-128 37-67-15-157 54-244Z'/%3E%3Cpath fill='url(%23b)' d='M476 0c44 99 112 115 222 136 124 24 156 101 237 77 75-22 94-87 165-106v453H212c75-94 112-133 125-218 15-97 53-181 139-342Z'/%3E%3Cpath fill='%23FF7F51' fill-opacity='.09' d='M770 0c19 114 55 172 143 191 66 14 118-23 187-12v381H605c117-75 147-128 130-231-14-87-17-182 35-329Z'/%3E%3C/svg%3E")}
@@ -432,14 +476,10 @@ body.has-shell.admin-dashboard .dash .btn:hover,body.has-shell.admin-dashboard .
                 {% endif %}
             </div>
             <div class="chart-wrap" id="chart-wrap">
-                {% if sales_series %}
-                    {{ sales_series|json_script:"sales-series" }}
-                    <div class="bars" id="bars"></div>
-                    <div class="bars-x" id="bars-x"></div>
-                {% else %}
-                    <p class="empty">No daily sales series supplied yet.
-                    {% if "reports.sales.view" in perms %}<a href="/manage/charts/">Open sales trends</a>{% endif %}</p>
-                {% endif %}
+                {% if sales_series %}{{ sales_series|json_script:"sales-series" }}{% endif %}
+                <div class="bars" id="bars" role="img" aria-label="Daily sales bar chart"></div>
+                <div class="bars-x" id="bars-x" aria-hidden="true"></div>
+                <p class="chart-empty-note" id="chart-empty-note" hidden>No sales recorded in the recent days.</p>
             </div>
         </section>
 
@@ -512,29 +552,29 @@ body.has-shell.admin-dashboard .dash .btn:hover,body.has-shell.admin-dashboard .
     <div class="sec"><h2>Inventory management</h2><span>Products and stock control</span></div>
     <div class="shortcuts">
         {% if "stock.view" in perms %}
-        <a class="sc" href="/manage/stock/"><div class="sc-top"><span class="k-ico t-green"><svg viewBox="0 0 24 24"><path d="{{ icons.box }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock overview</b><small>{% if low_count %}{{ low_count }} low-stock alerts{% else %}View stock levels{% endif %}</small></div></a>
+        <a class="sc" href="/manage/stock/"><div class="sc-top"><span class="k-ico t-green"><svg viewBox="0 0 24 24"><path d="{{ icons.box }}"/></svg></span></div><div><b>Stock overview</b><small>{% if low_count %}{{ low_count }} low-stock alerts{% else %}View stock levels{% endif %}</small></div></a>
         {% endif %}
         {% if "products.view" in perms %}
-        <a class="sc" href="/manage/products/"><div class="sc-top"><span class="k-ico t-violet"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Products</b><small>Browse and manage products</small></div></a>
+        <a class="sc" href="/manage/products/"><div class="sc-top"><span class="k-ico t-violet"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span></div><div><b>Products</b><small>Browse and manage products</small></div></a>
         {% endif %}
         {% if "stock.receive" in perms or "stock.approve_receiving" in perms %}
-        <a class="sc" href="/manage/receiving/"><div class="sc-top"><span class="k-ico t-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.truck }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Stock receiving</b><small>Record and approve deliveries</small></div></a>
+        <a class="sc" href="/manage/receiving/"><div class="sc-top"><span class="k-ico t-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.truck }}"/></svg></span></div><div><b>Stock receiving</b><small>Record and approve deliveries</small></div></a>
         {% endif %}
         {% if "products.manage" in perms %}
-        <a class="sc" href="/manage/products/?imported=1&amp;received=1"><div class="sc-top"><span class="k-ico t-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Product review</b><small>Open product review queue</small></div></a>
+        <a class="sc" href="/manage/products/?imported=1&amp;received=1"><div class="sc-top"><span class="k-ico t-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.tag }}"/></svg></span></div><div><b>Product review</b><small>Open product review queue</small></div></a>
         {% endif %}
     </div>
 
     <div class="sec"><h2>Sales and reporting</h2><span>Business performance</span></div>
     <div class="shortcuts">
         {% if "reports.sales.view" in perms or "reports.financial.view" in perms %}
-        <a class="sc featured" href="/manage/sales-report/"><div class="sc-top"><span class="k-ico t-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.reports }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Business reports</b><small>Sales and financial reporting</small></div></a>
+        <a class="sc featured" href="/manage/sales-report/"><div class="sc-top"><span class="k-ico t-blue"><svg viewBox="0 0 24 24"><path d="{{ icons.reports }}"/></svg></span></div><div><b>Business reports</b><small>Sales and financial reporting</small></div></a>
         {% endif %}
         {% if "reports.sales.view" in perms %}
-        <a class="sc" href="/manage/charts/"><div class="sc-top"><span class="k-ico t-violet"><svg viewBox="0 0 24 24"><path d="{{ icons.chart }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Sales trends</b><small>Review sales performance</small></div></a>
+        <a class="sc" href="/manage/charts/"><div class="sc-top"><span class="k-ico t-violet"><svg viewBox="0 0 24 24"><path d="{{ icons.chart }}"/></svg></span></div><div><b>Sales trends</b><small>Review sales performance</small></div></a>
         {% endif %}
         {% if "reports.sales.view" in perms or "reports.financial.view" in perms or "stock.view" in perms or "audit.view" in perms %}
-        <a class="sc featured" href="/intelligence/"><div class="sc-top"><span class="k-ico t-teal"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.2 9l6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2L3.6 11.2 9.8 9 12 2.8Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.100L16 18l2.100-.9L19 15Z"/></svg></span><span class="arrow">&rarr;</span></div><div><b>K8 Intelligence</b><small>Business insights and assistance</small></div></a>
+        <a class="sc featured" href="/intelligence/"><div class="sc-top"><span class="k-ico t-teal"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.2 9l6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2L3.6 11.2 9.8 9 12 2.8Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.100L16 18l2.100-.9L19 15Z"/></svg></span></div><div><b>K8 Intelligence</b><small>Business insights and assistance</small></div></a>
         {% endif %}
     </div>
 
@@ -542,10 +582,10 @@ body.has-shell.admin-dashboard .dash .btn:hover,body.has-shell.admin-dashboard .
     <div class="sec"><h2>Staff, roles &amp; settings</h2><span>Shop administration</span></div>
     <div class="shortcuts">
         {% if "staff.manage" in perms %}
-        <a class="sc" href="/manage/staff/"><div class="sc-top"><span class="k-ico t-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>Staff management</b><small>Cashiers and supervisors</small></div></a>
+        <a class="sc" href="/manage/staff/"><div class="sc-top"><span class="k-ico t-amber"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span></div><div><b>Staff management</b><small>Cashiers and supervisors</small></div></a>
         {% endif %}
         {% if is_manager %}
-        <a class="sc" href="/admin/"><div class="sc-top"><span class="k-ico t-teal"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span><span class="arrow">&rarr;</span></div><div><b>System administration</b><small>Roles and settings</small></div></a>
+        <a class="sc" href="/admin/"><div class="sc-top"><span class="k-ico t-teal"><svg viewBox="0 0 24 24"><path d="{{ icons.people }}"/></svg></span></div><div><b>System administration</b><small>Roles and settings</small></div></a>
         {% endif %}
     </div>
     {% endif %}
@@ -565,6 +605,31 @@ body.has-shell.admin-dashboard .dash .btn:hover,body.has-shell.admin-dashboard .
 <script>
 (function(){
     "use strict";
+    /* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/nice-walrus-6
+       MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
+    function addGooey(button){
+        if(button.classList.contains("manage-gooey")) return;
+        button.classList.add("manage-gooey");
+        var isCard=button.classList.contains("sc");
+        if(isCard){
+            Array.prototype.forEach.call(button.children,function(child){child.classList.add("manage-gooey-content");});
+        }else{
+            var label=document.createElement("span");
+            label.className="manage-gooey-label";
+            while(button.firstChild) label.appendChild(button.firstChild);
+            button.appendChild(label);
+        }
+        var blobs=document.createElement("span");
+        blobs.className="manage-gooey-blobs";
+        blobs.setAttribute("aria-hidden","true");
+        for(var i=0;i<3;i++) blobs.appendChild(document.createElement("i"));
+        button.appendChild(blobs);
+    }
+    document.querySelectorAll("body.has-shell.admin-dashboard button, body.has-shell.admin-dashboard .dash a.btn, body.has-shell.admin-dashboard .dash .sc").forEach(addGooey);
+    var approvalLayer=document.getElementById("owner-approval-layer");
+    if(approvalLayer){
+        new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType!==1)return;if(node.matches("button"))addGooey(node);node.querySelectorAll&&node.querySelectorAll("button").forEach(addGooey);});});}).observe(approvalLayer,{childList:true,subtree:true});
+    }
     /* ---- Manager desktop update checker ---- */
 (function(){
     var panel = document.getElementById("desktop-update-panel");
@@ -696,19 +761,22 @@ body.has-shell.admin-dashboard .dash .btn:hover,body.has-shell.admin-dashboard .
 
     /* ---- Sales bars (optional sales_series: [{label, value}]) ---- */
     var seriesEl=document.getElementById("sales-series");
-    if(seriesEl){
-        try{
-            var data=JSON.parse(seriesEl.textContent)||[];
-            var bars=document.getElementById("bars"),xs=document.getElementById("bars-x");
-            var max=Math.max.apply(null,data.map(function(d){return Number(d.value)||0;}).concat([1]));
-            data.forEach(function(d){
-                var v=Number(d.value)||0,b=document.createElement("div");
-                b.className="b";b.title=d.label+": KES "+v.toLocaleString();
-                var s=document.createElement("span");s.style.height=Math.max(1,v/max*100)+"%";
-                b.appendChild(s);bars.appendChild(b);
-                var x=document.createElement("div");x.textContent=d.label;xs.appendChild(x);
-            });
-        }catch(e){}
+    var bars=document.getElementById("bars"),xs=document.getElementById("bars-x"),emptyNote=document.getElementById("chart-empty-note");
+    if(bars&&xs){
+        var data=[];
+        if(seriesEl){try{data=JSON.parse(seriesEl.textContent)||[];}catch(e){data=[];}}
+        var hasSeries=data.length>0;
+        var hasSales=data.some(function(d){return (Number(d.value)||0)>0;});
+        if(!hasSeries)data=["6d ago","5d ago","4d ago","3d ago","2d ago","Yesterday","Today"].map(function(label){return {label:label,value:0};});
+        var max=Math.max.apply(null,data.map(function(d){return Number(d.value)||0;}).concat([1]));
+        data.forEach(function(d){
+            var v=Number(d.value)||0,b=document.createElement("div");
+            b.className="b";b.title=d.label+": KES "+v.toLocaleString();
+            var s=document.createElement("span");s.style.height=(hasSales?Math.max(2,v/max*100):2)+"%";
+            b.appendChild(s);bars.appendChild(b);
+            var x=document.createElement("div");x.textContent=d.label;xs.appendChild(x);
+        });
+        if(emptyNote)emptyNote.hidden=hasSales;
     }
 
     /* ---- Owner approvals ---- */

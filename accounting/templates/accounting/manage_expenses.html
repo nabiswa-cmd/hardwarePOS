@@ -1,41 +1,60 @@
 {% extends "core/base.html" %}{% block title %}Expenses{% endblock %}
 {% block content %}
+<style>
+.expense-entry{display:grid;gap:15px;margin:0 0 26px;padding:clamp(16px,2vw,24px);border:0;border-radius:22px;background:var(--cl-01-clay);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+.expense-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px}
+.expense-form-grid>div{min-width:0}
+.expense-form-grid label{display:block;margin:0 0 6px;color:var(--muted);font-size:12px;font-weight:700;line-height:1.4}
+.expense-form-grid input,.expense-form-grid select{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:0;border-radius:13px;background:var(--cl-01-bg);box-shadow:inset 0 7px 12px -10px var(--cl-01-shade),inset 0 -5px 10px -9px var(--cl-01-light)}
+.expense-form-grid>.expense-form-submit{display:flex;align-items:flex-end}
+.expense-filter{margin:0 0 18px}
+.expense-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:0 0 18px}
+.expense-summary .tile{min-width:0;padding:16px;border:0;border-radius:17px;background:var(--cl-01-clay);box-shadow:0 18px 30px -22px var(--cl-01-shade),inset 0 -8px 14px -11px var(--cl-01-shade),inset 0 8px 14px -10px var(--cl-01-light)}
+.expense-summary .tile b,.expense-summary .tile span{display:block;overflow-wrap:anywhere}
+.expenses-table-card{min-width:0;margin-top:16px;padding:12px;border:0;border-radius:20px;background:var(--cl-01-clay);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+.expenses-table-wrap{max-width:100%;overflow-x:auto}
+.expenses-table-wrap table{min-width:780px}
+.expenses-table-wrap td form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:220px}
+.expenses-table-wrap td form input[name=reason]{flex:1 1 145px;min-width:0!important}
+@media(max-width:760px){.expense-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.expense-form-grid>div:last-child{align-self:end}.expense-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.expense-form-grid,.expense-filter{grid-template-columns:minmax(0,1fr)}.expense-entry{padding:15px}.expenses-table-card{padding:8px}}
+</style>
 <h1>Expenses</h1>
 
 <h2>Record an expense</h2>
-<form method="post" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="add">
-<div class="row">
+<form method="post" class="expense-entry" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="add">
+<div class="expense-form-grid">
   <div><label for="e-date">Date</label><input id="e-date" type="date" name="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></div>
   <div><label for="e-cat">Category</label><select id="e-cat" name="category" required>{% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select></div>
   <div><label for="e-amt">Amount (KES)</label><input id="e-amt" name="amount" inputmode="decimal" required></div>
 </div>
-<div class="row">
+<div class="expense-form-grid">
   <div><label for="e-desc">What was it for?</label><input id="e-desc" name="description" maxlength="200" required></div>
   <div><label for="e-payee">Paid to (optional)</label><input id="e-payee" name="payee" maxlength="120"></div>
   <div><label for="e-ref">Receipt / invoice / M-PESA code (optional)</label><input id="e-ref" name="reference" maxlength="60"></div>
 </div>
-<div class="row">
+<div class="expense-form-grid">
   <div><label for="e-from">Paid from</label><select id="e-from" name="paid_from" required>{% for code, label in paid_from %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></div>
   <div><label for="e-shift">Which till drawer? (only for cash from a drawer)</label><select id="e-shift" name="shift"><option value="">-</option>{% for s in open_shifts %}<option value="{{ s.pk }}">{{ s.till }} ({{ s.cashier.display_name }})</option>{% endfor %}</select></div>
-  <div style="flex:0 0 auto;align-self:end"><button type="submit">Record</button></div>
+  <div class="expense-form-submit"><button type="submit">Record</button></div>
 </div>
 </form>
 
 <h2>Look back</h2>
-<form method="get" class="row" style="margin-bottom:14px">
+<form method="get" class="row expense-filter">
   <div><label for="from">From</label><input id="from" type="date" name="from" value="{{ day_from|date:'Y-m-d' }}"></div>
   <div><label for="to">To</label><input id="to" type="date" name="to" value="{{ day_to|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
   <div style="flex:0 0 auto"><button type="submit">Show</button></div>
   <div style="flex:0 0 auto"><a class="btn ghost" href="?from={{ day_from|date:'Y-m-d' }}&amp;to={{ day_to|date:'Y-m-d' }}&amp;csv=1">Download (CSV)</a></div>
 </form>
 
-<div class="grid">
+<div class="expense-summary">
   <div class="tile"><b>Total spent</b><span class="muted">KES {{ total }}<br>{{ day_from|date:"d M" }} to {{ day_to|date:"d M Y" }} (voided entries not counted)</span></div>
   {% for name, amount in by_category %}<div class="tile"><b>{{ name }}</b><span class="muted">KES {{ amount }}</span></div>{% endfor %}
 </div>
 {% if by_paid_from %}<p class="muted">By source: {% for label, amount in by_paid_from %}{{ label }} KES {{ amount }}{% if not forloop.last %} &middot; {% endif %}{% endfor %}</p>{% endif %}
 
-<table><tr><th>Date</th><th>Category</th><th>What for</th><th>Paid from</th><th class="num">KES</th><th>Who</th><th></th></tr>
+<section class="expenses-table-card"><div class="expenses-table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>What for</th><th>Paid from</th><th class="num">KES</th><th>Who</th><th></th></tr></thead><tbody>
 {% for e in rows %}<tr{% if e.is_void %} style="opacity:.55"{% endif %}>
 <td>{{ e.date|date:"d M Y" }}</td><td>{{ e.category.name }}</td>
 <td>{{ e.description }}{% if e.payee %}<br><span class="muted">to {{ e.payee }}</span>{% endif %}{% if e.reference %}<br><span class="muted">ref {{ e.reference }}</span>{% endif %}</td>
@@ -44,5 +63,5 @@
 <td>{% if e.is_void %}<span class="pill bad">voided</span><br><span class="muted">{{ e.void_reason }}</span>{% else %}
 <form method="post" style="display:flex;gap:6px">{% csrf_token %}<input type="hidden" name="action" value="void"><input type="hidden" name="expense_id" value="{{ e.pk }}">
 <input name="reason" placeholder="Reason to void (optional)" aria-label="Reason to void (optional)" maxlength="250" style="min-width:150px"><button class="ghost" type="submit">Void</button></form>{% endif %}</td>
-</tr>{% empty %}<tr><td colspan="7" class="muted">No expenses in this period.</td></tr>{% endfor %}</table>
+</tr>{% empty %}<tr><td colspan="7" class="muted">No expenses in this period.</td></tr>{% endfor %}</tbody></table></div></section>
 {% endblock %}

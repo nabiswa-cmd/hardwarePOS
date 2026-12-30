@@ -623,3 +623,53 @@ body.has-shell .sidebar .nav-group.has-active>summary .chev{color:#fff}
 body.has-shell .sidebar a.nav.on::before{content:none}
 body.has-shell .sidebar .sb-logo{background:#fff}
 body.has-shell .sidebar .sb-close{color:#fff;border-color:rgba(255,255,255,.25)}
+/* Shared clay nav and header treatment, including the light/dark toggle. */
+body.has-shell .sidebar{
+ --nav-clay:#79001e;--nav-shade:rgba(55,0,14,.42);--nav-light:rgba(255,220,215,.14);
+ background:var(--nav-clay);border:0;
+ box-shadow:0 22px 40px -10px var(--nav-shade),inset 0 -16px 26px -10px var(--nav-shade),inset 0 18px 26px -8px var(--nav-light);
+}
+body.has-shell .sidebar .sb-link,
+body.has-shell .sidebar .nav,
+body.has-shell .sidebar .nav-group>summary{
+ background:transparent;box-shadow:none;border-radius:14px;
+ transition:background-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+body.has-shell .sidebar .sb-link:hover,
+body.has-shell .sidebar .nav:hover,
+body.has-shell .sidebar .nav-group>summary:hover{background:rgba(255,255,255,.1);color:#fff}
+body.has-shell .sidebar .sb-link.on,
+body.has-shell .sidebar .nav.on,
+body.has-shell .sidebar .nav-group.has-active>summary{
+ position:relative;color:#fff;background:rgba(255,245,240,.12);border:1px solid rgba(255,245,240,.16);border-radius:13px;
+ box-shadow:0 12px 22px -18px rgba(25,0,8,.7),inset 0 -8px 14px -10px rgba(20,0,5,.46),inset 0 8px 14px -10px rgba(255,255,255,.2);
+}
+body.has-shell .sidebar .sb-link.on svg,
+body.has-shell .sidebar .nav.on svg,
+body.has-shell .sidebar .nav-group.has-active>summary .gicon,
+body.has-shell .sidebar .nav-group.has-active>summary .chev{color:#ffd9d2}
+body.has-shell .sidebar .nav-group[open]>summary{color:#fff}
+body.has-shell header.topbar{
+ background:#fff1eb;border:0;
+ box-shadow:0 22px 40px -10px rgba(159,40,45,.2),inset 0 -16px 26px -10px rgba(159,40,45,.14),inset 0 18px 26px -8px rgba(255,255,255,.96);
+}
+body.has-shell .icon-btn,
+body.has-shell .user-btn,
+body.has-shell .hsearch input{
+ background:#fffaf7;border:0;border-radius:14px;
+ box-shadow:0 18px 30px -12px rgba(159,40,45,.24),inset 0 -10px 18px -9px rgba(159,40,45,.18),inset 0 10px 16px -7px rgba(255,255,255,.96);
+ transition:background-color .2s ease,box-shadow .2s ease,color .2s ease;
+}
+body.has-shell .user-btn{border-radius:999px}
+body.has-shell .icon-btn:hover{background:#fffaf7;box-shadow:0 18px 30px -12px rgba(159,40,45,.28),inset 0 -10px 18px -9px rgba(159,40,45,.2),inset 0 10px 16px -7px rgba(255,255,255,.96)}
+[data-theme="dark"] body.has-shell .sidebar{--nav-clay:#70001c;--nav-shade:rgba(0,0,0,.52);--nav-light:rgba(255,130,150,.12)}
+[data-theme="dark"] body.has-shell .sidebar .sb-link.on,
+[data-theme="dark"] body.has-shell .sidebar .nav.on,
+[data-theme="dark"] body.has-shell .sidebar .nav-group.has-active>summary{background:rgba(255,245,240,.1);border-color:rgba(255,220,220,.14);box-shadow:0 12px 22px -18px rgba(0,0,0,.8),inset 0 -8px 14px -10px rgba(0,0,0,.55),inset 0 8px 14px -10px rgba(255,180,190,.15)}
+[data-theme="dark"] body.has-shell header.topbar{background:#2a1019;box-shadow:0 22px 40px -10px rgba(0,0,0,.42),inset 0 -16px 26px -10px rgba(0,0,0,.3),inset 0 18px 26px -8px rgba(255,150,165,.12)}
+[data-theme="dark"] body.has-shell .icon-btn,
+[data-theme="dark"] body.has-shell .user-btn,
+[data-theme="dark"] body.has-shell .hsearch input{
+ background:#421925;border:0;color:#fff4f1;
+ box-shadow:0 18px 30px -12px rgba(0,0,0,.4),inset 0 -10px 18px -9px rgba(0,0,0,.32),inset 0 10px 16px -7px rgba(255,150,165,.15);
+}

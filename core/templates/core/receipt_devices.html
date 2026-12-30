@@ -6,25 +6,26 @@
 .devices-page{max-width:1120px;margin:0 auto;color:var(--k8-text);font-family:var(--k8-sans)}
 .devices-page h1{margin:0 0 8px;font:700 28px/1.2 var(--k8-serif)}
 .devices-page .intro{margin:0 0 18px;color:var(--k8-muted);line-height:1.55}
-.device-panel{margin:16px 0;padding:20px;border:1px solid var(--k8-border);border-radius:16px;background:var(--k8-surface);box-shadow:var(--k8-shadow)}
+.device-panel{margin:16px 0;padding:clamp(16px,2vw,22px);border:0;border-radius:22px;background:var(--cl-01-clay);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 .device-panel h2{margin:0 0 10px;font:700 19px var(--k8-serif)}
 .device-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .device-grid label{display:block;font-size:12px;font-weight:700;color:var(--k8-muted)}
-.device-grid select{display:block;width:100%;min-width:0;min-height:42px;margin-top:5px;padding:8px 10px;border:1px solid var(--k8-border);border-radius:9px;background:var(--k8-background);color:var(--k8-text);font:inherit}
+.device-grid select{display:block;width:100%;min-width:0;min-height:44px;margin-top:6px;padding:8px 12px;border:0;border-radius:13px;background:var(--cl-01-bg);color:var(--text);font:inherit;box-shadow:inset 0 7px 12px -10px var(--cl-01-shade),inset 0 -5px 10px -9px var(--cl-01-light)}
 .device-till-assignments{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px}
 .device-till-assignments label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
-.device-till-assignments input{accent-color:#a51e1f}
+.device-till-assignments input{accent-color:var(--primary)}
 .device-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.device-actions button{min-height:40px;padding:0 16px;border:1px solid #a51e1f;border-radius:9px;background:#a51e1f;color:#fff;font:700 13px var(--k8-sans);cursor:pointer}
-.pair-code{display:inline-block;margin:4px 0;padding:10px 14px;border:1px dashed var(--k8-border);border-radius:9px;background:var(--k8-background);font:700 24px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.18em}
+.device-actions button{min-height:42px;padding:0 16px;border:0;border-radius:14px;background:linear-gradient(105deg,#720026,#a00034 55%,#720026);color:#fff;font:700 13px var(--k8-sans);cursor:pointer;box-shadow:0 14px 24px -19px rgba(79,0,11,.7),inset 0 -7px 12px -10px rgba(30,0,8,.6),inset 0 7px 12px -10px rgba(255,180,188,.3);transition:transform .2s ease}
+.pair-code{display:inline-block;max-width:100%;margin:4px 0;padding:10px 14px;border:0;border-radius:13px;background:var(--cl-01-bg);font:700 24px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;overflow-wrap:anywhere;box-shadow:inset 0 7px 12px -10px var(--cl-01-shade)}
 .device-error{padding:10px 12px;border-radius:8px;background:#fbe5e2;color:#8f1719;font-weight:600}
 .device-list{margin:0;padding:0;list-style:none}
 .device-list li{padding:5px 0;overflow-wrap:anywhere}
 .device-meta{color:var(--k8-muted);font-size:13px}
 .phone-pair-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center}
-.phone-qr{width:210px;height:210px;padding:10px;background:#fff;border:1px solid var(--k8-border);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.phone-qr{width:210px;height:210px;max-width:100%;padding:10px;background:#fff;border:0;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 24px -19px rgba(79,0,11,.3),inset 0 0 0 8px #fff1eb}
 .phone-qr img{max-width:100%;height:auto}
-.phone-link{display:block;overflow-wrap:anywhere;padding:10px;border:1px solid var(--k8-border);border-radius:8px;background:var(--k8-background);font-size:12px}
+.phone-link{display:block;overflow-wrap:anywhere;padding:12px;border:0;border-radius:13px;background:var(--cl-01-bg);font-size:12px;box-shadow:inset 0 7px 12px -10px var(--cl-01-shade)}
+.device-actions button:hover{transform:translateY(-2px)}
 @media(max-width:650px){.device-panel{padding:15px}.device-grid{grid-template-columns:minmax(0,1fr)}.devices-page h1{font-size:24px}.phone-pair-layout{grid-template-columns:1fr}.phone-qr{margin:auto}}
 </style>
 

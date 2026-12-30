@@ -4,16 +4,17 @@
 <style>
 .printer-settings-page{max-width:760px;margin:0 auto}
 .printer-settings-page .intro{max-width:640px;margin:-4px 0 18px;color:var(--muted);line-height:1.55}
-.printer-settings-card{padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--k8-shadow)}
+.printer-settings-card{padding:clamp(16px,2vw,22px);border:0;border-radius:22px;background:var(--cl-01-clay);box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 .printer-settings-card h2{margin:0 0 6px;font:700 19px var(--k8-serif)}
 .printer-settings-card .help{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}
 .printer-settings-card label{display:block;margin:0 0 6px;color:var(--text);font-size:13px;font-weight:700}
-.printer-settings-card select{width:100%;min-width:0;min-height:44px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text)}
+.printer-settings-card select{width:100%;min-width:0;min-height:46px;padding:8px 13px;border:0;border-radius:13px;background:var(--cl-01-bg);color:var(--text);box-shadow:inset 0 7px 12px -10px var(--cl-01-shade),inset 0 -5px 10px -9px var(--cl-01-light)}
 .printer-settings-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .printer-settings-message{margin:0 0 14px;padding:11px 13px;border-radius:9px;line-height:1.45}
 .printer-settings-message.error{background:rgba(179,55,47,.12);color:var(--bad)}
 .printer-settings-message.success{background:rgba(47,122,87,.12);color:var(--ok)}
 .printer-settings-note{margin:16px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.printer-settings-card input[type=checkbox]{accent-color:var(--primary)}
 @media(max-width:520px){.printer-settings-card{padding:15px}.printer-settings-actions>*{width:100%}}
 </style>
 

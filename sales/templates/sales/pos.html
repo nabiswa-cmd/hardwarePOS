@@ -1,4 +1,4 @@
-﻿{% load static %}<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,16 +9,18 @@
 <link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}?v=20261209-2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="{% static 'core/camscan.css' %}?v=20261209-1">
+<link rel="stylesheet" href="{% static 'core/theme-switch.css' %}?v=20261230-2">
 <meta name="theme-color" content="#fff1eb">
 <script>
 try { document.documentElement.setAttribute("data-theme", localStorage.getItem("pos-theme") === "dark" ? "dark" : "light"); }
 catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
 </script>
+<script src="{% static 'core/theme.js' %}?v=20261230-1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261209-2">
-<script src="{% static 'core/posloader.js' %}?v=20261209-2"></script>
+<link rel="stylesheet" href="{% static 'core/posloader.css' %}?v=20261230-4">
+<script src="{% static 'core/posloader.js' %}?v=20261230-4"></script>
 <script src="{% static 'core/camscan.js' %}?v=20261209-1"></script>
 <script src="{% static 'core/pwa.js' %}" defer></script>
 <script>PosLoader.watch({ overlayDelay: 900 });</script>
@@ -319,6 +321,7 @@ td button[data-rm]:hover{background:var(--danger-soft);color:var(--danger)}
 .swatch.forest{background:#91c47a}.swatch.light{background:#f4f5f7}
 /* ---------- dialogs (built by the logic script) ---------- */
 .veil{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,7,9,.66)}
+body.pos.pos-dialog-open{overflow:hidden!important;overscroll-behavior:none}
 .dlg{width:min(580px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:26px;background:var(--surface);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);color:var(--text)}
 .dlg h2{margin:0 0 12px;padding:0;border:0;font:600 23px/1.2 var(--serif);color:var(--text)}
 .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dlg-head h2{margin:0}
@@ -403,8 +406,8 @@ img.search-thumb{width:46px;height:46px;object-fit:contain;background:#fff;borde
   .tools{grid-template-columns:repeat(5,1fr)}.tools .k{font-size:10.5px}
   .grand{font-size:32px}
   .dlg{padding:18px}.dlg .btns>button{flex:1 1 140px}
-  .veil{align-items:flex-start;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
-  .dlg{width:100%;max-height:calc(100dvh - 24px);margin:auto 0}
+  .veil{align-items:center;overflow:hidden;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+  .dlg{width:100%;max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));margin:auto 0;overscroll-behavior:contain;scrollbar-gutter:stable}
   .dlg .btns{flex-wrap:wrap}.pos-more-grid{grid-template-columns:1fr}
 }
 @media (max-height:800px) and (min-width:901px){
@@ -571,6 +574,47 @@ body.pos .dlg button:hover{filter:none;box-shadow:0 15px 24px -11px var(--cl-01-
 body.pos #quick-products>.quick-product{transition:background-color .18s ease,box-shadow .18s ease,border-color .18s ease,color .18s ease}
 body.pos #quick-products>.quick-product:hover{background:#fff3f0;box-shadow:0 24px 42px -12px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
 [data-theme="dark"] body.pos #quick-products>.quick-product:hover{background:#4c202c;box-shadow:0 24px 42px -12px rgba(0,0,0,.4),inset 0 -16px 26px -10px rgba(0,0,0,.4),inset 0 18px 26px -8px rgba(255,150,165,.15)}
+/* One consistent, quiet clay finish for the POS header, notices, controls, and dialogs. */
+body.pos .toolbar{position:relative;z-index:2;padding:9px 13px;background:#fffaf7;border:0;box-shadow:0 18px 30px -24px rgba(79,0,11,.45),inset 0 -10px 16px -13px rgba(114,0,38,.22),inset 0 10px 16px -13px #fff}
+body.pos .menu-trigger,body.pos .camera-icon-btn,body.pos .k8-intel-launch,body.pos .pos-tabs{border:0;border-radius:14px;background:#fff5ee;box-shadow:0 18px 28px -22px rgba(79,0,11,.42),inset 0 -9px 14px -12px rgba(114,0,38,.28),inset 0 9px 14px -11px #fff}
+body.pos .menu-trigger{width:42px;height:42px;color:#720026}
+body.pos .menu-trigger:hover,body.pos .menu-trigger[aria-expanded="true"]{background:#fff0e8;color:#720026}
+body.pos .menu-trigger svg{width:23px;height:23px}
+body.pos .pos-tabs{gap:4px;padding:4px;background:#fff3ed}
+body.pos .pos-tabs button{border-radius:11px;transition:transform .16s ease,background-color .16s ease}
+body.pos .pos-tabs button[aria-selected="true"]{background:#720026;color:#fff8f4;box-shadow:0 12px 20px -17px rgba(79,0,11,.7),inset 0 -7px 11px -10px rgba(79,0,11,.45),inset 0 7px 11px -9px rgba(255,255,255,.35)}
+body.pos .pos-tabs button:hover{transform:translateY(-1px)}
+body.pos .brand img{box-shadow:0 14px 22px -18px rgba(79,0,11,.4),inset 0 -5px 8px -9px #720026,inset 0 5px 8px -8px #fff}
+body.pos #scan,body.pos #quick-search{height:42px;background:#fffaf7;border:0;border-radius:14px;box-shadow:0 18px 28px -22px rgba(79,0,11,.38),inset 0 -9px 14px -12px rgba(114,0,38,.25),inset 0 9px 14px -11px #fff;transition:background-color .16s ease,box-shadow .16s ease}
+body.pos #scan:focus,body.pos #quick-search:focus{border:0;outline:2px solid rgba(114,0,38,.2);outline-offset:1px;box-shadow:0 18px 28px -22px rgba(79,0,11,.38),inset 0 -9px 14px -12px rgba(114,0,38,.25),inset 0 9px 14px -11px #fff}
+body.pos .camera-icon-btn{width:42px;height:42px;color:#720026}
+body.pos .k8-intel-launch{height:42px;color:#4f000b;background:#fff5ee}
+body.pos .k8-intel-launch:hover{background:#fff1e9}
+body.pos #msg{padding:10px 14px;border:0;border-radius:14px;background:#fffaf7;color:#541921;box-shadow:0 18px 28px -22px rgba(79,0,11,.25),inset 0 -8px 12px -12px rgba(114,0,38,.16),inset 0 8px 12px -11px #fff}
+body.pos #msg.err{border:0;color:#a00034}body.pos #msg.ok{border:0;color:#276b3a}
+body.pos .dlg input:focus,body.pos .dlg select:focus,body.pos .dlg textarea:focus{border-color:transparent;outline:2px solid rgba(114,0,38,.22);outline-offset:1px;box-shadow:0 12px 22px -12px var(--cl-01-shade),inset 0 -7px 13px -9px var(--cl-01-shade),inset 0 7px 12px -7px var(--cl-01-light)}
+body.pos .dlg button:hover{filter:none;transform:translateY(-1px);box-shadow:0 12px 22px -12px var(--cl-01-shade),inset 0 -7px 13px -9px var(--cl-01-shade),inset 0 7px 12px -7px var(--cl-01-light)}
+body.pos .quick-product:hover,body.pos .quick-product:focus-visible{border:0;outline:2px solid rgba(114,0,38,.16);outline-offset:1px;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+body.pos #quick-products>.quick-product:hover,body.pos #quick-products>.quick-product:focus-visible{background:#fffaf7;border:0;box-shadow:0 22px 40px -10px var(--cl-01-shade),inset 0 -16px 26px -10px var(--cl-01-shade),inset 0 18px 26px -8px var(--cl-01-light)}
+[data-theme="dark"] body.pos #quick-products>.quick-product:hover,[data-theme="dark"] body.pos #quick-products>.quick-product:focus-visible{background:#421925;box-shadow:0 22px 40px -10px rgba(0,0,0,.4),inset 0 -16px 26px -10px rgba(0,0,0,.4),inset 0 18px 26px -8px rgba(255,150,165,.15)}
+body.pos #quick-cats button[aria-pressed="true"]{background:#720026;color:#fff8f4;border:0;box-shadow:0 16px 24px -19px rgba(79,0,11,.55),inset 0 -9px 14px -12px rgba(79,0,11,.45),inset 0 9px 14px -11px rgba(255,255,255,.35)}
+body.pos .opts{border:0;border-radius:15px;background:#fff8f3;box-shadow:0 16px 24px -20px var(--cl-01-shade),inset 0 -8px 13px -11px var(--cl-01-shade),inset 0 8px 13px -10px var(--cl-01-light)}
+body.pos .opts li{border:0;border-bottom:1px solid rgba(114,0,38,.08)}body.pos .opts li:last-child{border-bottom:0}
+body.pos .pay-method:hover:not(:disabled),body.pos .search-result:hover,body.pos .pick-result:hover{background:#fff0e8!important}
+body.pos .dlg .err{border:0;background:transparent}
+body.pos .bar .pill{border:0;background:#fff5ee;box-shadow:0 12px 20px -17px rgba(79,0,11,.3),inset 0 -6px 10px -9px rgba(114,0,38,.16),inset 0 6px 10px -9px #fff}
+body.pos .bar .pill.owner,body.pos .bar .pill.bad{border:0}
+[data-theme="dark"] body.pos .toolbar,[data-theme="dark"] body.pos #scan,[data-theme="dark"] body.pos #quick-search,[data-theme="dark"] body.pos .menu-trigger,[data-theme="dark"] body.pos .camera-icon-btn,[data-theme="dark"] body.pos .k8-intel-launch,[data-theme="dark"] body.pos .pos-tabs,[data-theme="dark"] body.pos .bar .pill{background:#421925;color:#fff4f1;box-shadow:0 18px 28px -22px rgba(0,0,0,.5),inset 0 -9px 14px -12px rgba(0,0,0,.35),inset 0 9px 14px -11px rgba(255,150,165,.14)}
+[data-theme="dark"] body.pos .pos-tabs{background:#35131e}
+[data-theme="dark"] body.pos .pos-tabs button[aria-selected="true"],[data-theme="dark"] body.pos #quick-cats button[aria-pressed="true"]{background:#720026;color:#fff8f4;box-shadow:0 16px 24px -19px rgba(0,0,0,.65),inset 0 -9px 14px -12px rgba(0,0,0,.45),inset 0 9px 14px -11px rgba(255,150,165,.2)}
+[data-theme="dark"] body.pos .menu-trigger:hover,[data-theme="dark"] body.pos .menu-trigger[aria-expanded="true"],[data-theme="dark"] body.pos .k8-intel-launch:hover{background:#51202e;color:#fff4f1}
+[data-theme="dark"] body.pos #scan:focus,[data-theme="dark"] body.pos #quick-search:focus,[data-theme="dark"] body.pos .dlg input:focus,[data-theme="dark"] body.pos .dlg select:focus,[data-theme="dark"] body.pos .dlg textarea:focus{outline-color:rgba(255,220,220,.25)}
+[data-theme="dark"] body.pos #msg{background:#421925;color:#fff4f1;box-shadow:0 18px 28px -22px rgba(0,0,0,.4),inset 0 -8px 12px -12px rgba(0,0,0,.3),inset 0 8px 12px -11px rgba(255,150,165,.12)}
+[data-theme="dark"] body.pos #msg.err{color:#ff9aa5}[data-theme="dark"] body.pos #msg.ok{color:#a5dfb3}
+[data-theme="dark"] body.pos .opts{background:#421925;box-shadow:0 16px 24px -20px rgba(0,0,0,.4),inset 0 -8px 13px -11px rgba(0,0,0,.3),inset 0 8px 13px -10px rgba(255,150,165,.12)}
+[data-theme="dark"] body.pos .opts li{border-bottom-color:rgba(255,220,220,.1)}[data-theme="dark"] body.pos .pay-method:hover:not(:disabled),[data-theme="dark"] body.pos .search-result:hover,[data-theme="dark"] body.pos .pick-result:hover{background:#51202e!important}
+@media(max-width:760px){body.pos .toolbar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){body.pos .toolbar *,body.pos .dlg *{transition:none!important}}
 /* M-PESA has a dedicated split window; payment handlers remain attached to the original IDs. */
 body.pos .dlg.mp-payment-window{width:min(1160px,calc(100vw - 36px));height:min(820px,calc(100dvh - 36px));max-height:calc(100dvh - 36px);padding:0;overflow:hidden;border:0;border-radius:26px;background:#fff4ed;box-shadow:0 30px 70px -28px rgba(79,0,11,.48),inset 0 -15px 24px -18px rgba(79,0,11,.2),inset 0 12px 20px -15px #fff;color:#4f000b}
 body.pos .mp-window{display:grid;grid-template-columns:minmax(245px,29%) minmax(0,1fr);height:100%;min-height:0;overflow:hidden;border-radius:inherit;background:#fff4ed}
@@ -623,6 +667,9 @@ body.pos #mp-code-find{background:#720026!important;color:#fff8f4!important}body
 body.pos #mp-found,body.pos #mp-stk{margin:7px 0 0;color:#815b5c;font-size:11px}body.pos #mp-err{min-height:0;margin:6px 0 0;font-size:12px}
 body.pos .mp-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;padding-top:12px;border-top:1px solid rgba(114,0,38,.12)}
 body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btns{margin:0;gap:9px}body.pos .mp-actions button{min-height:42px!important;padding:0 16px!important;border-radius:13px!important}body.pos .mp-actions #mp-ok{background:#720026;color:#fff8f4}
+body.pos .mpesa-mark{width:34px;height:21px;object-fit:contain;background:#fff;border-radius:5px;padding:2px}
+body.pos .pm-ic-mpesa{width:39px;height:25px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
+[data-theme="dark"] body.pos .mpesa-mark,[data-theme="dark"] body.pos .pm-ic-mpesa{background:#fff}
 [data-theme="dark"] body.pos .dlg.mp-payment-window,[data-theme="dark"] body.pos .mp-window,[data-theme="dark"] body.pos .mp-form-panel{background:#2a1019;color:#fff4f1}
 [data-theme="dark"] body.pos .mp-brand{background:linear-gradient(155deg,#85002d 0%,#4f000b 78%)}
 [data-theme="dark"] body.pos .mp-form-head{border-bottom-color:rgba(255,220,220,.12)}
@@ -636,6 +683,109 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
 @media(max-width:760px){body.pos .dlg.mp-payment-window{width:min(620px,calc(100vw - 18px));height:calc(100dvh - 18px);max-height:calc(100dvh - 18px);border-radius:20px}body.pos .mp-window{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto}body.pos .mp-brand{min-height:96px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:12px 14px;text-align:left}body.pos .mp-brand-head{align-self:center}body.pos .mp-k8-mark{width:36px;height:36px;flex-basis:36px;border-radius:12px;font-size:21px}body.pos .mp-k8-name{font-size:13px}body.pos .mp-k8-sub{font-size:9px}body.pos .mp-brand-logos{flex-direction:row;justify-content:flex-end;gap:7px;margin:0}body.pos .mp-brand-rule,body.pos .mp-brand-tagline,body.pos .mp-phone-art{display:none}body.pos .mp-safaricom-logo{width:88px;height:29px;padding:5px 7px}body.pos .mp-brand-mpesa{width:100px;height:37px;padding:4px 6px}body.pos .mp-brand-foot{align-self:center;font-size:9px;line-height:1.35}body.pos .mp-form-panel{padding:14px 15px 12px}body.pos .mp-form-head{padding-bottom:11px}body.pos .mp-scroll-body{padding-top:11px}body.pos .mp-payment-summary{min-height:82px;padding:13px}body.pos .mp-section{margin-top:10px;padding:11px}body.pos .mp-actions-hint{display:none}}
 @media(max-width:440px){body.pos .mp-brand{grid-template-columns:1fr auto}body.pos .mp-brand-foot{display:none}body.pos .mp-brand-logos{gap:5px}body.pos .mp-safaricom-logo{width:76px}body.pos .mp-brand-mpesa{width:86px}body.pos .mp-form-head h2{font-size:18px!important}body.pos .mp-form-logo{width:43px;height:43px;flex-basis:43px}body.pos .mp-field-grid{grid-template-columns:1fr}body.pos .mp-field-grid button{width:100%}body.pos .mp-actions{align-items:stretch}body.pos .mp-actions .btns{flex:1}body.pos .mp-actions button{flex:1 1 auto!important;padding:0 10px!important}}
 @media(prefers-reduced-motion:reduce){body.pos .mp-form-panel :is(input,button){transition:none!important}}
+/* All POS dialogs share the M-PESA clay form language and stationary corner ribbons. */
+body.pos .dlg.clay-dialog:not(.mp-payment-window){position:relative;isolation:isolate;width:min(650px,100%);padding:27px 29px 25px;overflow:auto;border:0;border-radius:25px;background:#fff4ed;color:#4f000b;box-shadow:0 26px 44px -29px rgba(79,0,11,.52),inset 0 -14px 22px -17px rgba(114,0,38,.22),inset 0 12px 18px -15px #fff}
+body.pos .dlg.clay-dialog:not(.mp-payment-window)::before,body.pos .dlg.clay-dialog:not(.mp-payment-window)::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:56%;height:30%;border-radius:64% 36% 0 0 / 58% 75% 0 0;transform:rotate(-14deg)}
+body.pos .dlg.clay-dialog:not(.mp-payment-window)::before{top:-14%;right:-8%;background:#ce4257;opacity:.13}
+body.pos .dlg.clay-dialog:not(.mp-payment-window)::after{left:-11%;bottom:-16%;background:#ff7f51;opacity:.16;transform:rotate(13deg)}
+body.pos .dlg.clay-dialog:not(.mp-payment-window)>:not(.dlg-x){position:relative;z-index:1}
+body.pos .dlg.clay-dialog:not(.mp-payment-window)>h2{margin:0 48px 18px 0;padding:0;color:#4f000b;font:750 clamp(21px,2vw,28px)/1.15 var(--sans);letter-spacing:-.03em}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .dlg-head{position:relative;z-index:1;margin:0 0 17px;padding-right:48px}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .dlg-head h2{margin:0}
+body.pos .dlg-x{position:absolute;z-index:3;top:17px;right:17px;width:43px;height:43px;min-height:43px!important;display:grid;place-items:center;padding:0!important;border:0!important;border-radius:15px!important;background:#ffe5df!important;color:#720026!important;font:700 27px/1 var(--sans)!important;box-shadow:0 15px 22px -18px rgba(79,0,11,.55),inset 0 -7px 11px -10px rgba(114,0,38,.3),inset 0 7px 11px -9px #fff!important}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .note{margin:0 0 13px;color:#815b5c}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) label{margin:14px 0 6px;color:#6b3a3d;font-size:13px;font-weight:650}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) :is(input:not([type=checkbox]),select,textarea){min-height:50px;padding:0 15px;border:0;border-radius:15px;background:#fffaf7;color:#4f000b;box-shadow:0 16px 25px -21px rgba(79,0,11,.5),inset 0 -9px 14px -12px rgba(114,0,38,.32),inset 0 9px 14px -11px #fff;transition:background-color .15s ease,transform .15s ease}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) :is(input:not([type=checkbox]),select,textarea):focus{border:0;outline:2px solid rgba(114,0,38,.2);outline-offset:1px;box-shadow:0 16px 25px -21px rgba(79,0,11,.5),inset 0 -9px 14px -12px rgba(114,0,38,.32),inset 0 9px 14px -11px #fff}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button{min-height:47px;padding:0 19px;border:0;border-radius:15px;background:#720026;color:#fff8f4;font-weight:700;box-shadow:0 17px 26px -21px rgba(79,0,11,.58),inset 0 -9px 14px -12px rgba(79,0,11,.42),inset 0 9px 14px -11px rgba(255,255,255,.32);transition:transform .16s ease,background-color .16s ease}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button:hover{filter:none;transform:translateY(-1px);box-shadow:0 17px 26px -21px rgba(79,0,11,.58),inset 0 -9px 14px -12px rgba(79,0,11,.42),inset 0 9px 14px -11px rgba(255,255,255,.32)}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.ghost{background:#fff8f3;color:#720026;box-shadow:0 17px 26px -21px rgba(79,0,11,.45),inset 0 -9px 14px -12px rgba(114,0,38,.28),inset 0 9px 14px -11px #fff}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .btns{gap:10px;margin-top:18px}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .err{min-height:0;margin-top:8px;color:#a00034}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .grandlbl{color:#4f000b;font-size:17px;font-weight:750}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .grand{margin:2px 0 15px;color:#720026;font-size:clamp(34px,5vw,48px);font-weight:820;letter-spacing:-.04em}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts{margin:6px 0 12px;border:0;border-radius:16px;background:#fff9f5;box-shadow:0 16px 24px -20px rgba(79,0,11,.35),inset 0 -8px 13px -11px rgba(114,0,38,.2),inset 0 8px 13px -10px #fff}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts li{border-bottom:1px solid rgba(114,0,38,.08)}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts li.on{background:#ffe9e2}
+body.pos .cash-modal-head{position:relative;z-index:1;display:flex;align-items:center;gap:16px;margin:0 54px 21px 0}
+body.pos .cash-modal-icon{width:67px;height:67px;flex:0 0 67px;display:grid;place-items:center;border-radius:22px;background:#ffe4de;box-shadow:0 18px 28px -20px rgba(79,0,11,.48),inset 0 -9px 14px -12px rgba(114,0,38,.32),inset 0 9px 14px -11px #fff}
+body.pos .cash-modal-icon .pm-ic{width:38px;height:34px;color:#720026}
+body.pos .cash-modal-title h2{margin:0;color:#4f000b;font:780 clamp(22px,2.5vw,32px)/1.12 var(--sans);letter-spacing:-.035em}
+body.pos .cash-modal-title p{margin:5px 0 0;color:#71505a;font-size:clamp(12px,1.35vw,16px);font-weight:600}
+body.pos .cash-total-card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:132px;margin:0 0 18px;padding:18px 22px;border-radius:23px;background:#fff0e9;color:#4f000b;box-shadow:0 20px 30px -24px rgba(79,0,11,.45),inset 0 -11px 17px -14px rgba(114,0,38,.26),inset 0 10px 16px -13px #fff}
+body.pos .cash-total-card::after{content:"";position:absolute;z-index:-1;right:-5%;bottom:-73%;width:46%;height:145%;border-radius:65% 35% 0 0 / 63% 75% 0 0;background:linear-gradient(145deg,#ff9b54,#ff7f51 50%,#ce4257);opacity:.8;transform:rotate(-13deg);pointer-events:none}
+body.pos .cash-total-card span{font-size:clamp(15px,1.7vw,20px);font-weight:750}
+body.pos .cash-total-card strong{margin-top:5px;font-size:clamp(38px,6vw,66px);font-weight:850;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .cash-input-label{margin:0 0 7px 6px;font-size:17px;color:#4f000b}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .cash-input{height:66px;min-height:66px;padding:0 19px;border-radius:20px;font-size:clamp(22px,3vw,32px);font-variant-numeric:tabular-nums}
+body.pos .cash-change-row{display:flex;align-items:center;gap:13px;min-height:62px;margin-top:14px;padding:8px 14px;border-radius:17px;background:#ffe4df;color:#720026}
+body.pos .cash-change-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#ffd8d4}
+body.pos .cash-change-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.pos .cash-change-label{flex:1;font-size:18px;font-weight:750}body.pos .cash-change-row strong{font-size:clamp(24px,3vw,34px);font-weight:820;font-variant-numeric:tabular-nums}
+body.pos .cash-change-help{min-height:18px;margin:7px 5px 0;color:#815b5c;font-size:12px}
+body.pos .cash-modal-actions{position:relative;z-index:1;display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+body.pos .cash-modal-actions button{min-width:160px;min-height:56px!important;border-radius:20px!important;font-size:16px}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window){background:#2a1019;color:#fff4f1;box-shadow:0 26px 44px -29px rgba(0,0,0,.6),inset 0 -14px 22px -17px rgba(0,0,0,.42),inset 0 12px 18px -15px rgba(255,150,165,.14)}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window)>h2,[data-theme="dark"] body.pos .cash-modal-title h2,[data-theme="dark"] body.pos .cash-total-card,[data-theme="dark"] body.pos .cash-change-label{color:#fff4f1}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .note,[data-theme="dark"] body.pos .cash-modal-title p,[data-theme="dark"] body.pos .cash-change-help{color:#e7c8cd}
+[data-theme="dark"] body.pos .dlg-x{background:#51202e!important;color:#fff4f1!important}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) :is(input:not([type=checkbox]),select,textarea){background:#421925;color:#fff4f1;box-shadow:0 16px 25px -21px rgba(0,0,0,.5),inset 0 -9px 14px -12px rgba(0,0,0,.4),inset 0 9px 14px -11px rgba(255,150,165,.12)}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) button.ghost{background:#421925;color:#fff4f1}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts{background:#421925;box-shadow:0 16px 24px -20px rgba(0,0,0,.4),inset 0 -8px 13px -11px rgba(0,0,0,.3),inset 0 8px 13px -10px rgba(255,150,165,.12)}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts li{border-bottom-color:rgba(255,220,220,.1)}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts li.on{background:#51202e}
+[data-theme="dark"] body.pos .cash-total-card{background:#421925;color:#fff4f1}
+[data-theme="dark"] body.pos .cash-change-row{background:#51202e;color:#fff4f1}
+[data-theme="dark"] body.pos .cash-change-icon{background:#622b3a}
+@media(max-width:560px){body.pos .dlg.clay-dialog:not(.mp-payment-window){padding:20px 17px 18px;border-radius:21px}body.pos .dlg-x{top:12px;right:12px;width:38px;height:38px;min-height:38px!important;border-radius:13px!important}body.pos .cash-modal-head{gap:11px;margin-right:42px;margin-bottom:15px}body.pos .cash-modal-icon{width:52px;height:52px;flex-basis:52px;border-radius:17px}body.pos .cash-total-card{min-height:110px;padding:15px 17px}body.pos .cash-modal-actions{gap:8px}body.pos .cash-modal-actions button{min-width:0;flex:1;min-height:50px!important;padding:0 10px!important;border-radius:16px!important;font-size:14px}}
+/* Keep method cards readable and compact in both themes, and prevent dialog overflow. */
+body.pos .dlg.clay-dialog:not(.mp-payment-window){width:min(650px,calc(100vw - 24px));max-width:calc(100vw - 24px);min-width:0;overflow-x:hidden;overflow-y:auto}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) ul.opts:has(>.pay-option){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px;padding:0;overflow:visible;background:transparent;box-shadow:none}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts li.pay-option{min-width:0;padding:0;border:0!important;border-radius:15px;background:transparent}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method{display:flex;width:100%;min-width:0;min-height:89px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;margin:0;padding:12px!important;border:0!important;border-radius:15px!important;background:#fff9f5!important;color:#4f000b!important;text-align:left;font-size:13px;font-weight:700;white-space:normal;box-shadow:0 16px 24px -20px rgba(79,0,11,.42),inset 0 -8px 13px -11px rgba(114,0,38,.23),inset 0 8px 13px -10px #fff!important}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method .pm-label{display:flex;align-items:center;gap:7px;min-width:0}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method .pm-label b{min-width:0;overflow-wrap:anywhere}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method>span:last-child{width:100%;color:#815b5c;font-size:11px;text-align:left}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method:hover:not(:disabled){background:#fff1e9!important;color:#4f000b!important;transform:translateY(-1px)}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method:disabled{opacity:.58}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .opts li.pay-option.off button.pay-method{color:#6e6261!important}
+body.pos .dlg.clay-dialog:not(.mp-payment-window) .search-result,body.pos .dlg.clay-dialog:not(.mp-payment-window) .pick-result{background:#fff9f5!important;color:#4f000b!important;border-radius:13px!important;box-shadow:0 12px 20px -17px rgba(79,0,11,.34)}
+body.pos .cart-item-name{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+body.pos .linetools{background:#fffaf7;border:0;box-shadow:0 16px 25px -21px rgba(79,0,11,.26),inset 0 -8px 13px -11px rgba(114,0,38,.15),inset 0 8px 13px -10px #fff}
+body.pos .linetools .k{color:#541921}
+body.pos #totals .gt{background:#ffe8df;color:#4f000b;box-shadow:0 13px 20px -18px rgba(79,0,11,.26),inset 0 -7px 11px -10px rgba(114,0,38,.18),inset 0 7px 11px -9px #fff}
+body.pos #totals .grandlbl,body.pos #totals .grand{color:#4f000b}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window)>h2,[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .grandlbl,[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .grand{color:#fff4f1}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) label,[data-theme="dark"] body.pos .cash-modal-title p,[data-theme="dark"] body.pos .cash-modal-title h2,[data-theme="dark"] body.pos .cash-input-label{color:#fff4f1!important}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method,[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .search-result,[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) .pick-result{background:#51202e!important;color:#fff4f1!important;box-shadow:0 16px 24px -20px rgba(0,0,0,.5),inset 0 -8px 13px -11px rgba(0,0,0,.34),inset 0 8px 13px -10px rgba(255,150,165,.14)!important}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method>span:last-child{color:#e7c8cd}
+[data-theme="dark"] body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method:hover:not(:disabled){background:#622b3a!important;color:#fff4f1!important}
+[data-theme="dark"] body.pos .linetools{background:#421925;border:0;box-shadow:0 16px 25px -21px rgba(0,0,0,.4),inset 0 -8px 13px -11px rgba(0,0,0,.28),inset 0 8px 13px -10px rgba(255,150,165,.12)}
+[data-theme="dark"] body.pos .linetools .k{color:#fff4f1}
+[data-theme="dark"] body.pos #totals .gt{background:#51202e;color:#fff4f1;box-shadow:0 13px 20px -18px rgba(0,0,0,.42),inset 0 -7px 11px -10px rgba(0,0,0,.3),inset 0 7px 11px -9px rgba(255,150,165,.12)}
+[data-theme="dark"] body.pos #totals .grandlbl,[data-theme="dark"] body.pos #totals .grand{color:#fff4f1}
+[data-theme="dark"] body.pos .cartbox th{background:#51202e;color:#fff4f1;border-color:#79364a}
+[data-theme="dark"] body.pos .cartbox td{color:#fff4f1;border-color:#79364a}
+[data-theme="dark"] body.pos .cartbox td small{color:#e7c8cd}
+[data-theme="dark"] body.pos .cartbox tbody tr:not(.sel):hover td{background:#51202e}
+[data-theme="dark"] body.pos .cartbox tr.sel td{background:#622b3a}
+[data-theme="dark"] body.pos .cartbox td.qty button{background:#51202e;border-color:#79364a;color:#fff4f1}
+[data-theme="dark"] body.pos .cartbox td button[data-rm]{color:#ff8794}
+@media(max-width:620px){body.pos .dlg.clay-dialog:not(.mp-payment-window) ul.opts:has(>.pay-option){grid-template-columns:repeat(2,minmax(0,1fr))}body.pos .dlg.clay-dialog:not(.mp-payment-window) button.pay-method{min-height:76px}}
+@media(max-width:380px){body.pos .dlg.clay-dialog:not(.mp-payment-window) ul.opts:has(>.pay-option){grid-template-columns:1fr}}
+/* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/nice-walrus-6
+   MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
+body.pos .pos-gooey{position:relative;isolation:isolate;overflow:hidden}
+body.pos .pos-gooey-label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:inherit}
+body.pos .pos-gooey-content{position:relative;z-index:1}
+body.pos .pos-gooey-blobs{position:absolute;inset:0 -1px -3px 0;z-index:0;overflow:hidden;pointer-events:none;filter:url(#pos-goo-filter)}
+body.pos .pos-gooey-blobs i{position:absolute;left:-5%;top:0;width:34%;height:100%;border-radius:100%;background:var(--accent,#ff6256);transform:scale(1.4) translateY(125%) translateZ(0);transition:transform 700ms ease}
+body.pos .pos-gooey-blobs i:nth-child(2){left:30%;transition-delay:60ms}
+body.pos .pos-gooey-blobs i:nth-child(3){left:66%;transition-delay:25ms}
+body.pos .pos-gooey:hover,body.pos .pos-gooey:focus-visible{color:var(--accent-ink,#fff)}
+body.pos .pos-gooey:hover :is(.qp-name,.qp-meta,.qp-price,.qp-stock),body.pos .pos-gooey:focus-visible :is(.qp-name,.qp-meta,.qp-price,.qp-stock){color:var(--accent-ink,#fff)}
+body.pos .pos-gooey:hover .pos-gooey-blobs i,body.pos .pos-gooey:focus-visible .pos-gooey-blobs i{transform:scale(1.4) translateY(0) translateZ(0)}
+@media(prefers-reduced-motion:reduce){body.pos .pos-gooey-blobs i{transition:none!important}}
 </style>
 </head>
 
@@ -643,7 +793,7 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
 
 <!-- ICON SPRITE: one consistent 24px line set, referenced with <use> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
   <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 7V5.5A1.5 1.5 0 0 1 4.5 4H6M18 4h1.5A1.5 1.5 0 0 1 21 5.5V7M21 17v1.5a1.5 1.5 0 0 1-1.5 1.5H18M6 20H4.5A1.5 1.5 0 0 1 3 18.5V17M8 8.5v7M11 8.5v7M14 8.5v7M17 8.5v7"/></symbol>
@@ -674,7 +824,6 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.5-1.7L13 20.5l-2-1.7-2.5 1.7L6 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.5h3l1.6-2.2h6.8L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 3.5h2.4l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20.8 7H6"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></symbol>
-  <symbol id="i-mpesa" viewBox="0 0 24 24"><rect x="4.5" y="1.5" width="15" height="21" rx="3.4" fill="#43b02a" stroke="none"/><path d="M8.2 15.5v-7l3.8 4.6 3.8-4.6v7" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="19.4" r=".9" fill="#fff" stroke="none"/></symbol>
   <symbol id="i-mc" viewBox="0 0 32 20"><circle cx="11" cy="10" r="9" fill="#eb001b" stroke="none"/><circle cx="21" cy="10" r="9" fill="#f79e1b" stroke="none"/><path d="M16 2.52A9 9 0 0 1 16 17.48A9 9 0 0 1 16 2.52z" fill="#ff5f00" stroke="none"/></symbol>
 </svg>
 
@@ -809,7 +958,7 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
 
     <div class="methods">
       <button type="button" class="k cash" data-act="cash" title="Pay with cash"><svg class="ic"><use href="#i-cash"/></svg>Cash</button>
-      <button type="button" class="k mpesa" data-act="mpesa" title="Pay with M-PESA"><svg class="ic"><use href="#i-mpesa"/></svg>M-PESA</button>
+      <button type="button" class="k mpesa" data-act="mpesa" title="Pay with M-PESA"><img class="ic mpesa-mark" src="{% static "sales/mpesa-logo.png" %}" alt="">M-PESA</button>
       <button type="button" class="k card" data-act="card" title="Pay with card"><svg class="ic wide"><use href="#i-mc"/></svg>Card</button>
       <button type="button" class="k" data-act="payment" title="Split payment: cash and M-PESA"><svg class="ic"><use href="#i-split"/></svg>Split</button>
     </div>
@@ -849,13 +998,20 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
   <a id="local-fallback-link" class="pill bad" href="/offline/" hidden>Local connection options</a>
   <span id="clock"></span>
   <button type="button" id="pwa-install" class="ghost" data-pwa-install hidden>Install</button>
-  <button type="button" class="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><svg class="ic i-moon"><use href="#i-moon"/></svg><svg class="ic i-sun"><use href="#i-sun"/></svg></button>
+  {% include "core/theme_switch.html" %}
   <button type="button" id="power" title="Shut down the POS"><svg class="ic"><use href="#i-power"/></svg>Power</button>
   <kbd id="helpkey" hidden>F1</kbd>
 </div>
 
 <iframe id="printframe" title="Receipt printer"></iframe>
 <div id="dialogs"></div>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs><filter id="pos-goo-filter">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"></feGaussianBlur>
+    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"></feColorMatrix>
+    <feBlend in="SourceGraphic" in2="goo"></feBlend>
+  </filter></defs>
+</svg>
 
 <script>
 (function () {
@@ -866,7 +1022,7 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
 
   /* Payment method icons (used in the payment dialogs) */
   var PM_ICON = {
-    MPESA: '<svg class="pm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="1.5" width="16" height="21" rx="3.5" fill="#43b02a"/><path d="M8 16V8l4 5 4-5v8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="19.6" r=".9" fill="#fff"/></svg>',
+    MPESA: '<img class="pm-ic pm-ic-mpesa" src="{% static "sales/mpesa-logo.png" %}" alt="">',
     CARD: '<svg class="pm-ic wide" viewBox="0 0 32 20" aria-hidden="true"><circle cx="11" cy="10" r="9" fill="#eb001b"/><circle cx="21" cy="10" r="9" fill="#f79e1b"/><path d="M16 2.52A9 9 0 0 1 16 17.48A9 9 0 0 1 16 2.52z" fill="#ff5f00"/></svg>',
     CASH: '<svg class="pm-ic line" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>'
   };
@@ -927,7 +1083,15 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
     veil.innerHTML = '<div class="dlg" role="dialog" aria-modal="true">' + html + "</div>";
     $("dialogs").appendChild(veil);
     var d = { el: veil, root: veil.firstChild, onClose: opts.onClose, onKey: opts.onKey };
+    d.root.classList.add("clay-dialog");
+    if (!d.root.querySelector(".mp-close,.dlg-close,.dlg-x")) {
+      var closeButton = document.createElement("button");
+      closeButton.type = "button"; closeButton.className = "dlg-x"; closeButton.setAttribute("aria-label", "Close dialog"); closeButton.title = "Close"; closeButton.textContent = "×";
+      closeButton.onclick = function () { closeDialog(d); };
+      d.root.appendChild(closeButton);
+    }
     S.stack.push(d);
+    document.body.classList.add("pos-dialog-open");
     var first = veil.querySelector("[data-first]") || veil.querySelector("input,select,button");
     if (first) { first.focus(); if (first.select) first.select(); }
     return d;
@@ -935,6 +1099,7 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
   function closeDialog(d, restoreFocus) {
     var i = S.stack.indexOf(d); if (i < 0) return;
     S.stack.splice(i, 1); d.el.remove();
+    if (!S.stack.length) document.body.classList.remove("pos-dialog-open");
     if (d.onClose) d.onClose();
     if (restoreFocus !== false) focusScan();
   }
@@ -1042,13 +1207,17 @@ body.pos .mp-actions-hint{color:#815b5c;font-size:11px}body.pos .mp-actions .btn
     } else {
       var h = '<table><thead><tr><th>Product name</th><th class="num">Quantity</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>';
       c.items.forEach(function (it, i) {
+        var hoverDetails = [it.name];
+        if (it.code || it.sku) hoverDetails.push("Code " + (it.code || it.sku));
+        if (it.pack || it.selling_unit) hoverDetails.push(it.pack || it.selling_unit);
+        hoverDetails.push("Price KES " + fmt(it.unit_price), "Quantity " + it.quantity, "Stock " + it.stock + " " + (it.base_unit || "units"));
         var sub = [];
         if (it.pack) sub.push(esc(it.pack));
         if (it.selling_unit) sub.push(esc(it.selling_unit));
         if (it.total_volume_ml != null) sub.push(fmt(it.total_volume_ml) + " ml");
         if (Number(it.discount) > 0) sub.push("Discount -" + fmt(it.discount));
         if (it.price_changed) sub.push("Price changed (list " + fmt(it.list_price) + ")");
-        h += '<tr class="' + (i === S.sel ? "sel" : "") + '" data-item-index="' + i + '"><td>' + pic(it, "thumb") + esc(it.name) + (sub.length ? "<small>" + sub.join(" &middot; ") + "</small>" : "") +
+        h += '<tr class="' + (i === S.sel ? "sel" : "") + '" data-item-index="' + i + '" title="' + esc(hoverDetails.join(" · ")) + '"><td><span class="cart-item-name">' + esc(it.name) + '</span>' + (sub.length ? "<small>" + sub.join(" &middot; ") + "</small>" : "") +
           '</td><td class="num qty"><button type="button" data-step="-1" aria-label="One less">&minus;</button><b>' + it.quantity + '</b><button type="button" data-step="1" aria-label="One more">+</button></td><td class="num">' + (it.total_volume_ml != null ? fmt(it.total_volume_ml) + ' ml' : '—') + '</td><td class="num">' + fmt(it.unit_price) + '</td><td class="num">' + fmt(it.line_total) + '<button type="button" data-rm aria-label="Remove">&times;</button></td></tr>';
       });
       box.innerHTML = h + "</tbody></table>";
@@ -1548,7 +1717,7 @@ function askApproval(request) {
     }
     function paint() {
       $("sr-list").innerHTML = results.length ? results.map(function (p, i) {
-        return '<li class="' + (i === idx ? "on" : "") + '"><button type="button" class="search-result" data-result="' + i + '">' + pic(p, "search-thumb") + '<span class="search-product"><span>' + esc(p.name) + (p.brand ? " <small>" + esc(p.brand) + "</small>" : "") +
+        return '<li class="' + (i === idx ? "on" : "") + '"><button type="button" class="search-result" data-result="' + i + '" title="' + esc(p.name + " · Code " + (p.code || p.sku || "not set") + " · KES " + fmt(p.unit_price)) + '">' + pic(p, "search-thumb") + '<span class="search-product"><span>' + esc(p.name) + (p.brand ? " <small>" + esc(p.brand) + "</small>" : "") +
           (p.code || p.sku ? ' <small>Code: ' + esc(p.code || p.sku) + "</small>" : "") +
           '</span></span><span>' + fmt(p.unit_price) + ' &middot; stock ' + p.stock + "</span></button></li>";
       }).join("") : "";
@@ -1772,7 +1941,7 @@ function askApproval(request) {
           '<div class="mp-brand-head"><span class="mp-k8-mark" aria-hidden="true">K8</span><div><div class="mp-k8-name">K8 Systems</div><div class="mp-k8-sub">Shop management</div></div></div>' +
           '<div class="mp-brand-logos"><img class="mp-safaricom-logo" src="{% static "sales/safaricom-logo.png" %}" alt="Safaricom"><span class="mp-brand-rule"></span><img class="mp-brand-mpesa" src="{% static "sales/mpesa-logo.png" %}" alt="M-PESA"></div>' +
           '<p class="mp-brand-tagline">Fast. Secure. Reliable.</p>' +
-          '<div class="mp-phone-art" aria-hidden="true"><div class="mp-phone"><span class="mp-phone-speaker"></span><div class="mp-phone-screen"><span class="mp-phone-check">✓</span><b>M-PESA</b><small>Payment request</small></div></div><span class="mp-phone-badge">KSh</span></div>' +
+          '<div class="mp-phone-art" aria-hidden="true"><div class="mp-phone"><span class="mp-phone-speaker"></span><div class="mp-phone-screen"><span class="mp-phone-check">?</span><b>M-PESA</b><small>Payment request</small></div></div><span class="mp-phone-badge">KSh</span></div>' +
           '<div class="mp-brand-foot">Powered by<br><strong>Safaricom M-PESA</strong></div>' +
         '</aside>' +
           '<section class="mp-form-panel" aria-label="M-PESA payment form">' +
@@ -1780,7 +1949,7 @@ function askApproval(request) {
           '<div class="mp-scroll-body">' +
             '<section class="mp-payment-summary" aria-label="Payment summary"><div><div class="mp-summary-label">' + (left0 === t.total ? "Total payable" : "Still to pay") + ' · KES</div><div class="mp-summary-value">' + money(left0) + '</div></div><div class="mp-summary-state" id="mp-status">Waiting for a payment of up to ' + money(left0) + '.</div></section>' +
             (mcfg.till_capture ? "" : '<p class="err mp-capture-warning">M-PESA capture is not set up on this shop yet. Ask the manager.</p>') +
-            '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Recent payments</h3><p class="mp-section-copy" id="mp-sync">Checking payment connection...</p></div><button class="mp-pull-btn" id="mp-pull" type="button">↻ &nbsp;Get latest</button></div><ul id="mp-list"></ul></section>' +
+            '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Recent payments</h3><p class="mp-section-copy" id="mp-sync">Checking payment connection...</p></div><button class="mp-pull-btn" id="mp-pull" type="button">? &nbsp;Get latest</button></div><ul id="mp-list"></ul></section>' +
             '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Find a payment</h3><p class="mp-section-copy">Enter the M-PESA receipt code.</p></div></div><div class="mp-field-grid"><div><label for="mp-code">M-PESA code</label><input id="mp-code" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="e.g. SGL1ABC23D or ABC23D"></div><button class="ghost" id="mp-code-find" type="button">Search code</button></div><div class="note" id="mp-found"></div></section>' +
             '<section class="mp-section"><div class="mp-section-head"><div><h3 class="mp-section-title">Request payment</h3><p class="mp-section-copy">Send an STK prompt to the customer.</p></div></div><div class="mp-field-grid"><div><label for="mp-phone">Customer phone</label><input id="mp-phone" inputmode="tel" autocomplete="off" placeholder="0712 345 678"' + (mcfg.stk ? "" : " disabled") + '></div><div><label for="mp-amt">Amount (KES)</label><input id="mp-amt" inputmode="decimal" autocomplete="off" value="' + whole + '"' + (mcfg.stk ? "" : " disabled") + '></div></div><div class="btns" style="justify-content:flex-start"><button id="mp-send-stk" type="button"' + (mcfg.stk ? "" : " disabled") + '>Send STK push</button></div><div class="note" id="mp-stk">' + (mcfg.stk ? "" : "Phone requests are not set up. The customer can still pay the Till.") + '</div></section>' +
             '<div class="err" id="mp-err"></div>' +
@@ -1918,14 +2087,21 @@ function askApproval(request) {
     var c = S.cart; if (!c || !items().length) { say("The sale is empty. Scan a product first.", "err"); return; }
     var t = tender(), due = leftC(), partly = due < t.total;
     if (due <= 0) { say("Nothing is left to pay.", "err"); return; }
-    var d = openDialog('<h2 class="pm-label">' + PM_ICON.CASH + 'Cash payment</h2>' + (partly ? '<p class="note">Sale total ' + money(t.total) + ". Already paid " + money(t.total - due) + ".</p>" : "") +
-      '<div class="grandlbl">' + (partly ? "Cash still to pay" : "Total payable") + ' (KES)</div><div class="grand" style="text-align:left">' + money(due) + "</div>" +
-      '<label>Cash received (KES)</label><input id="cp-in" data-first inputmode="decimal" autocomplete="off" value="' + (due / 100).toFixed(2) + '">' +
-      '<div class="tot" style="margin-top:10px"><span>Change</span><b id="cp-ch" style="color:var(--text);font-size:22px">0.00</b></div><div class="err" id="cp-err"></div>' +
-      '<div class="btns"><button class="ghost" id="cp-no" type="button">Back (Esc)</button><button id="cp-ok" type="button">Complete sale (Enter)</button></div>');
+    var d = openDialog(
+      '<header class="cash-modal-head"><span class="cash-modal-icon">' + PM_ICON.CASH + '</span><div class="cash-modal-title"><h2>Cash payment</h2><p>Enter the amount received from the customer</p></div></header>' +
+      (partly ? '<p class="cash-partial-note">Sale total ' + money(t.total) + ' · Already paid ' + money(t.total - due) + '</p>' : '') +
+      '<section class="cash-total-card"><span>' + (partly ? "Balance due" : "Total payable") + ' (KES)</span><strong>' + money(due) + '</strong></section>' +
+      '<label class="cash-input-label" for="cp-in">Cash received (KES)</label><input class="cash-input" id="cp-in" data-first inputmode="decimal" autocomplete="off" value="' + (due / 100).toFixed(2) + '">' +
+      '<div class="cash-change-row"><span class="cash-change-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="9" cy="5.5" rx="6" ry="2.6"/><path d="M3 5.5v3.2c0 1.4 2.7 2.6 6 2.6 1.2 0 2.3-.2 3.2-.5M3 8.7v3.1c0 1.5 2.7 2.6 6 2.6M3 11.8v3.1c0 1.5 2.7 2.6 6 2.6M15 10.3c3.3 0 6 1.2 6 2.6s-2.7 2.6-6 2.6-6-1.2-6-2.6 2.7-2.6 6-2.6zM9 12.9v3c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-3"/></svg></span><span class="cash-change-label">Change</span><strong id="cp-ch">0.00</strong></div>' +
+      '<p class="cash-change-help" id="cp-short">Change is calculated automatically as you enter the amount.</p><div class="err" id="cp-err"></div>' +
+      '<footer class="cash-modal-actions"><button class="ghost" id="cp-no" type="button">Back (Esc)</button><button id="cp-ok" data-first type="button">Complete sale (Enter)</button></footer>');
     var inp = $("cp-in");
     function val() { var v = parseFloat(inp.value.replace(/,/g, "")); return isFinite(v) && v > 0 ? cents(v) : 0; }
-    function calc() { var v = val(); $("cp-ch").textContent = v >= due ? money(v - due) : "-"; }
+    function calc() {
+      var v = val(), change = Math.max(0, v - due), remaining = Math.max(0, due - v);
+      $("cp-ch").textContent = money(change);
+      $("cp-short").textContent = v >= due ? "Give Change Shown" : v > 0 ? "Still due: KES " + money(remaining) + ". You can record this as a part payment." : "Enter the amount received. The POS calculates any change automatically.";
+    }
     inp.addEventListener("input", calc); calc();
     var go = function () {
       var v = val(); if (!v) { $("cp-err").textContent = "Enter the cash received."; return; }
@@ -2330,7 +2506,7 @@ function askApproval(request) {
   });
   function paintQuickProducts() {
     $("quick-products").innerHTML = quickResults.map(function (p) {
-      return '<button type="button" class="quick-product" data-quick-product="' + esc(p.product_id) + '" data-name="' + esc(p.name) + '" data-stock="' + esc(p.stock) + '">' +
+      return '<button type="button" class="quick-product" data-quick-product="' + esc(p.product_id) + '" data-name="' + esc(p.name) + '" data-stock="' + esc(p.stock) + '" title="' + esc(p.name + " · Code " + (p.code || p.sku || "not set") + " · " + (p.brand || "") + " · KES " + fmt(p.unit_price) + " · Stock " + p.stock) + '" aria-label="' + esc(p.name + ", code " + (p.code || p.sku || "not set") + ", KES " + fmt(p.unit_price) + ", stock " + p.stock) + '">' +
         pic(p, "") + '<span class="qp-name">' + esc(p.name) + '</span><span class="qp-meta"><span>' +
         esc(p.brand || p.sku) + '</span><span class="qp-price">KES ' + fmt(p.unit_price) + '</span></span>' +
         '<span class="qp-meta"><span>Code ' + esc(p.code || p.sku) + '</span><span class="qp-stock">Stock ' + esc(p.stock) + '</span></span></button>';
@@ -2659,6 +2835,29 @@ function askApproval(request) {
 </script>
 
 <script>
+(function(){
+  var selector=".pos-tabs button,#quick-cats button,.pos-sidebar .sidebar-item,#quick-products .quick-product,.k,.menu-trigger,.camera-icon-btn,.k8-intel-launch";
+  function addGooey(el){
+    if(el.classList.contains("pos-gooey"))return;
+    el.classList.add("pos-gooey");
+    if(el.classList.contains("quick-product")||el.classList.contains("k")){
+      Array.prototype.forEach.call(el.children,function(child){child.classList.add("pos-gooey-content");});
+    }else{
+      var label=document.createElement("span");label.className="pos-gooey-label";
+      while(el.firstChild)label.appendChild(el.firstChild);
+      el.appendChild(label);
+    }
+    var blobs=document.createElement("span");blobs.className="pos-gooey-blobs";blobs.setAttribute("aria-hidden","true");
+    for(var i=0;i<3;i++)blobs.appendChild(document.createElement("i"));
+    el.appendChild(blobs);
+  }
+  function scan(root){if(root.matches&&root.matches(selector))addGooey(root);if(root.querySelectorAll)root.querySelectorAll(selector).forEach(addGooey);}
+  scan(document);
+  var products=document.getElementById("quick-products");
+  if(products)new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)scan(node);});});}).observe(products,{childList:true,subtree:true});
+})();
+</script>
+<script>
 /* Accessible collapsible groups in the cashier navigation. Existing links/actions stay intact. */
 (function(){
   var nav=document.querySelector('.sidebar-navigation'); if(!nav) return;
@@ -2676,15 +2875,5 @@ function askApproval(request) {
   });
 })();
 </script>
-<script>
-(function(){
-  var root=document.documentElement,button=document.querySelector('.bar .theme-toggle');
-  if(!button)return;
-  function sync(){var dark=root.getAttribute('data-theme')==='dark';button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');button.title=dark?'Switch to light mode':'Switch to dark mode';}
-  sync();button.addEventListener('click',function(){var dark=root.getAttribute('data-theme')!=='dark';root.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('pos-theme',dark?'dark':'light')}catch(e){}sync();});
-})();
-</script>
-
-
 </body>
 </html>

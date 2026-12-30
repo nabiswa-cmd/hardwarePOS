@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET
 
 from accounts import services as auth_services
 from catalog import barcodes, codes, external_lookup, services as catalog_services
+from catalog.models import ProductCode
 from core import audit
 from core.http import bad, client_ip, login_required_json, post_json
 from core.models import ReceiptAgentDevice, ShopSettings
@@ -47,9 +48,12 @@ def _guard(view):
 
 def _item_json(item):
     product = item.product
+    product_codes = list(product.codes.all())
+    product_code = next((row.code for row in product_codes if row.kind == ProductCode.KIND_BARCODE), product.sku)
     return {
         "id": item.pk, "ref": rules.item_ref(item.sale_id, item.pk), "product_id": item.product_id,
-        "name": item.product_name, "pack": item.pack_name, "units": item.units_per_sale_unit,
+        "name": item.product_name, "sku": product.sku, "code": product_code,
+        "pack": item.pack_name, "units": item.units_per_sale_unit,
         "selling_unit": item.selling_unit_name, "volume_per_unit_ml": str(item.volume_per_unit_ml)
         if item.volume_per_unit_ml is not None else None,
         "total_volume_ml": str(item.total_volume_ml) if item.total_volume_ml is not None else None,
@@ -66,7 +70,7 @@ def cart_payload(sale):
                 "customer_credit_enabled": False, "customer_credit_balance": "0.00", "customer_credit_limit": "0.00",
                 "customer_pin": "", "items": [], "count": 0,
                 "subtotal": "0.00", "discount": "0.00", "total": "0.00", "vat_included": None}
-    items = list(sale.items.select_related("product", "product__shelf"))
+    items = list(sale.items.select_related("product", "product__shelf").prefetch_related("product__codes"))
     vat = None
     shop = ShopSettings.load()
     if shop.vat_registered:

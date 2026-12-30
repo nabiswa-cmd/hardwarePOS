@@ -1,9 +1,25 @@
 {% extends "core/base.html" %}
 {% block title %}Stock expiry{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Stock expiry</h1><a href="{% url 'stock-list' %}">Back to stock</a></div>
+<style>
+.expiry-dashboard .page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:10px}
+.expiry-dashboard .expiry-back{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 17px;border:0;border-radius:14px;background:var(--cl-01-clay);color:var(--text);font-weight:700;text-decoration:none;box-shadow:0 14px 22px -18px var(--cl-01-shade),inset 0 -7px 12px -10px var(--cl-01-shade),inset 0 7px 12px -10px var(--cl-01-light);transition:transform .18s ease,box-shadow .18s ease}
+.expiry-dashboard .expiry-back:hover{transform:translateY(-2px);box-shadow:0 17px 24px -18px var(--cl-01-shade),inset 0 -7px 12px -10px var(--cl-01-shade),inset 0 7px 12px -10px var(--cl-01-light)}
+.expiry-dashboard .expiry-back:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.expiry-dashboard .expiry-filter{display:grid;grid-template-columns:minmax(140px,1fr) minmax(150px,1fr) minmax(150px,1fr);align-items:end;gap:14px;padding:16px 18px}
+.expiry-dashboard .expiry-filter label{margin:0}
+.expiry-dashboard .expiry-filter select{width:100%;min-width:0}
+.expiry-dashboard .expiry-filter button{width:100%;min-height:44px;border:0;border-radius:14px;background:var(--cl-01-clay);color:var(--text);font-weight:800;box-shadow:0 14px 22px -18px var(--cl-01-shade),inset 0 -7px 12px -10px var(--cl-01-shade),inset 0 7px 12px -10px var(--cl-01-light);transition:transform .18s ease,box-shadow .18s ease}
+.expiry-dashboard .expiry-filter button:hover{transform:translateY(-2px);box-shadow:0 17px 24px -18px var(--cl-01-shade),inset 0 -7px 12px -10px var(--cl-01-shade),inset 0 7px 12px -10px var(--cl-01-light)}
+.expiry-dashboard .expiry-filter button:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:620px){.expiry-dashboard .expiry-filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.expiry-dashboard .expiry-filter label{grid-column:1/-1}.expiry-dashboard .expiry-filter button{grid-column:1/-1}}
+@media(max-width:390px){.expiry-dashboard .expiry-filter{grid-template-columns:minmax(0,1fr)}.expiry-dashboard .expiry-filter label,.expiry-dashboard .expiry-filter button{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.expiry-dashboard .expiry-back,.expiry-dashboard .expiry-filter button{transition:none}}
+</style>
+<div class="expiry-dashboard">
+<div class="page-head"><h1>Stock expiry</h1><a class="expiry-back" href="{% url 'stock-list' %}">Back to stock</a></div>
 <p class="sub">Remaining quantities by received batch. Expired stock is listed separately so staff can identify and record it using the existing stock adjustment workflow.</p>
-<form method="get" class="card row noprint">
+<form method="get" class="card expiry-filter noprint">
   <label for="days">Upcoming window</label>
   <select id="days" name="days">
     <option value="7"{% if days == 7 %} selected{% endif %}>7 days</option>
@@ -27,4 +43,5 @@
   {% empty %}<tr><td colspan="4" class="muted">No batches expire within this window.</td></tr>{% endfor %}
   </tbody></table>
 </section>
+ </div>
 {% endblock %}
