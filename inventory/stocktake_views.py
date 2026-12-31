@@ -7,8 +7,10 @@ from decimal import Decimal, InvalidOperation
 import requests
 from django.conf import settings
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.core.files.images import get_image_dimensions
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -51,6 +53,24 @@ def stocktake_overview(request):
         "sessions": sessions,
         "categories": Category.objects.filter(active=True),
         "can_manage": request.user.can("stocktake.manage"),
+    })
+
+
+@perm_required("stocktake.manage", "stocktake.count")
+def stocktake_variances(request):
+    counts = (StocktakeCount.objects.filter(variance__isnull=False)
+              .exclude(variance=0)
+              .select_related("session", "product", "counted_by", "recounted_by", "adjustment_movement")
+              .order_by("-session__created_at", "product__name", "pk"))
+    summary = counts.aggregate(
+        count=Count("pk"),
+        surplus=Count("pk", filter=Q(variance__gt=0)),
+        shortage=Count("pk", filter=Q(variance__lt=0)),
+        net=Sum("variance"),
+    )
+    return render(request, "inventory/stocktake_variances.html", {
+        "page": Paginator(counts, 50).get_page(request.GET.get("page")),
+        "summary": summary,
     })
 
 

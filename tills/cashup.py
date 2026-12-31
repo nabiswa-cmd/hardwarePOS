@@ -15,7 +15,7 @@ from core import audit
 
 from . import cashup_rules as rules
 from .cashup_rules import CashupError
-from .models import CashierShift, CashUp
+from .models import CashCollection, CashierShift, CashUp
 
 
 def _sum(qs, field="amount"):
@@ -39,13 +39,14 @@ def snapshot(shift):
     mpesa_refunds_paid = _sum(Refund.objects.filter(shift=shift, status=Refund.PAID, method=Refund.MPESA), "total")
     refunds_waiting = _sum(Refund.objects.filter(shift=shift, status__in=(Refund.REQUESTED, Refund.APPROVED)), "total")
     cash_paid_out = _sum(Expense.objects.filter(shift=shift, paid_from=Expense.CASH_TILL, voided_at__isnull=True))
+    cash_collected = _sum(CashCollection.objects.filter(shift=shift), "amount")
     opening = rules.money(shift.opening_float)
     return {
         "sales_count": done.count(), "sales_total": _sum(done, "total"),
         "cash_sales": cash_sales, "mpesa_sales": mpesa_sales, "other_sales": other_sales,
         "cash_refunds": cash_refunds, "mpesa_refunds_paid": mpesa_refunds_paid, "refunds_waiting": refunds_waiting,
-        "cash_paid_out": cash_paid_out, "opening_float": opening,
-        "expected_cash": rules.expected_cash(opening, cash_sales, cash_refunds, cash_paid_out),
+        "cash_paid_out": cash_paid_out, "cash_collected": cash_collected, "opening_float": opening,
+        "expected_cash": rules.expected_cash(opening, cash_sales, cash_refunds, cash_paid_out, cash_collected),
     }
 
 
@@ -99,7 +100,8 @@ def close_shift(user, shift_id, counts, reason="", *, ip=None):
 
     cashup = CashUp.objects.create(
         shift=shift, closed_by=user, opening_float=snap["opening_float"], cash_sales=snap["cash_sales"],
-        cash_refunds=snap["cash_refunds"], cash_paid_out=snap["cash_paid_out"], expected_cash=snap["expected_cash"],
+        cash_refunds=snap["cash_refunds"], cash_paid_out=snap["cash_paid_out"],
+        cash_collected=snap["cash_collected"], expected_cash=snap["expected_cash"],
         counted_cash=counted, variance=var, counts={str(d): n for d, n in pieces.items()}, reason=why,
         mpesa_sales=snap["mpesa_sales"], mpesa_refunds_paid=snap["mpesa_refunds_paid"],
         other_sales=snap["other_sales"], sales_count=snap["sales_count"], sales_total=snap["sales_total"])
@@ -163,7 +165,8 @@ def report(day_from, day_to):
         superseded_at__isnull=True, shift__opened_at__date__gte=day_from, shift__opened_at__date__lte=day_to)}
     for shift in shifts_in(day_from, day_to):
         cu = active.get(shift.pk)
-        rows.append({"shift": shift, "cashup": cu})
+        rows.append({"shift": shift, "cashup": cu,
+                     "live": snapshot(shift) if cu is None and shift.closed_at is None else None})
         if cu:
             if cu.variance > 0:
                 over += cu.variance
@@ -179,7 +182,7 @@ def report(day_from, day_to):
 def csv_for(day_from, day_to):
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["Till", "Cashier", "Opened", "Closed", "Opening float", "Cash sales", "Cash refunds", "Cash paid out",
+    w.writerow(["Till", "Cashier", "Opened", "Closed", "Opening float", "Cash sales", "Cash refunds", "Cash paid out", "Cash collected",
                 "Expected cash", "Counted cash", "Variance", "M-PESA sales", "M-PESA refunds paid", "Card/bank sales",
                 "Closed by", "Reason"])
     for r in report(day_from, day_to)["rows"]:
@@ -187,9 +190,9 @@ def csv_for(day_from, day_to):
         base = [s.till.name, s.cashier.display_name, timezone.localtime(s.opened_at).strftime("%Y-%m-%d %H:%M"),
                 timezone.localtime(s.closed_at).strftime("%Y-%m-%d %H:%M") if s.closed_at else "OPEN"]
         if c:
-            w.writerow(base + [c.opening_float, c.cash_sales, c.cash_refunds, c.cash_paid_out, c.expected_cash,
+            w.writerow(base + [c.opening_float, c.cash_sales, c.cash_refunds, c.cash_paid_out, c.cash_collected, c.expected_cash,
                                c.counted_cash, c.variance, c.mpesa_sales, c.mpesa_refunds_paid, c.other_sales,
                                c.closed_by.display_name, c.reason])
         else:
-            w.writerow(base + [s.opening_float] + [""] * 10)
+            w.writerow(base + [s.opening_float] + [""] * 12)
     return out.getvalue()

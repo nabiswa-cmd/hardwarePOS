@@ -392,6 +392,7 @@ def _category_profit_report(start_d, end_d, user, data):
     from accounting.reports import by_product
     from catalog.models import Product
     from accounting.profit_rules import margin_pct
+    from sales.models import Sale, SaleItem
 
     products = by_product(start_d, end_d)
     categories_by_product = dict(Product.objects.filter(pk__in=[row["product_id"] for row in products])
@@ -406,6 +407,12 @@ def _category_profit_report(start_d, end_d, user, data):
         entry["cost"] += Decimal(product["cost"])
         entry["gross_profit"] += Decimal(product["profit"])
         entry["products"] += 1
+    unknown_cost_lines = SaleItem.objects.filter(
+        sale__status=Sale.COMPLETED,
+        sale__completed_at__date__gte=start_d,
+        sale__completed_at__date__lte=end_d,
+        cost_total__isnull=True,
+    ).count()
     categories = []
     for item in grouped.values():
         item["margin_percent"] = margin_pct(item["gross_profit"], item["sales"])
@@ -418,6 +425,7 @@ def _category_profit_report(start_d, end_d, user, data):
     data.update({
         "report": "category_profit",
         "category_profit": categories,
+        "unknown_cost_lines": unknown_cost_lines,
         "category_basis": (
             "Gross profit is grouped by each product's current category. It is net sales excluding VAT and refunds, "
             "less recorded cost of goods; general expenses, stock losses and till differences are not allocated to product categories."
@@ -568,7 +576,9 @@ def report_for(question, user, stock_offset=0):
     # The conversational path gets verified shop identity and a tiny shop profile, not raw database access.
     return {"report": "general_conversation", "period": period, "shop": shop_context(),
             "help_topics": ["sales and daily summaries", "product rankings", "customer counts", "stock and shelves",
-                            "refund and activity reviews", "product information", "shop profile"]}
+                            "current stock valuation by category", "expected cash in open drawers and recorded M-PESA movement",
+                            "gross profit by product category for a date range", "refund and activity reviews",
+                            "product information", "shop profile"]}
 
 
 def _compact_report_for_prompt(report):
@@ -704,7 +714,11 @@ def format_report(report):
             + (f" ({row['margin_percent']}% margin)" if row["margin_percent"] is not None else "")
             for row in rows
         )
-        return f"Gross profit by product category ({span}): {category_text}. {report['category_basis']}"
+        answer = f"Gross profit by product category ({span}): {category_text}. {report['category_basis']}"
+        if report.get("unknown_cost_lines"):
+            answer += (f" {report['unknown_cost_lines']} sold line(s) have no recorded cost, so category gross "
+                       "profit is overstated for those lines.")
+        return answer
     if kind == "sales_summary":
         return (f"Sales summary ({span}): {report['completed_transactions']} completed transactions. "
                 f"Sales before discounts: KES {report['gross_sales_before_discounts_kes']}. Discounts: KES {report['discounts_kes']}. "
@@ -749,4 +763,5 @@ def format_report(report):
         return text + " These are review indicators, not proof of misconduct."
     shop = report.get("shop", {})
     return (f"Hello! I'm K8 Intelligence for {shop.get('shop_name') or 'your shop'}. "
-            "You can ask me about the shop, sales, best-selling products, customers, stock, shelves, refunds and business activity.")
+            "You can ask me about the shop, sales, best-selling products, customers, stock valuation by category, "
+            "expected drawer cash, recorded M-PESA movement, gross profit by product category, shelves, refunds and business activity.")

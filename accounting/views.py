@@ -81,5 +81,8 @@ def financial_report(request):
     last_prev = first_this - timedelta(days=1)
     presets = [("Today", today, today), ("This month", first_this, today),
                ("Last month", last_prev.replace(day=1), last_prev)]
+    selected_preset = next((label for label, start, end in presets
+                            if day_from == start and day_to == end), None)
     return render(request, "accounting/financial_report.html", {
-        "r": reports.report(day_from, day_to), "day_from": day_from, "day_to": day_to, "today": today, "presets": presets})
+        "r": reports.report(day_from, day_to), "day_from": day_from, "day_to": day_to, "today": today,
+        "presets": presets, "selected_preset": selected_preset})

@@ -20,7 +20,7 @@ def _num(x):
     return float(x or 0)
 
 
-def build(day_from, day_to):
+def build(day_from, day_to, *, hardware_mode=False):
     if (day_to - day_from).days > MAX_DAYS:
         day_from = day_to - timedelta(days=MAX_DAYS)
     sales = Sale.objects.filter(status=Sale.COMPLETED, completed_at__date__range=(day_from, day_to))
@@ -39,18 +39,27 @@ def build(day_from, day_to):
     hourly = [{"hour": h, "total": _num(hours[h]["total"]) if h in hours else 0, "count": hours[h]["n"] if h in hours else 0}
               for h in range(24)]
 
-    full = items.filter(total_volume_ml__isnull=True)
-    per_product = {}
-    for r in items.values("product_id", "product_name").annotate(rev=Sum("line_total")):
-        per_product[r["product_id"]] = {"name": r["product_name"], "revenue": _num(r["rev"]), "bottles": 0, "measures": 0}
-    for r in full.values("product_id").annotate(b=Sum(F("quantity") * F("units_per_sale_unit"))):
-        per_product[r["product_id"]]["bottles"] = int(r["b"] or 0)
-    for r in items.filter(total_volume_ml__isnull=False).values("product_id").annotate(m=Sum("quantity")):
-        per_product[r["product_id"]]["measures"] = int(r["m"] or 0)
-    rows = list(per_product.values())
-    by_revenue = sorted(rows, key=lambda r: -r["revenue"])[:TOP_N]
-    by_units = sorted((r for r in rows if r["bottles"] or r["measures"]),
-                      key=lambda r: -(r["bottles"] + r["measures"]))[:TOP_N]
+    if hardware_mode:
+        rows = [{"name": r["product_name"], "revenue": _num(r["rev"]), "units": int(r["units"] or 0)}
+                for r in items.values("product_id", "product_name").annotate(
+                    rev=Sum("line_total"), units=Sum("quantity"))]
+        by_revenue = sorted(rows, key=lambda r: -r["revenue"])[:TOP_N]
+        by_units = sorted(rows, key=lambda r: -r["units"])[:TOP_N]
+        sold_ids = set(items.values_list("product_id", flat=True))
+    else:
+        full = items.filter(total_volume_ml__isnull=True)
+        per_product = {}
+        for r in items.values("product_id", "product_name").annotate(rev=Sum("line_total")):
+            per_product[r["product_id"]] = {"name": r["product_name"], "revenue": _num(r["rev"]), "bottles": 0, "measures": 0}
+        for r in full.values("product_id").annotate(b=Sum(F("quantity") * F("units_per_sale_unit"))):
+            per_product[r["product_id"]]["bottles"] = int(r["b"] or 0)
+        for r in items.filter(total_volume_ml__isnull=False).values("product_id").annotate(m=Sum("quantity")):
+            per_product[r["product_id"]]["measures"] = int(r["m"] or 0)
+        rows = list(per_product.values())
+        by_revenue = sorted(rows, key=lambda r: -r["revenue"])[:TOP_N]
+        by_units = sorted((r for r in rows if r["bottles"] or r["measures"]),
+                          key=lambda r: -(r["bottles"] + r["measures"]))[:TOP_N]
+        sold_ids = set(per_product)
 
     payments = (Payment.objects.filter(sale__in=sales, status=Payment.CONFIRMED).values("method")
                 .annotate(total=Sum("amount"), n=Count("id")).order_by("-total"))
@@ -65,7 +74,6 @@ def build(day_from, day_to):
     cashier_mix = [{"label": (f"{r['cashier__first_name']} {r['cashier__last_name']}".strip() or r["cashier__username"]),
                     "total": _num(r["total"]), "count": r["n"]} for r in cashiers]
 
-    sold_ids = set(per_product)
     slow = (Product.objects.filter(active=True, stock_qty__gt=0).exclude(pk__in=sold_ids)
             .order_by("-stock_qty").values("name", "stock_qty")[:TOP_N])
 
@@ -75,6 +83,7 @@ def build(day_from, day_to):
     refunds = Refund.objects.filter(status__in=(Refund.APPROVED, Refund.PAID),
                                     approved_at__date__range=(day_from, day_to)).aggregate(t=Sum("total"))["t"]
     return {
+        "business_mode": "HARDWARE" if hardware_mode else "WINES",
         "from": day_from.isoformat(), "to": day_to.isoformat(),
         "kpi": {"total": total, "count": count, "average": (total / count) if count else 0,
                 "best_day": best["day"] if best else None, "best_day_total": best["total"] if best else 0,

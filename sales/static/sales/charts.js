@@ -116,10 +116,14 @@
 
     var byRev = MODE.products === "revenue", src = byRev ? DATA.top_revenue : DATA.top_units;
     hbars($("c-products"), src.map(function (r) {
-      var units = r.bottles + (r.measures ? r.measures : 0);
+      var units = DATA.business_mode === "HARDWARE" ? r.units : r.bottles + (r.measures ? r.measures : 0);
       return { label: r.name, value: byRev ? r.revenue : units, sub: byRev ? num(units) + " sold" : kes(r.revenue) };
     }), byRev ? kes : function (v) { return num(v) + " sold"; }, "No sales in this period.");
-    table("t-products", ["Product", "Revenue (KES)", "Bottles / units", "Measures"], src.map(function (r) { return [r.name, num(r.revenue), r.bottles, r.measures]; }));
+    if (DATA.business_mode === "HARDWARE") {
+      table("t-products", ["Product", "Revenue (KES)", "Units sold"], src.map(function (r) { return [r.name, num(r.revenue), r.units]; }));
+    } else {
+      table("t-products", ["Product", "Revenue (KES)", "Bottles / units", "Measures"], src.map(function (r) { return [r.name, num(r.revenue), r.bottles, r.measures]; }));
+    }
 
     columns($("c-hours"), DATA.hourly.map(function (r) { return { value: r.total, count: r.count, hour: r.hour, tip: r.hour + ":00 to " + r.hour + ":59" }; }), "Sales by hour of day", function (r) { return r.hour + ":00"; });
     table("t-hours", ["Hour", "Sales (KES)", "Sales count"], DATA.hourly.filter(function (r) { return r.count; }).map(function (r) { return [r.hour + ":00", num(r.total), r.count]; }));

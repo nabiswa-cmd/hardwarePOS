@@ -5,6 +5,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import DecimalField, ExpressionWrapper, F, OuterRef, Q, Subquery, Sum
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -14,6 +15,7 @@ from catalog.models import Product
 from catalog.services import can_see_cost
 from core.decorators import perm_required
 from core.http import client_ip
+from core.models import ShopSettings
 
 from . import services
 from . import movement_rules as mr
@@ -91,13 +93,14 @@ def stock_history(request, pk):
     page = Paginator(StockMovement.objects.filter(product=product).select_related("user", "approved_by"),
                      PAGE_SIZE).get_page(request.GET.get("page"))
     return render(request, "inventory/stock_history.html", {
-        "product": product, "page": page, "show_cost": can_see_cost(request.user), "stock_text": product.stock_text()})
+        "product": product, "page": page, "show_cost": can_see_cost(request.user), "stock_text": product.stock_text(),
+        "hardware_mode": ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE})
 
 
 @perm_required("stock.adjust")
 def stock_adjust(request, pk):
     product = get_object_or_404(Product, pk=pk)
-    form = AdjustForm(request.POST or None)
+    form = AdjustForm(request.POST or None, product=product)
     needs_approver = auth_services.needs_approval(request.user, "stock_adjust")
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -126,6 +129,10 @@ def stock_adjust(request, pk):
 
 # --- Bottles and measures (partial selling) ---------------------------------------------------
 
+def _require_wines_mode():
+    if ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE:
+        raise Http404
+
 def _approval_token(request, form, product, needs_approver):
     """Same rule as stock_adjust: when approval is required the approver types their own credentials."""
     if not needs_approver:
@@ -142,6 +149,7 @@ def _approval_token(request, form, product, needs_approver):
 
 @perm_required("stock.view")
 def bottle_stock(request, pk):
+    _require_wines_mode()
     product = get_object_or_404(Product, pk=pk)
     kind = request.GET.get("type", "")
     history = StockMovement.objects.filter(
@@ -164,6 +172,7 @@ def bottle_stock(request, pk):
 
 @perm_required("stock.adjust")
 def bottle_wastage(request, pk):
+    _require_wines_mode()
     product = get_object_or_404(Product, pk=pk)
     form = WastageForm(request.POST or None)
     needs_approver = auth_services.needs_approval(request.user, "stock_adjust")
@@ -187,6 +196,7 @@ def bottle_wastage(request, pk):
 
 @perm_required("stock.adjust")
 def bottle_adjust(request, pk, bottle_id):
+    _require_wines_mode()
     product = get_object_or_404(Product, pk=pk)
     bottle = get_object_or_404(Bottle, pk=bottle_id, product=product)
     form = BottleAdjustForm(request.POST or None)

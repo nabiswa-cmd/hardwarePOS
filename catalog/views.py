@@ -14,9 +14,9 @@ from core.http import bad, client_ip, login_required_json, post_json
 from core.models import ShopSettings
 
 from . import barcodes, codes, external_lookup, labels, services
-from .forms import (BrandForm, CategoryForm, CodeForm, PackagingForm, ProductForm, SellingUnitForm, ShelfForm,
-                    SupplierForm)
-from .models import (Brand, Category, Packaging, Product, ProductCode, SellingUnit, Shelf, ShelfTransfer,
+from .forms import (BrandForm, CategoryForm, CodeForm, PackagingForm, ProductForm, ProductMeasureForm,
+                    SellingUnitForm, ShelfForm, SupplierForm)
+from .models import (Brand, Category, Packaging, Product, ProductCode, ProductMeasure, SellingUnit, Shelf, ShelfTransfer,
                      Supplier)
 
 PAGE_SIZE = 50
@@ -187,7 +187,11 @@ def product_detail(request, pk):
         "product": product, "form": form, "codes": product.codes.select_related("packaging"),
         "packagings": product.packagings.all(), "code_form": CodeForm(product=product) if can_manage else None,
         "pack_form": PackagingForm(product=product) if can_manage else None, "movements": movements,
-        "show_cost": services.can_see_cost(request.user), "stock_text": product.stock_text()})
+        "measures": product.measures.all(),
+        "measure_form": ProductMeasureForm(product=product, user=request.user)
+        if can_manage and product.measurement_precision else None,
+        "show_cost": services.can_see_cost(request.user), "stock_text": product.stock_text(),
+        "hardware_mode": ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE})
 
 
 @require_POST
@@ -343,6 +347,38 @@ def product_toggle_packaging(request, pk, pack_id):
     pack.save(update_fields=["active"])
     audit.record("product.packaging_toggled", actor=request.user, object_type="product", object_ref=pk,
                  new={"packaging": pack.name, "active": pack.active}, ip=client_ip(request))
+    return redirect("product-detail", pk=pk)
+
+
+@require_POST
+@perm_required("products.manage")
+def product_add_measure(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    if ShopSettings.load().business_type != ShopSettings.BUSINESS_HARDWARE or not product.measurement_precision:
+        return redirect("product-detail", pk=pk)
+    form = ProductMeasureForm(request.POST, product=product, user=request.user)
+    if form.is_valid():
+        measure = form.save(commit=False)
+        measure.product = product
+        measure.save()
+        audit.record("product.measure_added", actor=request.user, object_type="product", object_ref=pk,
+                     new={"name": measure.name, "base_quantity": str(measure.base_quantity),
+                          "selling_price": str(measure.selling_price) if measure.selling_price is not None else None},
+                     ip=client_ip(request))
+        messages.success(request, f"Added {measure.name} as a selling unit.")
+    else:
+        messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
+    return redirect("product-detail", pk=pk)
+
+
+@require_POST
+@perm_required("products.manage")
+def product_toggle_measure(request, pk, measure_id):
+    measure = get_object_or_404(ProductMeasure, pk=measure_id, product_id=pk)
+    measure.active = not measure.active
+    measure.save(update_fields=["active"])
+    audit.record("product.measure_toggled", actor=request.user, object_type="product", object_ref=pk,
+                 new={"name": measure.name, "active": measure.active}, ip=client_ip(request))
     return redirect("product-detail", pk=pk)
 
 
@@ -596,6 +632,7 @@ def _product_json(product, packaging=None, code=None):
     return {
         "product_id": product.pk, "name": product.name, "sku": product.sku, "brand": product.brand.name if product.brand_id else "",
         "base_unit": product.base_unit, "unit_price": str(unit),
+        "measurement_precision": product.measurement_precision,
         "pack": ({"id": packaging.pk, "name": packaging.name, "units": packaging.units_per_pack,
                   "price": str(packaging.price)} if packaging else None),
         "price": str(packaging.price if packaging else unit), "units": packaging.units_per_pack if packaging else 1,
@@ -712,13 +749,26 @@ def api_scan(request, data):
 @require_GET
 @login_required_json
 def api_selling_units(request, pk):
-    """The measures a cashier may choose for a product: active units only, with their stored prices."""
+    """Cashier-selectable sale options for this product."""
     if not (request.user.can("sales.make") or request.user.can("products.view")):
         return JsonResponse({"ok": False, "error": "Not allowed."}, status=403)
     product = get_object_or_404(Product, pk=pk)
     units = services.sellable_units(product)
-    return JsonResponse({"ok": True, "product_id": product.pk, "units": [
-        {"id": u.pk, "name": u.name, "volume_ml": str(u.volume_ml), "price": str(u.selling_price)} for u in units]})
+    from core.models import ShopSettings
+    hardware_mode = ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE
+    payload = {"ok": True, "product_id": product.pk, "units": [
+        {"id": u.pk, "name": u.name, "volume_ml": str(u.volume_ml), "price": str(u.selling_price)} for u in units]}
+    if hardware_mode:
+        payload["packs"] = [{"id": pack.pk, "name": pack.name, "units": pack.units_per_pack,
+                             "price": str(pack.price)}
+                            for pack in product.packagings.filter(active=True).order_by("units_per_pack", "name")]
+        payload["measures"] = [{"id": measure.pk, "name": measure.name,
+                                "base_quantity": str(measure.base_quantity), "price": str(measure.price)}
+                               for measure in product.measures.filter(active=True)]
+        payload["base_unit"] = product.base_unit
+        payload["base_price"] = str(product.selling_price)
+        payload["measurement_precision"] = product.measurement_precision
+    return JsonResponse(payload)
 
 
 @require_GET

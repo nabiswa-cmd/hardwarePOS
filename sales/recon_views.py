@@ -2,12 +2,13 @@
 from datetime import date, datetime
 
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from core.decorators import perm_required
 from core.http import client_ip
+from core.models import ShopSettings
 
 from . import reconcile, relay
 from .services import SaleError
@@ -22,6 +23,8 @@ def _day(raw):
 
 @perm_required("shifts.view_all", "payments.reconcile")
 def reconciliation(request):
+    if ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE:
+        return HttpResponseForbidden("M-PESA reconciliation is available in WinesPOS mode.")
     day = _day(request.POST.get("day") or request.GET.get("day"))
     if request.method == "POST":
         action = request.POST.get("action")

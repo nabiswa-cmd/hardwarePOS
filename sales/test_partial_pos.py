@@ -8,6 +8,7 @@ from catalog.models import SellingUnit
 from inventory import movement_rules as mr
 from inventory import services as stock_services
 from inventory.models import Bottle, StockMovement
+from core.models import ShopSettings
 
 from . import rules, services
 from .models import MpesaTransaction, Payment, Sale, SaleItem
@@ -17,6 +18,10 @@ from .tests_screen import ScreenCase, post
 class PartialSellingPosTests(ScreenCase):
     def setUp(self):
         super().setUp()
+        # This suite exercises the legacy measured-sale path, which is now opt-in.
+        shop = ShopSettings.load()
+        shop.partial_liquid_selling_enabled = True
+        shop.save(update_fields=["partial_liquid_selling_enabled"])
         self.product.bottle_capacity_ml = D("750")
         self.product.save(update_fields=["bottle_capacity_ml"])
         self.tot = SellingUnit.objects.create(

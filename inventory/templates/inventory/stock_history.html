@@ -8,7 +8,7 @@
   <nav class="catalog-detail-actions noprint" aria-label="Product actions">
     <a class="btn ghost" data-back href="/manage/stock/">Back to stock</a>
     <a class="btn ghost" href="{% url 'product-detail' product.pk %}">Product details</a>
-    <a class="btn ghost" href="{% url 'bottle-stock' product.pk %}">Bottles</a>
+    {% if not hardware_mode %}<a class="btn ghost" href="{% url 'bottle-stock' product.pk %}">Bottles</a>{% endif %}
     {% if "stock.adjust" in perms %}<a class="btn" href="{% url 'stock-adjust' product.pk %}">Adjust stock</a>{% endif %}
   </nav>
   <section class="catalog-detail-section">

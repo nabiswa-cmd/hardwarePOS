@@ -20,8 +20,8 @@
     {% if "labels.print" in perms %}<a class="btn ghost" href="/manage/labels/?product={{ product.pk }}">Print labels</a>{% endif %}
     {% if "stock.view" in perms %}<a class="btn ghost" href="/manage/stock/{{ product.pk }}/">Stock history</a>{% endif %}
     {% if "stock.adjust" in perms %}<a class="btn ghost" href="/manage/stock/{{ product.pk }}/adjust/">Adjust stock</a>{% endif %}
-    <a class="btn ghost" href="{% url 'selling-units' product.pk %}">Selling units</a>
-    {% if "stock.view" in perms %}<a class="btn ghost" href="{% url 'bottle-stock' product.pk %}">Bottles</a>{% endif %}
+    {% if not hardware_mode %}<a class="btn ghost" href="{% url 'selling-units' product.pk %}">Selling units</a>{% endif %}
+    {% if "stock.view" in perms and not hardware_mode %}<a class="btn ghost" href="{% url 'bottle-stock' product.pk %}">Bottles</a>{% endif %}
     {% if form and product.active %}<form method="post" action="{% url 'product-delete' product.pk %}">{% csrf_token %}<button class="ghost" type="submit" onclick="return confirm('Delete {{ product.name|escapejs }}? It will become inactive.');">Delete</button></form>{% endif %}
   </nav>
 
@@ -50,29 +50,43 @@
   </section>
 
   <section class="catalog-detail-section">
-    <div class="catalog-detail-section-head"><div><h2>Pack sizes</h2><p>Available ways to receive or sell this product.</p></div></div>
+    <div class="catalog-detail-section-head"><div><h2>Pack sizes</h2><p>Available ways to receive or sell this product.{% if hardware_mode %} Set measured stock in a small whole unit such as grams or centimetres, then add common sizes here for the till.{% endif %}</p></div></div>
     <div class="catalog-detail-table-wrap">
-      <table><tr><th>Name</th><th class="num">{{ product.base_unit|capfirst }}s in pack</th><th class="num">Price</th><th>Status</th><th></th></tr>
+      <table><tr><th>Name</th><th class="num">{% if hardware_mode %}{{ product.base_unit|capfirst }} in pack{% else %}{{ product.base_unit|capfirst }}s in pack{% endif %}</th><th class="num">Price</th><th>Status</th><th></th></tr>
       {% for p in packagings %}<tr><td>{{ p.name }}</td><td class="num">{{ p.units_per_pack }}</td><td class="num">{{ p.price }}{% if not p.selling_price %} <span class="muted">(unit x {{ p.units_per_pack }})</span>{% endif %}</td><td>{% if p.active %}<span class="pill ok">active</span>{% else %}<span class="pill bad">off</span>{% endif %}</td>
       <td>{% if code_form %}<form method="post" action="{% url 'product-toggle-packaging' product.pk p.pk %}">{% csrf_token %}<button class="ghost" type="submit">{% if p.active %}Turn off{% else %}Turn on{% endif %}</button></form>{% endif %}</td></tr>
-      {% empty %}<tr><td colspan="5" class="muted">Sold singly only. Add a carton, crate or six-pack below if you also sell or receive in packs.</td></tr>{% endfor %}</table>
+      {% empty %}<tr><td colspan="5" class="muted">{% if hardware_mode %}No extra sale sizes yet. Add options such as 1 kg, ½ kg, ¼ kg, 1 m, or a full bag below.{% else %}Sold singly only. Add a carton, crate or six-pack below if you also sell or receive in packs.{% endif %}</td></tr>{% endfor %}</table>
     </div>
     {% if pack_form %}<div class="catalog-detail-edit noprint">
       <form method="post" action="{% url 'product-add-packaging' product.pk %}" class="catalog-detail-form-grid">{% csrf_token %}
-        <div>{{ pack_form.name.label_tag }}{{ pack_form.name }}</div>
-        <div>{{ pack_form.units_per_pack.label_tag }}{{ pack_form.units_per_pack }}</div>
-        <div>{{ pack_form.selling_price.label_tag }}{{ pack_form.selling_price }}</div>
+        <div>{{ pack_form.name.label_tag }}{{ pack_form.name }}<small class="muted">{{ pack_form.name.help_text }}</small></div>
+        <div>{{ pack_form.units_per_pack.label_tag }}{{ pack_form.units_per_pack }}<small class="muted">{{ pack_form.units_per_pack.help_text }}</small></div>
+        <div>{{ pack_form.selling_price.label_tag }}{{ pack_form.selling_price }}<small class="muted">{{ pack_form.selling_price.help_text }}</small></div>
         <div class="catalog-detail-form-actions"><button type="submit">Add pack size</button></div>
       </form>
     </div>{% endif %}
   </section>
 
+  {% if hardware_mode and product.measurement_precision %}<section class="catalog-detail-section">
+    <div class="catalog-detail-section-head"><div><h2>Measured sale units</h2><p>Cashiers can enter any quantity in the product's inventory unit or choose one of these shortcuts. Prices can be set per option or calculated from the base-unit price.</p></div></div>
+    <div class="catalog-detail-table-wrap"><table><tr><th>Unit shown at till</th><th class="num">Inventory units per choice</th><th class="num">Price per choice</th><th>Status</th><th></th></tr>
+      {% for measure in measures %}<tr><td>{{ measure.name }}</td><td class="num">{{ measure.base_quantity }} {{ product.base_unit }}</td><td class="num">KES {{ measure.price }}</td><td>{% if measure.active %}<span class="pill ok">active</span>{% else %}<span class="pill bad">off</span>{% endif %}</td><td>{% if form and "products.manage" in perms %}<form method="post" action="{% url 'product-toggle-measure' product.pk measure.pk %}">{% csrf_token %}<button class="ghost" type="submit">{% if measure.active %}Turn off{% else %}Turn on{% endif %}</button></form>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No alternate shortcuts yet. The cashier can still enter an arbitrary quantity in {{ product.base_unit }}.</td></tr>{% endfor %}
+    </table></div>
+    {% if measure_form %}<div class="catalog-detail-edit noprint"><form method="post" action="{% url 'product-add-measure' product.pk %}" class="catalog-detail-form-grid">{% csrf_token %}
+      <div>{{ measure_form.name.label_tag }}{{ measure_form.name }}<small class="muted">{{ measure_form.name.help_text }}</small></div>
+      <div>{{ measure_form.base_quantity.label_tag }}{{ measure_form.base_quantity }}<small class="muted">{{ measure_form.base_quantity.help_text }}</small></div>
+      {% if measure_form.selling_price %}<div>{{ measure_form.selling_price.label_tag }}{{ measure_form.selling_price }}<small class="muted">{{ measure_form.selling_price.help_text }}</small></div>{% endif %}
+      <div class="catalog-detail-form-actions"><button type="submit">Add measured unit</button></div>
+    </form></div>{% endif %}
+  </section>{% endif %}
+
   {% if form %}<section class="catalog-detail-section">
     <div class="catalog-detail-section-head"><div><h2>Edit product</h2><p>Update product information and save your changes.</p></div></div>
     <form method="post" enctype="multipart/form-data" class="catalog-detail-edit" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}
-      <div class="catalog-detail-form-grid">{% for f in form.visible_fields %}
+        <div class="catalog-detail-form-grid">{% for f in form.visible_fields %}
         <div class="{% if f.name == 'description' %}catalog-detail-wide{% endif %}{% if f.field.widget.input_type == 'checkbox' %} catalog-detail-checkbox{% endif %}">
-          {% if f.field.widget.input_type == "checkbox" %}<label>{{ f }} {{ f.label }}</label>{% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}{{ f.errors }}
+          {% if f.field.widget.input_type == "checkbox" %}<label>{{ f }} {{ f.label }}</label>{% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}{% if f.help_text %}<small class="muted">{{ f.help_text }}</small>{% endif %}{{ f.errors }}
         </div>
       {% endfor %}</div>
       <div class="catalog-detail-form-actions"><button type="submit">Save changes</button></div>

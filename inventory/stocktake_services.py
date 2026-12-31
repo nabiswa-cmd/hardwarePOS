@@ -1,4 +1,6 @@
 """Controlled stocktake sessions and reconciliation."""
+from decimal import Decimal, InvalidOperation
+
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
@@ -68,10 +70,13 @@ def submit_count(*, count_id, user, quantity, photo=None, ai_estimate=None, ip=N
     if is_recount and count.counted_by_id == user.pk:
         raise StocktakeError("A different staff member must perform the recount.")
     try:
-        qty = int(quantity)
-    except (TypeError, ValueError):
-        raise StocktakeError("Enter a whole-number physical quantity.") from None
-    if qty < 0 or qty > 2_000_000_000:
+        qty = Decimal(str(quantity))
+        quantum = Decimal("1").scaleb(-count.product.measurement_precision)
+        if not qty.is_finite() or qty.quantize(quantum) != qty:
+            raise InvalidOperation
+    except (InvalidOperation, TypeError, ValueError):
+        raise StocktakeError(f"Enter a physical quantity in {count.product.base_unit} with at most {count.product.measurement_precision} decimal places.") from None
+    if qty < 0 or qty > Decimal("2000000000"):
         raise StocktakeError("The counted quantity is outside the allowed range.")
     now = timezone.now()
     expected = _expected_at(session, count.product_id, now)
@@ -91,10 +96,12 @@ def submit_count(*, count_id, user, quantity, photo=None, ai_estimate=None, ip=N
         count.photo = photo
     if ai_estimate not in (None, ""):
         try:
-            estimate = int(ai_estimate)
-        except (TypeError, ValueError):
+            estimate = Decimal(str(ai_estimate))
+            if not estimate.is_finite() or estimate.quantize(quantum) != estimate:
+                raise InvalidOperation
+        except (TypeError, ValueError, InvalidOperation):
             estimate = None
-        count.ai_estimate = estimate if estimate is not None and 0 <= estimate <= 2_000_000_000 else None
+        count.ai_estimate = estimate if estimate is not None and 0 <= estimate <= Decimal("2000000000") else None
         count.ai_confirmed = count.ai_estimate == qty
     count.save()
     remaining = session.counts.filter(counted_at__isnull=True).count()

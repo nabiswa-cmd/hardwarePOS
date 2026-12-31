@@ -13,8 +13,9 @@ from .models import Receiving
 
 class AdjustForm(forms.Form):
     movement_type = forms.ChoiceField(choices=[(t, mr.LABELS[t]) for t in mr.MANUAL_TYPES], label="What happened")
-    quantity = forms.IntegerField(
-        label="Quantity (in single units)",
+    quantity = forms.DecimalField(
+        max_digits=12, decimal_places=6,
+        label="Quantity",
         help_text="Damaged, expired and supplier returns remove stock. Opening stock adds. "
                   "For a correction use a plus or minus number (-3 removes three).")
     reason = forms.CharField(max_length=250, required=False, label="Reason (optional)")
@@ -22,6 +23,14 @@ class AdjustForm(forms.Form):
     approver_username = forms.CharField(max_length=150, required=False, label="Approver username")
     approver_secret = forms.CharField(required=False, widget=forms.PasswordInput(render_value=False),
                                       label="Approver password or PIN")
+
+    def __init__(self, *args, product, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.product = product
+        self.fields["quantity"].decimal_places = product.measurement_precision
+        self.fields["quantity"].widget.attrs["step"] = str(Decimal("1").scaleb(-product.measurement_precision))
+        self.fields["quantity"].label = f"Quantity ({product.base_unit})"
+        self.fields["quantity"].help_text += f" Allowed precision: {product.measurement_precision} decimal places."
 
     def clean(self):
         data = super().clean()

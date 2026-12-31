@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from catalog.models import SellingUnit
 from core import audit
+from core.models import ShopSettings
 from inventory import movement_rules as mr
 from inventory import services as stock_services
 from inventory.models import Bottle
@@ -255,3 +256,24 @@ class SalesReportingTests(SalesCase):
         self.assertContains(response, "Total liquid volume")
         self.assertContains(response, "Including VAT")
         self.assertContains(response, 'id="mobile-nav-toggle"')
+
+    def test_hardware_reports_hide_partial_and_bottle_reporting(self):
+        self.sell_partial(quantity=2)
+        settings = ShopSettings.load()
+        settings.business_type = ShopSettings.BUSINESS_HARDWARE
+        settings.save(update_fields=["business_type"])
+        self.client.force_login(self.manager)
+
+        response = self.client.get("/manage/sales-report/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Hardware sales and stock reports")
+        self.assertContains(response, "Sales and refunds by product unit")
+        self.assertNotContains(response, "Partial measures")
+        self.assertNotContains(response, "Full bottles")
+        self.assertNotContains(response, "Opened bottles")
+        self.assertNotContains(response, "Liquid volume")
+        self.assertEqual(response.context["hardware_units"], [])
+
+        bottle_report = self.client.get(f"/manage/stock/{self.product.pk}/bottles/")
+        self.assertEqual(bottle_report.status_code, 404)

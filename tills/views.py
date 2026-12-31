@@ -570,6 +570,8 @@ def _overview_view(request):
 
     from sales import etims
     from sales.models import EtimsSubmission, Sale
+    from .cashup import snapshot
+    from .models import CashCollection
 
     today = timezone.localdate()
     tills = []
@@ -577,12 +579,19 @@ def _overview_view(request):
         shift = _open_shift(till)
         done = Sale.objects.filter(till=till, status=Sale.COMPLETED, completed_at__date=today)
         agg = done.aggregate(n=Count("id"), t=Sum("total"))
-        tills.append({"till": till, "shift": shift, "count": agg["n"] or 0, "total": agg["t"] or Decimal("0.00")})
+        live = snapshot(shift) if shift else None
+        collections = CashCollection.objects.filter(shift=shift)[:4] if shift else []
+        tills.append({"till": till, "shift": shift, "count": agg["n"] or 0,
+                      "total": agg["t"] or Decimal("0.00"),
+                      "drawer_expected": live["expected_cash"] if live else None,
+                      "cash_collected": live["cash_collected"] if live else Decimal("0.00"),
+                      "collections": collections})
     recent = (Sale.objects.filter(status=Sale.COMPLETED).select_related("till", "cashier", "etims")
               .order_by("-completed_at")[:30])
     return render(request, "core/tills_overview.html", {
         "tills": tills, "recent": recent, "can_reprint": request.user.can("receipts.reprint"),
         "can_manage_till_connections": request.user.can("settings.manage"),
+        "can_collect_cash": request.user.can("shifts.close_any"),
         "etims_on": etims.enabled(), "etims_problems": etims.config_problems() if etims.enabled() else [],
         "etims_counts": etims.counts(), "REJECTED": EtimsSubmission.REJECTED,
     })

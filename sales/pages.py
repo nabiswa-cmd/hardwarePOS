@@ -77,6 +77,8 @@ def manage_sale_detail(request, pk):
 
 @perm_required("shifts.view_all")
 def manage_tills(request):
+    from tills.cashup import snapshot
+
     rows = []
     for till in Till.objects.order_by("number"):
         shift = (CashierShift.objects.select_related("cashier", "authorized_by")
@@ -84,6 +86,7 @@ def manage_tills(request):
         row = {"till": till, "shift": shift, "held": Sale.objects.filter(till=till, status=Sale.HELD).count()}
         if shift:
             agg = Sale.objects.filter(shift=shift, status=Sale.COMPLETED).aggregate(n=Count("id"), t=Sum("total"))
-            row.update(sales_count=agg["n"], sales_total=agg["t"] or 0)
+            row.update(sales_count=agg["n"], sales_total=agg["t"] or 0,
+                       drawer_expected=snapshot(shift)["expected_cash"])
         rows.append(row)
     return render(request, "sales/manage_tills.html", {"rows": rows})

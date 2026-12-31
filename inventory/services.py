@@ -65,6 +65,10 @@ def post_movement(*, product_id, movement_type, quantity, user, reference="", re
     except mr.MovementError as exc:
         raise StockError(str(exc)) from exc
     product = _lock_product(product_id)
+    quantity = Decimal(str(quantity))
+    quantum = Decimal("1").scaleb(-product.measurement_precision)
+    if quantity.quantize(quantum) != quantity:
+        raise StockError(f"Quantity for '{product.name}' can have at most {product.measurement_precision} decimal places in {product.base_unit}.")
     previous_balance = product.stock_qty
     new_balance = product.stock_qty + quantity
     if new_balance < 0 and not allow_negative:

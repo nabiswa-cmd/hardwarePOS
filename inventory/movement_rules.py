@@ -51,13 +51,13 @@ class MovementError(ValueError):
 
 
 def check_quantity(movement_type, quantity):
-    """Validate type and sign. Quantity is signed whole base units; zero is never a movement."""
+    """Validate type and sign; product services enforce the configured decimal precision."""
     if movement_type not in ALL_TYPES:
         raise MovementError(f"Unknown movement type: {movement_type}")
     if movement_type in BOTTLE_TYPES:
         raise MovementError(f"{LABELS[movement_type]} is recorded against a bottle, not as whole units.")
-    if int(quantity) != quantity or quantity == 0:
-        raise MovementError("Quantity must be a non-zero whole number.")
+    if quantity == 0:
+        raise MovementError("Quantity must be non-zero.")
     if movement_type in POSITIVE_ONLY and quantity < 0:
         raise MovementError(f"{LABELS[movement_type]} must add stock.")
     if movement_type in NEGATIVE_ONLY and quantity > 0:

@@ -24,9 +24,10 @@ def cashup_report(request):
     total_expected = sum((c.expected_cash for c in cashups), 0)
     total_counted = sum((c.counted_cash for c in cashups), 0)
     total_variance = sum((c.variance for c in cashups), 0)
+    total_collected = sum((c.cash_collected for c in cashups), 0)
     return render(request, "sales/cashup_report.html", {
         "rows": [{"shift": s, "cashup": active.get(s.pk)} for s in rows],
         "days": days,
-        "totals": {"e": total_expected, "c": total_counted, "v": total_variance},
+        "totals": {"e": total_expected, "c": total_counted, "v": total_variance, "collected": total_collected},
         "off": sum(1 for c in cashups if c.variance),
         "open_now": CashierShift.objects.filter(closed_at__isnull=True).count()})

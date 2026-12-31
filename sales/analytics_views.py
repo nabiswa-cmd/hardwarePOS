@@ -6,6 +6,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from core.decorators import perm_required
+from core.models import ShopSettings
 
 from . import analytics
 
@@ -38,12 +39,14 @@ def charts(request):
     selected_preset = next((label for label, start, end in presets
                             if day_from == start and day_to == end), None)
     return render(request, "sales/charts.html", {"day_from": day_from, "day_to": day_to, "today": today,
-                                                  "presets": presets, "selected_preset": selected_preset})
+                                                  "presets": presets, "selected_preset": selected_preset,
+                                                  "hardware_mode": ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE})
 
 
 @perm_required("reports.sales.view")
 def charts_data(request):
     day_from, day_to = _range(request)
-    response = JsonResponse(analytics.build(day_from, day_to))
+    hardware_mode = ShopSettings.load().business_type == ShopSettings.BUSINESS_HARDWARE
+    response = JsonResponse(analytics.build(day_from, day_to, hardware_mode=hardware_mode))
     response["Cache-Control"] = "no-store"
     return response

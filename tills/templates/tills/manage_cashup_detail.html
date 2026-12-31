@@ -12,6 +12,7 @@
 <tr><td>Cash sales</td><td class="num">+ {{ c.cash_sales }}</td></tr>
 <tr><td>Cash refunds handed back</td><td class="num">- {{ c.cash_refunds }}</td></tr>
 <tr><td>Cash paid out (expenses)</td><td class="num">- {{ c.cash_paid_out }}</td></tr>
+<tr><td>Cash collected during shift</td><td class="num">- {{ c.cash_collected }}</td></tr>
 <tr><td><b>Expected in drawer</b></td><td class="num"><b>{{ c.expected_cash }}</b></td></tr>
 <tr><td><b>Counted</b></td><td class="num"><b>{{ c.counted_cash }}</b></td></tr>
 <tr><td><b>Difference</b></td><td class="num"><b>{% if c.variance == 0 %}Balanced{% elif c.variance > 0 %}Over {{ c.variance }}{% else %}Short {{ c.variance|cut:"-" }}{% endif %}</b></td></tr>
@@ -45,9 +46,19 @@
 <tr><td>Cash sales</td><td class="num">+ {{ live.cash_sales }}</td></tr>
 <tr><td>Cash refunds handed back</td><td class="num">- {{ live.cash_refunds }}</td></tr>
 <tr><td>Cash paid out (expenses)</td><td class="num">- {{ live.cash_paid_out }}</td></tr>
+<tr><td>Cash collected during shift</td><td class="num">- {{ live.cash_collected }}</td></tr>
 <tr><td><b>Should be in drawer</b></td><td class="num"><b>{{ live.expected_cash }}</b></td></tr>
 <tr><td class="muted">M-PESA sales (not in drawer)</td><td class="num muted">{{ live.mpesa_sales }}</td></tr>
 </table>
+{% if can_collect_cash %}
+<h2>Collect cash from the drawer</h2>
+<p class="muted">Record cash removed by a supervisor. The receipt is saved and the amount is subtracted from expected drawer cash.</p>
+<form method="post" class="row" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="collect">
+  <div><label for="collection-amount">Amount collected (KES)</label><input id="collection-amount" name="amount" type="number" min="0.01" max="{{ live.expected_cash }}" step="0.01" required></div>
+  <div><label for="collection-reason">Reason</label><input id="collection-reason" name="reason" maxlength="250" minlength="3" required placeholder="e.g. Secure cash drop"></div>
+  <div><button type="submit">Record collection and get receipt</button></div>
+</form>
+{% endif %}
 {% if can_close_any %}
 <h2>Close this shift</h2>
 <form method="post" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="close">
@@ -59,6 +70,10 @@
 </form>
 {% else %}<p class="muted">The cashier closes their own shift at the till. Closing someone else's needs the close-any-shift permission.</p>{% endif %}
 {% endif %}
+
+{% if collections %}<h2>Cash collected during this shift</h2>
+<table><tr><th>Time</th><th>Receipt</th><th>Collected by</th><th>Reason</th><th class="num">KES</th><th></th></tr>
+{% for collection in collections %}<tr><td>{{ collection.created_at|date:"d M H:i" }}</td><td>{{ collection.receipt_number }}</td><td>{{ collection.collected_by.display_name }}</td><td>{{ collection.reason }}</td><td class="num">{{ collection.amount|floatformat:2 }}</td><td><a href="{% url 'cash-collection-slip' collection.pk %}">Receipt</a></td></tr>{% endfor %}</table>{% endif %}
 
 {% if payouts %}<h2>Cash paid out of this drawer</h2>
 <table style="max-width:560px"><tr><th>Category</th><th>What for</th><th class="num">KES</th></tr>

@@ -4,7 +4,7 @@ A refund is always against ONE completed sale. It can be full or partial, by who
 Money is Decimal with two places, rounded half-up, like the rest of sales.
 """
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from .rules import RuleError, money
 
@@ -20,18 +20,19 @@ def line_refund(line_total, quantity, refunded_qty, refunded_amount, qty):
     never more."""
     line_total, refunded_amount = money(line_total), money(refunded_amount)
     try:
-        qty = int(qty)
-    except (TypeError, ValueError):
-        raise RuleError("Quantity to refund must be a whole number.")
-    if qty < 1:
-        raise RuleError("Quantity to refund must be at least 1.")
-    left = int(quantity) - int(refunded_qty)
+        qty = Decimal(str(qty))
+        quantity, refunded_qty = Decimal(str(quantity)), Decimal(str(refunded_qty))
+    except (TypeError, ValueError, InvalidOperation):
+        raise RuleError("Quantity to refund must be a valid number.") from None
+    if not qty.is_finite() or qty <= 0:
+        raise RuleError("Quantity to refund must be more than zero.")
+    left = quantity - refunded_qty
     if left <= 0:
         raise RuleError("This line has already been refunded in full.")
     if qty > left:
         raise RuleError(f"Only {left} left to refund on this line.")
     room = line_total - refunded_amount
-    amount = room if qty == left else min(money(line_total * qty / int(quantity)), room)
+    amount = room if qty == left else min(money(line_total * qty / quantity), room)
     if amount <= 0:
         raise RuleError("Nothing to refund on this line.")
     return amount

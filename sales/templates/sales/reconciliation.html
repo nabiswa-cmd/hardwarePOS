@@ -1,23 +1,39 @@
 {% extends "core/base.html" %}{% block title %}M-PESA reconciliation{% endblock %}
 {% block content %}
+<style>
+  .mpesa-recon{--recon-ink:var(--text,#4f000b);--recon-muted:var(--muted,#80686d);min-width:0;color:var(--recon-ink)}
+  .mpesa-recon h1{margin:0 0 20px}.mpesa-recon h2{margin:26px 0 12px;font-size:clamp(1.1rem,2vw,1.4rem)}
+  .mpesa-recon .recon-filter{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;align-items:end;gap:12px;margin:0 0 18px;padding:18px;border:0;border-radius:20px;background:var(--cl-01-clay,var(--surface,#fffaf7));box-shadow:0 16px 28px -22px var(--cl-01-shade,rgba(79,0,11,.3)),inset 0 -8px 14px -12px var(--cl-01-shade,rgba(79,0,11,.2)),inset 0 8px 14px -12px var(--cl-01-light,#fff)}
+  .mpesa-recon .recon-filter>div{min-width:0}.mpesa-recon .recon-filter label{display:block;margin:0 0 6px;color:var(--recon-muted);font-size:12px;font-weight:700}.mpesa-recon .recon-filter input{width:100%;min-width:0}.mpesa-recon .recon-download{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 14px;white-space:nowrap}
+  .mpesa-recon .recon-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:0 0 22px}
+  .mpesa-recon .recon-kpi{display:flex;min-width:0;min-height:108px;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px;border:0;border-radius:18px;background:var(--cl-01-clay,var(--surface,#fffaf7));box-shadow:0 16px 28px -22px var(--cl-01-shade,rgba(79,0,11,.3)),inset 0 -8px 14px -12px var(--cl-01-shade,rgba(79,0,11,.2)),inset 0 8px 14px -12px var(--cl-01-light,#fff)}
+  .mpesa-recon .recon-kpi-label{margin:0;font-size:13px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.mpesa-recon .recon-kpi-value{margin:0;color:var(--recon-muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}.mpesa-recon .recon-kpi-value strong{display:block;color:var(--recon-ink);font-size:clamp(1.05rem,2vw,1.3rem);font-variant-numeric:tabular-nums}
+  .mpesa-recon .recon-card{min-width:0;padding:18px;border:0;border-radius:20px;background:var(--cl-01-clay,var(--surface,#fffaf7));box-shadow:0 16px 28px -22px var(--cl-01-shade,rgba(79,0,11,.3)),inset 0 -8px 14px -12px var(--cl-01-shade,rgba(79,0,11,.2)),inset 0 8px 14px -12px var(--cl-01-light,#fff)}
+  .mpesa-recon .recon-card p,.mpesa-recon .recon-card li{line-height:1.6;overflow-wrap:anywhere;word-break:normal}.mpesa-recon .recon-card p:last-child{margin-bottom:0}
+  .mpesa-recon .recon-table{max-width:100%;overflow-x:auto;border-radius:16px;background:var(--cl-01-clay,var(--surface,#fffaf7));box-shadow:0 14px 24px -22px var(--cl-01-shade,rgba(79,0,11,.3))}
+  .mpesa-recon .recon-table table{width:100%;min-width:620px;margin:0;border-collapse:separate;border-spacing:0}.mpesa-recon .recon-table th,.mpesa-recon .recon-table td{vertical-align:middle;overflow-wrap:anywhere}.mpesa-recon .recon-table th{white-space:nowrap}.mpesa-recon .recon-table td form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}.mpesa-recon .recon-table td input[name="reason"]{width:auto!important;min-width:130px;max-width:220px;flex:1 1 150px}
+  @media(max-width:680px){.mpesa-recon .recon-filter{grid-template-columns:minmax(0,1fr) auto}.mpesa-recon .recon-filter>div:last-child{grid-column:1/-1}.mpesa-recon .recon-download{width:100%}.mpesa-recon .recon-kpi{min-height:92px}}
+  @media(prefers-reduced-motion:reduce){.mpesa-recon *{scroll-behavior:auto!important}}
+</style>
+<div class="mpesa-recon">
 <h1>M-PESA reconciliation</h1>
 
-<form method="get" class="row" style="margin-bottom:14px">
+<form method="get" class="recon-filter">
   <div><label for="day">Day</label><input id="day" type="date" name="day" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
   <div style="flex:0 0 auto"><button type="submit">Show</button></div>
-  <div style="flex:0 0 auto"><a class="btn ghost" href="?day={{ day|date:'Y-m-d' }}&amp;csv=1">Download this day (CSV)</a></div>
+  <div><a class="btn ghost recon-download" href="?day={{ day|date:'Y-m-d' }}&amp;csv=1">Download this day (CSV)</a></div>
 </form>
 
-<div class="grid">
-  <div class="tile"><b>Received on {{ day|date:"d M Y" }}</b><span class="muted">{{ r.received.count }} payment{{ r.received.count|pluralize }}<br>KES {{ r.received.total }}</span></div>
-  <div class="tile"><b>Used on sales that day</b><span class="muted">KES {{ r.used_today }}</span></div>
-  <div class="tile"><b>Waiting, nobody used yet</b><span class="muted">{{ r.waiting.count }} &middot; KES {{ r.waiting.total }}{% if r.old_waiting.count %}<br><span style="color:var(--bad)">{{ r.old_waiting.count }} older than {{ r.old_hours }} hours (KES {{ r.old_waiting.total }})</span>{% endif %}</span></div>
-  <div class="tile"><b>Set aside</b><span class="muted">{{ r.ignored.count }} &middot; KES {{ r.ignored.total }}</span></div>
-  <div class="tile"><b>M-PESA refunds paid back that day</b><span class="muted">{{ r.refunds_paid.count }} &middot; KES {{ r.refunds_paid.total }}</span></div>
+<div class="recon-summary">
+  <section class="recon-kpi"><h2 class="recon-kpi-label">Received on {{ day|date:"d M Y" }}</h2><p class="recon-kpi-value"><strong>KES {{ r.received.total|floatformat:2 }}</strong>{{ r.received.count }} payment{{ r.received.count|pluralize }}</p></section>
+  <section class="recon-kpi"><h2 class="recon-kpi-label">Used on sales that day</h2><p class="recon-kpi-value"><strong>KES {{ r.used_today|floatformat:2 }}</strong>Payments used on sales</p></section>
+  <section class="recon-kpi"><h2 class="recon-kpi-label">Waiting, nobody used yet</h2><p class="recon-kpi-value"><strong>KES {{ r.waiting.total|floatformat:2 }}</strong>{{ r.waiting.count }} payment{{ r.waiting.count|pluralize }}{% if r.old_waiting.count %}<br><span style="color:var(--bad)">{{ r.old_waiting.count }} older than {{ r.old_hours }} hours (KES {{ r.old_waiting.total|floatformat:2 }})</span>{% endif %}</p></section>
+  <section class="recon-kpi"><h2 class="recon-kpi-label">Set aside</h2><p class="recon-kpi-value"><strong>KES {{ r.ignored.total|floatformat:2 }}</strong>{{ r.ignored.count }} payment{{ r.ignored.count|pluralize }}</p></section>
+  <section class="recon-kpi"><h2 class="recon-kpi-label">M-PESA refunds paid back that day</h2><p class="recon-kpi-value"><strong>KES {{ r.refunds_paid.total|floatformat:2 }}</strong>{{ r.refunds_paid.count }} refund{{ r.refunds_paid.count|pluralize }}</p></section>
 </div>
 
 <h2>Online relay</h2>
-<div class="card">
+<div class="recon-card">
 {% if not relay.enabled %}<p class="muted">The relay is <b>not set up</b> on this computer. Payments reach this shop only when Safaricom can call it directly. To also catch payments made while the shop was offline, set MPESA_RELAY_URL and MPESA_RELAY_TOKEN (see the README).</p>
 {% else %}
 {% if relay.failing %}<p style="color:var(--bad)"><b>Cannot reach the online server.</b> {{ relay.error }} Payments made meanwhile are safe there and will arrive when it works again.</p>{% endif %}
@@ -27,26 +43,33 @@
 </div>
 
 <h2>Checks ({{ r.checks }} run)</h2>
-<div class="card">
+<div class="recon-card">
 {% if r.problems %}<p style="color:var(--bad)"><b>{{ r.problems|length }} thing{{ r.problems|length|pluralize }} to look at:</b></p><ul>{% for p in r.problems %}<li>{{ p }}</li>{% endfor %}</ul>
 {% else %}<p style="color:var(--ok)"><b>All checks passed.</b> Every M-PESA payment on a receipt is backed by a Safaricom payment, and today's payments add up by status.</p>{% endif %}
 </div>
 
 <h2>Received on {{ day|date:"d M Y" }}, by status</h2>
+<div class="recon-table">
 <table><tr><th>Status</th><th class="num">Payments</th><th class="num">KES</th></tr>
 {% for status, v in r.by_status.items %}<tr><td>{{ status }}</td><td class="num">{{ v.count }}</td><td class="num">{{ v.total }}</td></tr>{% endfor %}</table>
+</div>
 
 <h2>Waiting: confirmed by Safaricom, not used on any sale</h2>
+<div class="recon-table">
 <table><tr><th>Received</th><th>M-PESA code</th><th>From</th><th>Source</th><th class="num">KES</th><th></th></tr>
 {% for t in r.waiting.rows %}<tr><td>{{ t.created_at|date:"d M H:i" }}</td><td><b>{{ t.trans_id }}</b></td><td>{{ t.customer_name|default:"Name not provided" }} <span class="muted">{{ t.payer_ref }}</span></td><td>{{ t.get_source_display }}</td><td class="num">{{ t.amount }}</td>
 <td>{% if can_act %}<form method="post" style="display:flex;gap:6px">{% csrf_token %}<input type="hidden" name="action" value="set_aside"><input type="hidden" name="txn_id" value="{{ t.pk }}"><input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
 <input name="reason" placeholder="Reason (optional)" style="width:230px"><button class="ghost" type="submit">Set aside</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="muted">Nothing is waiting.</td></tr>{% endfor %}</table>
+</div>
 
 <h2>Set aside</h2>
+<div class="recon-table">
 <table><tr><th>Received</th><th>M-PESA code</th><th class="num">KES</th><th>Set aside by</th><th>Reason</th><th></th></tr>
 {% for t in r.ignored.rows %}<tr><td>{{ t.created_at|date:"d M H:i" }}</td><td>{{ t.trans_id }}</td><td class="num">{{ t.amount }}</td><td>{{ t.resolved_by.display_name }}<br><span class="muted">{{ t.resolved_at|date:"d M H:i" }}</span></td><td>{{ t.resolution_reason }}</td>
 <td>{% if can_act %}<form method="post" style="display:flex;gap:6px">{% csrf_token %}<input type="hidden" name="action" value="restore"><input type="hidden" name="txn_id" value="{{ t.pk }}"><input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
 <input name="reason" placeholder="Reason (optional)" style="width:190px"><button class="ghost" type="submit">Put back</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="muted">Nothing is set aside.</td></tr>{% endfor %}</table>
+</div>
+</div>
 {% endblock %}

@@ -1,14 +1,14 @@
-{% extends "core/base.html" %}{% block title %}Sales and stock reports{% endblock %}
+{% extends "core/base.html" %}{% block title %}{% if hardware_mode %}Hardware sales and stock reports{% else %}Sales and stock reports{% endif %}{% endblock %}
 {% block content %}
 {% include "core/_report_tabs.html" %}
-<h1>Sales and partial-stock reports</h1>
+<h1>{% if hardware_mode %}Sales and stock reports{% else %}Sales and partial-stock reports{% endif %}</h1>
 
 <form method="get" class="filter-form filter-form--dates">
   <div><label for="from">From</label><input id="from" type="date" name="from" value="{{ day_from|date:'Y-m-d' }}"></div>
   <div><label for="to">To</label><input id="to" type="date" name="to" value="{{ day_to|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
   <div class="filter-actions"><button type="submit">Show</button></div>
 </form>
-<nav class="report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a class="btn ghost" href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}">{{ label }}</a>{% endfor %}</nav>
+<nav class="report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a class="btn ghost{% if label == selected_preset %} selected{% endif %}" href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}"{% if label == selected_preset %} aria-current="date"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <p class="muted">Report period: {{ day_from|date:"d M Y" }} to {{ day_to|date:"d M Y" }}.</p>
 <p><a class="btn ghost" href="?from={{ day_from|date:'Y-m-d' }}&amp;to={{ day_to|date:'Y-m-d' }}&amp;csv=1">Download for Excel (CSV)</a></p>
 
@@ -48,16 +48,20 @@
         </div>
         {% endfor %}
       </div>
-      <p class="muted chart-note">Ranked by quantity sold. Bottles, packs and partial measures are counted in their selling units.</p>
+      <p class="muted chart-note">{% if hardware_mode %}Ranked by the product selling units recorded on completed sales.{% else %}Ranked by quantity sold. Bottles, packs and partial measures are counted in their selling units.{% endif %}</p>
     {% else %}<p class="muted">No product sales in this period.</p>{% endif %}
   </section>
 </div>
 <style>
-  .report-charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-  .chart-card{margin:0;padding:16px;min-width:0}
+  .report-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .report-presets .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:0;border-radius:999px;background:var(--cl-01-clay);color:var(--text);font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 11px 18px -15px var(--cl-01-shade),inset 0 -5px 9px -8px var(--cl-01-shade),inset 0 5px 9px -8px var(--cl-01-light);transition:transform .18s ease}
+  .report-presets .btn:hover{transform:translateY(-1px)}
+  .report-presets .btn.selected{background:var(--btn);color:var(--btn-fg);box-shadow:0 10px 16px -12px var(--cl-01-shade)}
+  .report-charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));min-width:0}
+  .chart-card{box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:16px;min-width:0;overflow:hidden}
   .chart-card h3{margin:0 0 14px;font:600 17px var(--serif)}
   .chart-bars{display:grid;gap:9px}
-  .chart-row{display:grid;grid-template-columns:minmax(52px,72px) minmax(50px,1fr) minmax(76px,auto);align-items:center;gap:9px;font-size:12px}
+  .chart-row{display:grid;grid-template-columns:minmax(0,72px) minmax(0,1fr) minmax(0,auto);align-items:center;gap:9px;font-size:12px}
   .chart-label,.chart-value{color:var(--muted);font-variant-numeric:tabular-nums}
   .chart-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chart-value{text-align:right}
@@ -77,9 +81,11 @@
   .sales-mix-details dt{color:var(--muted);font-size:11px}
   .sales-mix-details dd{margin:0;color:var(--text);font-size:12px;font-weight:600;text-align:right;overflow-wrap:anywhere}
   .sales-mix-details dd small{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:400}
-  @media(max-width:480px){.chart-row{grid-template-columns:58px minmax(35px,1fr) 70px;gap:6px;font-size:11px}}
+  @media(max-width:480px){.chart-row{grid-template-columns:minmax(0,58px) minmax(0,1fr) minmax(0,70px);gap:6px;font-size:11px}.chart-value{overflow-wrap:anywhere}}
+  @media(prefers-reduced-motion:reduce){.report-presets .btn,.chart-bar{transition:none}}
 </style>
 
+{% if not hardware_mode %}
 <h2>Sales mix</h2>
 <div class="sales-mix-grid">
   <article class="sales-mix-card"><h3>Full bottles / base units</h3>
@@ -134,8 +140,30 @@
   </tr>
   {% empty %}<tr><td colspan="9" class="muted">No completed sales or approved refunds in this period.</td></tr>{% endfor %}
 </table>
+{% else %}
+<h2>Sales mix</h2>
+<div class="sales-mix-grid">
+  <article class="sales-mix-card"><h3>Whole product units</h3><dl class="sales-mix-stats">
+    <div><dt>Sold</dt><dd>{{ r.summary.full_bottles_sold }}</dd></div>
+    <div><dt>Refunded</dt><dd>{{ r.summary.full_bottles_refunded }}</dd></div>
+  </dl></article>
+  <article class="sales-mix-card"><h3>Refunds</h3><dl class="sales-mix-details">
+    <div><dt>Gross</dt><dd>KES {{ r.summary.refunds_gross }}<small>Including VAT</small></dd></div>
+    <div><dt>Net</dt><dd>KES {{ r.summary.refunds_net }}<small>Excluding VAT</small></dd></div>
+  </dl></article>
+</div>
+<h2>Sales and refunds by product unit</h2>
+<table><tr><th>Product</th><th>Unit</th><th class="num">Sold</th><th class="num">Refunded</th><th class="num">Sales (incl. VAT)</th><th class="num">Refunds (incl. VAT)</th><th class="num">Net revenue (excl. VAT)</th></tr>
+{% for row in hardware_units %}<tr><td>{{ row.product_name }}</td><td>{{ row.selling_unit }}</td><td class="num">{{ row.quantity_sold }}</td><td class="num">{{ row.quantity_refunded }}</td><td class="num">{{ row.sales_gross }}</td><td class="num">{{ row.refunds_gross }}</td><td class="num">{{ row.net_revenue }}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No whole-item sales in this period.</td></tr>{% endfor %}</table>
+{% endif %}
 
 <h2>Sales by day, cashier and POS authorizer</h2>
+{% if hardware_mode %}
+<table><tr><th>Day</th><th>Cashier</th><th>Shift authorized by</th><th class="num">Sales</th><th class="num">Revenue (excl. VAT)</th></tr>
+{% for row in r.sales_by_cashier %}<tr><td>{{ row.day|date:"D d M Y" }}</td><td>{{ row.cashier }}</td><td>{{ row.authorized_by }}</td><td class="num">{{ row.sale_count }}</td><td class="num">{{ row.sales_revenue }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No sales in this period.</td></tr>{% endfor %}</table>
+{% else %}
 <table>
   <tr><th>Day</th><th>Cashier</th><th>Shift authorized by</th><th class="num">Sales</th><th class="num">Full bottles</th><th class="num">Partial measures</th><th class="num">Full volume (ml)</th><th class="num">Partial volume (ml)</th><th class="num">Total volume (ml)</th><th class="num">Full sales revenue</th><th class="num">Partial sales revenue</th><th class="num">Sales revenue (excl. VAT)</th></tr>
   {% for row in r.sales_by_cashier %}
@@ -147,8 +175,14 @@
     <td class="num">{{ row.full_revenue }}</td><td class="num">{{ row.partial_revenue }}</td><td class="num">{{ row.sales_revenue }}</td></tr>
   {% empty %}<tr><td colspan="12" class="muted">No sales in this period.</td></tr>{% endfor %}
 </table>
+{% endif %}
 
 <h2>Refunds by approval day</h2>
+{% if hardware_mode %}
+<table><tr><th>Day</th><th>Requested by</th><th>Approved by</th><th class="num">Refunds</th><th class="num">Refund amount (incl. VAT)</th></tr>
+{% for row in r.refunds_by_day %}<tr><td>{{ row.day|date:"D d M Y" }}</td><td>{{ row.requested_by }}</td><td>{{ row.approved_by }}</td><td class="num">{{ row.refund_count }}</td><td class="num">{{ row.gross }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No approved refunds in this period.</td></tr>{% endfor %}</table>
+{% else %}
 <table>
   <tr><th>Day</th><th>Requested by</th><th>Approved by</th><th class="num">Refunds</th><th class="num">Full bottles</th><th class="num">Partial measures</th><th class="num">Full volume (ml)</th><th class="num">Partial volume (ml)</th><th class="num">Total volume (ml)</th><th class="num">Refund amount (incl. VAT)</th></tr>
   {% for row in r.refunds_by_day %}
@@ -160,9 +194,11 @@
     <td class="num">{{ row.gross }}</td></tr>
   {% empty %}<tr><td colspan="10" class="muted">No approved refunds in this period.</td></tr>{% endfor %}
 </table>
+{% endif %}
 
 {% if show_stock %}
 <h2>Current inventory and ledger reconciliation</h2>
+{% if not hardware_mode %}
 {% if inventory.unknown_capacity_count %}<div class="toast error" role="alert">{{ inventory.unknown_capacity_count }} product(s) have sealed stock with no known bottle capacity; total liquid volume is shown as unknown.</div>{% endif %}
 {% if inventory.unit_mismatch_count or inventory.bottle_mismatch_count %}
 <div class="toast error" role="alert">Reconciliation found {{ inventory.unit_mismatch_count }} sealed-stock mismatch(es) and {{ inventory.bottle_mismatch_count }} bottle-volume mismatch(es), totalling {{ inventory.bottle_mismatch_volume_ml }} ml absolute bottle variance.</div>
@@ -188,24 +224,31 @@
 <table><tr><th>Product</th><th>Bottle</th><th class="num">Recorded remaining (ml)</th><th class="num">Ledger balance (ml)</th><th class="num">Difference (ml)</th></tr>
 {% for row in inventory.bottle_mismatches %}<tr><td>{{ row.bottle.product.name }}</td><td>{{ row.bottle.pk }}</td><td class="num">{{ row.remaining_ml }}</td><td class="num">{{ row.ledger_volume_ml }}</td><td class="num">{{ row.difference_ml }}</td></tr>{% endfor %}</table>
 {% endif %}
+{% else %}
+<table><tr><th>Product</th><th>Unit</th><th class="num">Current stock</th><th class="num">Reorder level</th>{% if show_cost %}<th class="num">Stock value at cost (KES)</th>{% endif %}</tr>
+{% for row in inventory.products %}<tr><td>{{ row.product.name }}</td><td>{{ row.product.base_unit }}</td><td class="num">{{ row.product.stock_qty }}</td><td class="num">{{ row.product.reorder_level }}</td>{% if show_cost %}<td class="num">{{ row.stock_value }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="{% if show_cost %}5{% else %}4{% endif %}" class="muted">No products.</td></tr>{% endfor %}</table>
+{% if inventory.unit_mismatches %}<h3>Stock ledger discrepancies</h3><table><tr><th>Product</th><th class="num">Recorded stock</th><th class="num">Ledger balance</th><th class="num">Difference</th></tr>
+{% for row in inventory.unit_mismatches %}<tr><td>{{ row.product.name }}</td><td class="num">{{ row.stock_units }}</td><td class="num">{{ row.ledger_units }}</td><td class="num">{{ row.difference }}</td></tr>{% endfor %}</table>{% endif %}
+{% endif %}
 
 <h2>Stock movement summary, {{ day_from|date:"d M Y" }} to {{ day_to|date:"d M Y" }}</h2>
 <table>
-  <tr><th>Movement</th><th class="num">Events</th><th class="num">Base units (signed)</th><th class="num">Volume (ml, signed)</th>{% if show_cost %}<th class="num">Cost</th>{% endif %}</tr>
-  {% for row in movement_summary %}<tr><td>{{ row.label }}</td><td class="num">{{ row.events }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.volume_ml }}</td>{% if show_cost %}<td class="num">{{ row.cost }}</td>{% endif %}</tr>
-  {% empty %}<tr><td colspan="{% if show_cost %}5{% else %}4{% endif %}" class="muted">No stock movements in this period.</td></tr>{% endfor %}
+  <tr><th>Movement</th><th class="num">Events</th><th class="num">{% if hardware_mode %}Units{% else %}Base units (signed){% endif %}</th>{% if not hardware_mode %}<th class="num">Volume (ml, signed)</th>{% endif %}{% if show_cost %}<th class="num">Cost</th>{% endif %}</tr>
+  {% for row in movement_summary %}<tr><td>{{ row.label }}</td><td class="num">{{ row.events }}</td><td class="num">{{ row.units }}</td>{% if not hardware_mode %}<td class="num">{{ row.volume_ml }}</td>{% endif %}{% if show_cost %}<td class="num">{{ row.cost }}</td>{% endif %}</tr>
+  {% empty %}<tr><td colspan="{% if hardware_mode %}{% if show_cost %}4{% else %}3{% endif %}{% else %}{% if show_cost %}5{% else %}4{% endif %}{% endif %}" class="muted">No stock movements in this period.</td></tr>{% endfor %}
 </table>
 
 <h3>Stock movement details</h3>
 <table>
-  <tr><th>When</th><th>Product</th><th>Movement</th><th class="num">Units</th><th class="num">Volume (ml)</th><th>By</th><th>Approved by</th><th>Reference / reason</th>{% if show_cost %}<th class="num">Cost</th>{% endif %}</tr>
+  <tr><th>When</th><th>Product</th><th>Movement</th><th class="num">Units</th>{% if not hardware_mode %}<th class="num">Volume (ml)</th>{% endif %}<th>By</th><th>Approved by</th><th>Reference / reason</th>{% if show_cost %}<th class="num">Cost</th>{% endif %}</tr>
   {% for movement in movement_page %}
   <tr><td>{{ movement.created_at|date:"d M Y H:i" }}</td><td>{{ movement.product.name }}</td>
     <td>{{ movement.get_movement_type_display }}</td><td class="num">{{ movement.quantity }}</td>
-    <td class="num">{{ movement.volume_ml|default_if_none:"-" }}</td><td>{{ movement.user.display_name }}</td>
+    {% if not hardware_mode %}<td class="num">{{ movement.volume_ml|default_if_none:"-" }}</td>{% endif %}<td>{{ movement.user.display_name }}</td>
     <td>{{ movement.approved_by.display_name|default:"-" }}</td><td>{{ movement.reference }} {{ movement.reason }}</td>
     {% if show_cost %}<td class="num">{{ movement.total_cost|default_if_none:"-" }}</td>{% endif %}</tr>
-  {% empty %}<tr><td colspan="{% if show_cost %}9{% else %}8{% endif %}" class="muted">No stock movements in this period.</td></tr>{% endfor %}
+  {% empty %}<tr><td colspan="{% if hardware_mode %}{% if show_cost %}8{% else %}7{% endif %}{% else %}{% if show_cost %}9{% else %}8{% endif %}{% endif %}" class="muted">No stock movements in this period.</td></tr>{% endfor %}
 </table>
 {% if movement_page.paginator.num_pages > 1 %}
 <p>{% if movement_page.has_previous %}<a href="?from={{ day_from|date:'Y-m-d' }}&amp;to={{ day_to|date:'Y-m-d' }}&amp;movement_page={{ movement_page.previous_page_number }}">Previous movements</a> {% endif %}

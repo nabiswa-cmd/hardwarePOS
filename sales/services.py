@@ -19,7 +19,7 @@ from accounts import services as auth_services
 from accounts.approval_rules import ApprovalError
 from accounts.permissions import RESTRICTED_ACTIONS
 from catalog import services as catalog_services
-from catalog.models import CodeSequence, Packaging, Product
+from catalog.models import CodeSequence, Packaging, Product, ProductMeasure
 from core import audit
 from core.models import ShopSettings
 from inventory import movement_rules as mr
@@ -148,7 +148,9 @@ def _item(sale, item_id):
 
 def _recalc(sale):
     items = list(sale.items.all())
-    subtotal, discount, total = rules.totals((i.quantity, i.unit_price, i.discount) for i in items)
+    subtotal = sum((i.gross for i in items), Decimal("0.00"))
+    discount = sum((i.discount for i in items), Decimal("0.00"))
+    total = subtotal - discount
     sale.subtotal, sale.discount_total, sale.total = subtotal, discount, total
     sale.save(update_fields=["subtotal", "discount_total", "total"])
     return sale
@@ -160,6 +162,14 @@ def _check_stock(product):
         raise SaleError(f"'{product.name}' is not on sale.")
 
 
+def _check_measured_quantity(product, quantity, base_per_unit):
+    base_quantity = Decimal(str(quantity)) * Decimal(str(base_per_unit))
+    quantum = Decimal("1").scaleb(-product.measurement_precision)
+    if base_quantity.quantize(quantum) != base_quantity:
+        raise SaleError(f"That quantity is finer than this product's {product.measurement_precision}-decimal stock precision.")
+    return base_quantity
+
+
 # --- reading ------------------------------------------------------------------------------------
 
 def active_sale(user, shift):
@@ -169,14 +179,36 @@ def active_sale(user, shift):
 # --- building the cart ---------------------------------------------------------------------------
 
 @transaction.atomic
-def add_item(user, shift, *, code=None, product_id=None, packaging_id=None, selling_unit_id=None, quantity=1):
+def add_item(user, shift, *, code=None, product_id=None, packaging_id=None, selling_unit_id=None,
+             measure_unit_id=None, measured=False, quantity=1):
     """Scan or pick a base product, pack, or server-configured partial selling unit."""
     _need(user, "sales.make", "You are not allowed to use the POS.")
     _shift_still_open(shift)
     qty = _rule(rules.parse_quantity, quantity)
 
     selling_unit = None
-    if selling_unit_id not in (None, ""):
+    measure_unit = None
+    measure_factor = None
+    measure_name = ""
+    if measure_unit_id not in (None, "") or measured:
+        if code or packaging_id or selling_unit_id:
+            raise SaleError("Choose one measured product unit at a time.")
+        try:
+            if measure_unit_id not in (None, ""):
+                measure_unit = ProductMeasure.objects.select_related("product").get(
+                    pk=int(measure_unit_id), product_id=int(product_id), active=True)
+                product = measure_unit.product
+                measure_factor, measure_name = measure_unit.base_quantity, measure_unit.name
+            else:
+                product = Product.objects.get(pk=int(product_id), active=True)
+                measure_factor, measure_name = Decimal("1"), product.base_unit
+        except (Product.DoesNotExist, ProductMeasure.DoesNotExist, TypeError, ValueError):
+            raise SaleError("That measured selling unit is not available.") from None
+        if not product.measurement_precision:
+            raise SaleError(f"'{product.name}' is configured for whole-unit stock only.")
+        _check_measured_quantity(product, qty, measure_factor)
+        packaging = None
+    elif selling_unit_id not in (None, ""):
         if code or product_id or packaging_id:
             raise SaleError("Choose either a selling unit or a product code.")
         try:
@@ -201,7 +233,12 @@ def add_item(user, shift, *, code=None, product_id=None, packaging_id=None, sell
                 raise SaleError("That pack size is not available.")
 
     units = packaging.units_per_pack if packaging else 1
-    price = selling_unit.selling_price if selling_unit else packaging.price if packaging else product.selling_price
+    if measure_unit:
+        price = measure_unit.price
+    elif measured:
+        price = product.selling_price
+    else:
+        price = selling_unit.selling_price if selling_unit else packaging.price if packaging else product.selling_price
     if price <= 0:
         raise SaleError(f"'{product.name}' has no selling price. Ask the manager to set one.")
 
@@ -213,6 +250,7 @@ def add_item(user, shift, *, code=None, product_id=None, packaging_id=None, sell
 
     line = (sale.items.select_for_update()
             .filter(product=product, packaging=packaging, selling_unit=selling_unit,
+                    measure_unit_name=measure_name,
                     discount=0, unit_price=price, list_price=price).first())
     if line:
         line.quantity += qty
@@ -229,6 +267,7 @@ def add_item(user, shift, *, code=None, product_id=None, packaging_id=None, sell
             selling_unit=selling_unit, selling_unit_name=selling_unit.name if selling_unit else "",
             volume_per_unit_ml=selling_unit.volume_ml if selling_unit else None,
             total_volume_ml=selling_unit.volume_ml * qty if selling_unit else None,
+            measure_unit_name=measure_name, measure_base_quantity=measure_factor,
             list_price=price, unit_price=price, discount=Decimal("0.00"),
             line_total=rules.line_total(qty, price, 0))
     _recalc(sale)
@@ -243,6 +282,8 @@ def set_quantity(user, shift, item_id, quantity, *, approval_token=None):
     sale = _locked_sale(user, shift)
     item = _item(sale, item_id)
     new_qty = _rule(rules.parse_quantity, quantity)
+    if item.measure_unit_name:
+        _check_measured_quantity(item.product, new_qty, item.measure_base_quantity)
     old_qty = item.quantity
     if new_qty == old_qty:
         return sale, item
@@ -930,6 +971,7 @@ def shift_summary(shift):
             "card_sales": "0.00", "bank_sales": "0.00", "other_sales": str(snap["other_sales"]),
             "cash_refunds": str(snap["cash_refunds"]), "mpesa_refunds_paid": str(snap["mpesa_refunds_paid"]),
             "refunds_waiting": str(snap["refunds_waiting"]), "cash_paid_out": str(snap["cash_paid_out"]),
+              "cash_collected": str(snap["cash_collected"]),
             "opening_float": str(shift.opening_float), "cash_in_drawer_expected": str(snap["expected_cash"])}
 
 

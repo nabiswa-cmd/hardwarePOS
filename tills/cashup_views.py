@@ -16,8 +16,9 @@ from core.decorators import perm_required
 from core.http import client_ip
 
 from . import cashup
+from . import cash_collection
 from . import cashup_rules as rules
-from .models import CashierShift, CashUp
+from .models import CashCollection, CashierShift, CashUp
 
 
 def _day(raw, default):
@@ -102,9 +103,15 @@ def cashup_detail(request, shift_id):
             elif action == "reopen":
                 cashup.reopen_shift(user, shift.pk, request.POST.get("reason", ""), ip=client_ip(request))
                 messages.success(request, "Shift reopened. The earlier count stays on record and the shift must be counted again.")
+            elif action == "collect":
+                collection = cash_collection.collect_cash(
+                    user, shift.pk, request.POST.get("amount"), request.POST.get("reason", ""),
+                    ip=client_ip(request))
+                messages.success(request, f"KES {collection.amount:,.2f} collected. Receipt {collection.receipt_number}.")
+                return redirect("cash-collection-slip", collection_id=collection.pk)
             else:
                 messages.error(request, "Unknown action.")
-        except (rules.CashupError, PermissionError) as exc:
+        except (rules.CashupError, cash_collection.CashCollectionError, PermissionError) as exc:
             messages.error(request, str(exc))
         return redirect(request.path)
     active = CashUp.objects.select_related("closed_by", "superseded_by").filter(shift=shift, superseded_at__isnull=True).first()
@@ -115,6 +122,8 @@ def cashup_detail(request, shift_id):
         "lines": _slip_lines(active) if active else [], "grid": _grid(),
         "can_close_any": user.can("shifts.close_any") or shift.cashier_id == user.pk,
         "can_reopen": user.can("approve.reopen_shift"),
+        "can_collect_cash": user.can("shifts.close_any"),
+        "collections": CashCollection.objects.filter(shift=shift).select_related("collected_by"),
         "payouts": Expense.objects.select_related("category").filter(shift=shift, paid_from=Expense.CASH_TILL).order_by("id")})
 
 
@@ -125,3 +134,12 @@ def cashup_slip(request, shift_id):
     if cu is None:
         raise Http404
     return render(request, "tills/cashup_slip.html", {"c": cu, "warnings": [], "done": False, "lines": _slip_lines(cu)})
+
+
+@perm_required("shifts.view_all")
+def cash_collection_slip(request, collection_id):
+    collection = (CashCollection.objects.select_related("shift__till", "shift__cashier", "collected_by")
+                  .filter(pk=collection_id).first())
+    if collection is None:
+        raise Http404
+    return render(request, "tills/cash_collection_slip.html", {"collection": collection})

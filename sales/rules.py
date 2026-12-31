@@ -36,21 +36,24 @@ def parse_money(raw, *, field="Amount", allow_zero=False):
 
 def parse_quantity(raw):
     try:
-        value = Decimal(str(raw).strip())
+        value = Decimal(str(raw).strip().replace(",", ""))
     except (InvalidOperation, ValueError):
-        raise RuleError("Quantity must be a whole number.")
-    if not value.is_finite() or value != value.to_integral_value():
-        raise RuleError("Quantity must be a whole number.")
-    value = int(value)
-    if value < 1:
-        raise RuleError("Quantity must be at least 1.")
+        raise RuleError("Quantity must be a valid number.")
+    if not value.is_finite():
+        raise RuleError("Quantity must be a valid number.")
+    raw_value = Decimal(str(raw).strip().replace(",", ""))
+    value = value.quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP)
+    if value != raw_value:
+        raise RuleError("Quantity can have at most six decimal places.")
+    if value <= 0:
+        raise RuleError("Quantity must be more than zero.")
     if value > MAX_QUANTITY:
         raise RuleError(f"Quantity cannot be more than {MAX_QUANTITY}.")
     return value
 
 
 def line_gross(quantity, unit_price):
-    return money(Decimal(unit_price) * int(quantity))
+    return money(Decimal(unit_price) * Decimal(str(quantity)))
 
 
 def line_total(quantity, unit_price, discount=Decimal("0")):
@@ -85,7 +88,7 @@ def discount_needs_approval(discount, gross, max_percent, *, quantity=1, min_uni
     if Decimal(discount) * 100 > Decimal(gross) * Decimal(max_percent):   # exact, no rounding in our favour
         return True
     if min_unit_price is not None and quantity > 0:
-        effective_unit = (Decimal(gross) - Decimal(discount)) / int(quantity)
+        effective_unit = (Decimal(gross) - Decimal(discount)) / Decimal(str(quantity))
         if effective_unit < Decimal(min_unit_price):
             return True
     return False
@@ -137,7 +140,7 @@ def split_tender(total, mpesa_amounts, cash_tendered=None):
 
 def allocate_cost(total_cost, weights):
     """Split a cost across lines in proportion to weights; the pieces always add up to total_cost."""
-    weights = [int(w) for w in weights]
+    weights = [Decimal(str(w)) for w in weights]
     if not weights or any(w <= 0 for w in weights):
         raise RuleError("Nothing to allocate cost to.")
     total_cost, whole = money(total_cost), sum(weights)
@@ -151,7 +154,7 @@ def allocate_cost(total_cost, weights):
 
 
 def base_quantity(quantity, units_per_sale_unit):
-    return int(quantity) * int(units_per_sale_unit)
+    return Decimal(str(quantity)) * Decimal(str(units_per_sale_unit))
 
 
 def sale_number(till_number, day, sequence):

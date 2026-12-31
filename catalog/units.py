@@ -42,11 +42,15 @@ def carton_equivalent(total_units, units_per_pack):
 
 
 def describe_stock(total_units, base_unit="bottle", pack_name=None, units_per_pack=None):
-    """Human text: '2 Carton + 5 bottle (53 bottle)'. Falls back to plain units."""
-    plain = f"{int(total_units)} {base_unit}"
+    """Human text for whole and measured inventory balances."""
+    quantity = Decimal(str(total_units))
+    shown = format(quantity.normalize(), "f")
+    plain = f"{shown} {base_unit}"
     if not pack_name or not units_per_pack or units_per_pack < 2 or total_units < units_per_pack:
         return plain
-    packs, loose = split_stock(total_units, units_per_pack)
+    if quantity != quantity.to_integral_value():
+        return plain
+    packs, loose = split_stock(int(quantity), units_per_pack)
     text = f"{packs} {pack_name}"
     if loose:
         text += f" + {loose} {base_unit}"

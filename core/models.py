@@ -25,6 +25,8 @@ class SingletonModel(models.Model):
 
 
 class ShopSettings(SingletonModel):
+    BUSINESS_WINES = "WINES"
+    BUSINESS_HARDWARE = "HARDWARE"
     COSTING_WAVG = "WAVG"
     COSTING_FIFO = "FIFO"
     POLICY_EVERY_LOGIN = "EVERY_LOGIN"
@@ -32,6 +34,15 @@ class ShopSettings(SingletonModel):
     POLICY_CASHIER_LOGIN = "CASHIER_LOGIN"
 
     shop_name = models.CharField(max_length=120, default="Dragon Annex")
+    business_type = models.CharField(
+        max_length=12, default=BUSINESS_WINES,
+        choices=[(BUSINESS_WINES, "Wines & Spirits"), (BUSINESS_HARDWARE, "Hardware shop")],
+        help_text="Select the product and checkout terminology used by the active POS.",
+    )
+    partial_liquid_selling_enabled = models.BooleanField(
+        default=False,
+        help_text="Allow configured measured liquid selling units in the cashier POS. Disable for whole-item sales.",
+    )
     address = models.CharField(max_length=250, blank=True)
     phone = models.CharField(max_length=60, blank=True)
     email = models.EmailField(blank=True)

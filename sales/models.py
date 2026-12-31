@@ -107,7 +107,11 @@ class SaleItem(models.Model):
         max_digits=12, decimal_places=2, null=True, blank=True,
         help_text="Liquid volume in one full-bottle/pack sale unit, snapshotted when capacity is known.")
 
-    quantity = models.PositiveIntegerField()
+    # Hardware measurements are stored in the original cashier-selected unit and base-unit conversion.
+    measure_unit_name = models.CharField(max_length=40, blank=True)
+    measure_base_quantity = models.DecimalField(max_digits=12, decimal_places=6, null=True, blank=True)
+
+    quantity = models.DecimalField(max_digits=12, decimal_places=6)
     list_price = models.DecimalField(max_digits=12, decimal_places=2, help_text="Catalogue price when added.")
     unit_price = models.DecimalField(max_digits=12, decimal_places=2, help_text="Price actually charged per unit.")
     discount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"),
@@ -133,7 +137,7 @@ class SaleItem(models.Model):
         ordering = ["id"]
         indexes = [models.Index(fields=["product", "-added_at"])]
         constraints = [
-            models.CheckConstraint(condition=Q(quantity__gte=1), name="sale_item_quantity_positive"),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name="sale_item_quantity_positive"),
             models.CheckConstraint(condition=Q(discount__gte=0), name="sale_item_discount_not_negative"),
             models.CheckConstraint(condition=Q(line_total__gte=0), name="sale_item_total_not_negative"),
             # Partial lines: volume snapshot is all-or-nothing, positive, and consistent with quantity.
@@ -153,6 +157,10 @@ class SaleItem(models.Model):
                 condition=(Q(full_volume_per_sale_unit_ml__isnull=True)
                            | Q(full_volume_per_sale_unit_ml__gt=0)),
                 name="sale_item_full_volume_positive"),
+            models.CheckConstraint(
+                condition=(Q(measure_unit_name="", measure_base_quantity__isnull=True)
+                           | (~Q(measure_unit_name="") & Q(measure_base_quantity__gt=0))),
+                name="sale_item_measure_snapshot_consistent"),
         ]
 
     def __str__(self):
@@ -168,7 +176,7 @@ class SaleItem(models.Model):
         and never removes whole bottles here, so existing stock and cost code sees 0 for it."""
         if self.is_partial:
             return 0
-        return self.quantity * self.units_per_sale_unit
+        return self.quantity * self.units_per_sale_unit * (self.measure_base_quantity or 1)
 
     @property
     def gross(self):
@@ -544,8 +552,10 @@ class RefundItem(models.Model):
     product_name = models.CharField(max_length=160)
     selling_unit_name = models.CharField(max_length=40, blank=True)
     requested_restock = models.BooleanField(default=True)
-    quantity = models.PositiveIntegerField()
+    quantity = models.DecimalField(max_digits=12, decimal_places=6)
     volume_ml = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    measure_unit_name = models.CharField(max_length=40, blank=True)
+    measure_base_quantity = models.DecimalField(max_digits=12, decimal_places=6, null=True, blank=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     # Tax snapshot of the refunded amount (same rate as the original sale line), for the eTIMS credit note.
     tax_class = models.CharField(max_length=1, default="B")
@@ -559,7 +569,7 @@ class RefundItem(models.Model):
     class Meta:
         ordering = ["id"]
         constraints = [
-            models.CheckConstraint(condition=Q(quantity__gte=1), name="refund_item_quantity_positive"),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name="refund_item_quantity_positive"),
             models.CheckConstraint(condition=Q(amount__gt=0), name="refund_item_amount_positive"),
             models.CheckConstraint(
                 condition=(Q(volume_ml__isnull=True, selling_unit_name="")

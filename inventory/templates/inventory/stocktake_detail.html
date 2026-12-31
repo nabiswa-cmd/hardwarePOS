@@ -576,7 +576,7 @@
                             id="quantity-{{ c.pk }}"
                             name="quantity"
                             min="0"
-                            step="1"
+                            step="{% if c.product.measurement_precision %}0.001{% else %}1{% endif %}"
                             required
                             value="{% if c.recount_required %}{{ c.counted_qty }}{% endif %}"
                         >

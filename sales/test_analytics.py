@@ -4,6 +4,8 @@ from decimal import Decimal as D
 from django.test import Client
 from django.utils import timezone
 
+from core.models import ShopSettings
+
 from . import analytics, services
 from .tests import SalesCase
 
@@ -60,3 +62,18 @@ class AnalyticsTests(SalesCase):
         self.assertContains(page, 'aria-label="Quick date ranges"')
         self.assertContains(page, 'aria-current="date"')
         self.assertEqual(page.content.decode().count('aria-current="date"'), 1)
+
+    def test_hardware_charts_use_whole_product_units_without_bottle_or_measure_fields(self):
+        self.sell(2)
+        settings = ShopSettings.load()
+        settings.business_type = ShopSettings.BUSINESS_HARDWARE
+        settings.save(update_fields=["business_type"])
+
+        client = Client()
+        client.force_login(self.manager)
+        data = client.get("/manage/charts/data/").json()
+
+        self.assertEqual(data["business_mode"], "HARDWARE")
+        self.assertEqual(data["top_units"][0]["units"], 2)
+        self.assertNotIn("bottles", data["top_units"][0])
+        self.assertNotIn("measures", data["top_units"][0])

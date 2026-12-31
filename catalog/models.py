@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import F, Q
 
@@ -114,9 +114,12 @@ class Product(models.Model):
     wholesale_price = models.DecimalField(null=True, blank=True, **MONEY)
     min_selling_price = models.DecimalField(null=True, blank=True, **MONEY)
 
-    # Never edited directly: only inventory.services changes it, always with a StockMovement.
-    stock_qty = models.IntegerField(default=0, editable=False)
-    reorder_level = models.PositiveIntegerField(default=0)
+    # Quantity is expressed in base_unit. Measurements keep decimal precision in the stock ledger.
+    stock_qty = models.DecimalField(max_digits=18, decimal_places=6, default=Decimal("0"), editable=False)
+    reorder_level = models.DecimalField(max_digits=12, decimal_places=6, default=Decimal("0"))
+    measurement_precision = models.PositiveSmallIntegerField(
+        default=0, validators=[MaxValueValidator(3)],
+        help_text="Decimal places allowed for measured stock and sales. Use 3 for kg/g and 2 for metres/cm.")
 
     tax_class = models.CharField(
         max_length=1, default="B",
@@ -194,6 +197,36 @@ class Packaging(models.Model):
     @property
     def price(self):
         return units.pack_price(self.product.selling_price, self.units_per_pack, self.selling_price)
+
+
+class ProductMeasure(models.Model):
+    """A product-specific unit the cashier can choose for a measured sale."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="measures")
+    name = models.CharField(max_length=40, help_text="For example g, 100 g, 1.5 m, or half bag.")
+    base_quantity = models.DecimalField(
+        max_digits=12, decimal_places=6, validators=[MinValueValidator(Decimal("0.000001"))],
+        help_text="Amount of the product's inventory unit represented by one of these units.")
+    selling_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+                                        help_text="Optional price for one of these units; blank uses the base-unit price.")
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["product", "name"], name="uniq_product_measure_name"),
+            models.CheckConstraint(condition=Q(base_quantity__gt=0), name="product_measure_base_qty_positive"),
+            models.CheckConstraint(condition=Q(selling_price__isnull=True) | Q(selling_price__gte=0),
+                                    name="product_measure_price_nonnegative"),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.product.name})"
+
+    @property
+    def price(self):
+        return (self.selling_price if self.selling_price is not None else
+                (Decimal(self.product.selling_price) * Decimal(self.base_quantity)).quantize(Decimal("0.01")))
 
 
 class SellingUnit(models.Model):

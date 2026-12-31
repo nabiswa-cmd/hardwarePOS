@@ -4,6 +4,8 @@ from . import views, stocktake_views
 
 urlpatterns = [
     path("manage/stocktaking/", stocktake_views.stocktake_overview, name="stocktake-overview"),
+    path("manage/stocktaking/new/", stocktake_views.stocktake_overview, name="stocktake-new"),
+    path("manage/stocktaking/variances/", stocktake_views.stocktake_variances, name="stocktake-variances"),
     path("manage/stocktaking/<int:pk>/", stocktake_views.stocktake_detail, name="stocktake-detail"),
     path("manage/stocktaking/<int:pk>/count/<int:count_id>/", stocktake_views.stocktake_submit_count,
          name="stocktake-submit-count"),

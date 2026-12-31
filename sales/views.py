@@ -2,9 +2,10 @@
 of Phase 3; these are the calls it makes. Every endpoint needs a signed-in cashier with an open shift."""
 from functools import wraps
 import re
+import time
 
 from django.conf import settings
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -103,6 +104,9 @@ def cart(request, shift):
 @post_json
 @_guard
 def cart_add(request, data, shift):
+    shop = ShopSettings.load()
+    if data.get("selling_unit_id") not in (None, "") and not shop.partial_liquid_selling_enabled:
+        return bad("Measured liquid selling is disabled. Add the whole item instead.", 400)
     code = data.get("code")
     quantity = data.get("quantity", 1)
     if code:
@@ -131,10 +135,21 @@ def cart_add(request, data, shift):
                 return JsonResponse({"ok": True, "external_import": True, "needs_setup": True,
                                      "message": message,
                                      "item": {"product_id": product.pk, "name": product.name, "code": scanned_code}})
-    sale, line = services.add_item(
-        request.user, shift, code=code, product_id=data.get("product_id"),
-        packaging_id=data.get("packaging_id"), selling_unit_id=data.get("selling_unit_id"),
-        quantity=quantity)
+    add_args = {
+        "code": code, "product_id": data.get("product_id"),
+        "packaging_id": data.get("packaging_id"), "selling_unit_id": data.get("selling_unit_id"),
+        "quantity": quantity,
+    }
+    for attempt in range(3):
+        try:
+            sale, line = services.add_item(request.user, shift, **add_args)
+            break
+        except OperationalError as exc:
+            if "locked" not in str(exc).lower():
+                raise
+            if attempt == 2:
+                return JsonResponse({"ok": False, "error": "The cart is busy. Please try again."}, status=503)
+            time.sleep(0.08 * (attempt + 1))
     return _cart(request, shift, added=line.pk)
 
 
@@ -428,6 +443,8 @@ def pos_config(request, shift):
                     or ReceiptAgentDevice.SCANNER_USB_CAMERA)
     return JsonResponse({
         "ok": True, "shop": shop.shop_name, "till": shift.till.name, "till_number": shift.till.number,
+        "business_type": shop.business_type,
+        "partial_liquid_selling_enabled": shop.partial_liquid_selling_enabled,
         "scanner_mode": scanner_mode,
         "cashier": user.display_name, "authorized_by": shift.authorized_by.display_name,
         "owner": auth_services.is_exempt(user),

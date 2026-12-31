@@ -53,7 +53,7 @@ def can_approve(user):
 
 def _refunded(item):
     row = RefundItem.objects.filter(sale_item=item, refund__status__in=LIVE).aggregate(q=Sum("quantity"), a=Sum("amount"))
-    return int(row["q"] or 0), rules.money(row["a"] or 0)
+    return Decimal(row["q"] or 0), rules.money(row["a"] or 0)
 
 
 def sale_lines(sale):
@@ -64,6 +64,8 @@ def sale_lines(sale):
         volume_per_unit = item.volume_per_unit_ml if item.is_partial else None
         out.append({"item_id": item.pk, "name": item.product_name, "pack": item.pack_name,
                     "selling_unit": item.selling_unit_name, "sold": item.quantity, "left": left,
+                    "measure_unit": item.measure_unit_name,
+                    "measure_base_quantity": str(item.measure_base_quantity) if item.measure_base_quantity else None,
                     "volume_per_unit_ml": str(volume_per_unit) if volume_per_unit is not None else None,
                     "sold_volume_ml": str(item.total_volume_ml) if item.is_partial else None,
                     "left_volume_ml": str(volume_per_unit * left) if volume_per_unit is not None else None,
@@ -135,10 +137,9 @@ def request_refund(user, shift, sale_id, lines, reason, method, restock=True, re
             item_id_value = Decimal(str(raw_item_id))
             quantity_value = Decimal(str(raw_qty or 0))
             if (not item_id_value.is_finite() or item_id_value != item_id_value.to_integral_value()
-                    or item_id_value < 1 or not quantity_value.is_finite()
-                    or quantity_value != quantity_value.to_integral_value() or quantity_value < 0):
+                    or item_id_value < 1 or not quantity_value.is_finite() or quantity_value < 0):
                 raise InvalidOperation
-            item_id, qty = int(item_id_value), int(quantity_value)
+            item_id, qty = int(item_id_value), quantity_value
         except (InvalidOperation, TypeError, ValueError, AttributeError):
             raise SaleError("A refund line is not valid.")
         if item_id in seen:
@@ -151,6 +152,14 @@ def request_refund(user, shift, sale_id, lines, reason, method, restock=True, re
     items = {i.pk: i for i in SaleItem.objects.filter(sale=sale, pk__in=wanted)}
     if len(items) != len(wanted):
         raise SaleError("One of those items is not on this sale.")
+    for item_id, (qty, _back) in wanted.items():
+        line = items[item_id]
+        if not line.measure_unit_name and qty != qty.to_integral_value():
+            raise SaleError("This sale line can only be refunded in whole units.")
+        if line.measure_unit_name:
+            quantum = Decimal("1").scaleb(-line.product.measurement_precision)
+            if (qty * line.measure_base_quantity).quantize(quantum) != qty * line.measure_base_quantity:
+                raise SaleError(f"Refund quantity must fit the stock precision for {line.product.base_unit}.")
     if request_key:
         existing = Refund.objects.select_for_update().filter(request_key=request_key).first()
         if existing:
@@ -190,6 +199,8 @@ def request_refund(user, shift, sale_id, lines, reason, method, restock=True, re
     for item, qty, amount, taxable, vat, back, volume in parts:
         RefundItem.objects.create(refund=refund, sale_item=item, product_name=item.product_name, quantity=qty, amount=amount,
                                   selling_unit_name=item.selling_unit_name if item.is_partial else "",
+                                  measure_unit_name=item.measure_unit_name,
+                                  measure_base_quantity=item.measure_base_quantity,
                                   requested_restock=back, volume_ml=volume, tax_class=item.tax_class,
                                   tax_rate=item.tax_rate, taxable_amount=taxable, tax_amount=vat, restock=back)
     audit.record("refund.requested", actor=user, object_type="refund", object_ref=number,
@@ -391,9 +402,7 @@ def approve_refund(user, refund_id, approval_token=None, restock=None):
                         "partial volume snapshot."
                     )
 
-                base_quantity = (
-                    item.quantity * sale_item.units_per_sale_unit
-                )
+                base_quantity = item.quantity * sale_item.units_per_sale_unit * (item.measure_base_quantity or 1)
 
                 unit_cost = (
                     costing.q4(

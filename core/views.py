@@ -273,12 +273,17 @@ def service_worker(request):
 @require_http_methods(["GET", "POST"])
 @perm_required("settings.manage")
 def interface_settings(request):
-    """Manage the owner destination for remote authorization requests."""
+    """Manage business mode, liquid selling and remote authorization settings."""
     shop = ShopSettings.load()
     error = ""
     saved = False
     if request.method == "POST":
         email = request.POST.get("remote_approval_email", "").strip()
+        business_type = request.POST.get("business_type", shop.business_type)
+        partial_liquid_selling_enabled = (
+            request.POST.get("partial_liquid_selling_enabled") == "on"
+            if "business_type" in request.POST else shop.partial_liquid_selling_enabled
+        )
         from django.core.validators import validate_email
         from django.core.exceptions import ValidationError
         try:
@@ -286,9 +291,18 @@ def interface_settings(request):
                 validate_email(email)
         except ValidationError:
             error = "Enter a valid manager email address."
+        if business_type not in (ShopSettings.BUSINESS_WINES, ShopSettings.BUSINESS_HARDWARE):
+            error = "Choose Wines & Spirits or Hardware shop."
+        if error:
+            shop.remote_approval_email = email
+            if business_type in (ShopSettings.BUSINESS_WINES, ShopSettings.BUSINESS_HARDWARE):
+                shop.business_type = business_type
+            shop.partial_liquid_selling_enabled = partial_liquid_selling_enabled
         else:
             shop.remote_approval_email = email
-            shop.save(update_fields=["remote_approval_email"])
+            shop.business_type = business_type
+            shop.partial_liquid_selling_enabled = partial_liquid_selling_enabled
+            shop.save(update_fields=["remote_approval_email", "business_type", "partial_liquid_selling_enabled"])
             saved = True
     return render(request, "core/interface_settings.html", {
         "shop": shop, "saved": saved, "error": error,

@@ -495,7 +495,7 @@ class ReceiptTests(SalesCase):
         data, lines = receipt.render(receipt.get_completed(self.done.pk))
         text = "\n".join(lines)
         for needle in (self.done.number, "Wanjiku Mwangi", "Cashier: cash1", "Authorized by: sup",
-                       "Johnnie Walker Black 750ml", "3,500.00", "Change", "500.00"):
+                       "K8 SYSTEMS", "SALES RECEIPT", "Johnnie Walker Black 750ml", "3,500.00", "Change", "500.00"):
             self.assertIn(needle, text)
         self.assertNotIn("DUPLICATE", text)
 

@@ -1,13 +1,21 @@
 /* Charts screen. Colours follow the viewer's light / dark choice (theme.js sets data-theme on <html>). */
 .viz{--surface:transparent;--ink:#18201b;--ink-2:#56615b;--grid:rgba(6,17,12,.12);--s1:#2a78d6;--tip-bg:#fcfcfb;--tip-ink:#18201b}
 :root[data-theme="dark"] .viz{--ink:#f0efec;--ink-2:#c3c2b7;--grid:rgba(255,255,255,.12);--s1:#3987e5;--tip-bg:#1a1a19;--tip-ink:#f0efec}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
-.kpi{padding:14px 16px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:14px 0;min-width:0}
+.kpi{min-width:0;padding:14px 16px;background:var(--cl-01-clay,var(--glass));border:0;border-radius:16px;box-shadow:0 14px 22px -18px var(--cl-01-shade),inset 0 -6px 10px -9px var(--cl-01-shade),inset 0 6px 10px -9px var(--cl-01-light);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .kpi span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.kpi b{display:block;margin-top:4px;font:600 24px var(--serif);font-variant-numeric:tabular-nums}
+.kpi b{display:block;max-width:100%;margin-top:4px;font:600 clamp(19px,2vw,24px) var(--serif);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi small{color:var(--muted)}
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.charts{display:grid;width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 .charts .wide{grid-column:1/-1}
+.chart-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden}
+.chart-head,.chart-head>div,.plot,.chart-card>div{min-width:0;max-width:100%}
+.plot{overflow:hidden}
+.chart-card .hb{min-width:0}
+.chart-card .hb-row{grid-template-columns:minmax(0,34%) minmax(0,1fr) auto}
+.chart-card .hb-label{min-width:0}
+.chart-card .hb-val{min-width:0;white-space:nowrap}
+.chart-card .tv{max-width:100%;overflow:hidden}
 @media (max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
 .charts-filter{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0}
 .charts-filter>div{flex:1 1 190px;min-width:0}
@@ -16,8 +24,9 @@
 .charts-filter-submit button{min-width:120px}
 .period-presets{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
 .period-presets>span{margin-right:4px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.period-presets .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;font-size:11px}
-.period-presets .selected{color:var(--text);border-color:var(--gold);background:var(--nav-on)}
+.period-presets .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:0;border-radius:999px;background:var(--cl-01-clay,var(--surface));color:var(--text);font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 11px 18px -15px var(--cl-01-shade),inset 0 -5px 9px -8px var(--cl-01-shade),inset 0 5px 9px -8px var(--cl-01-light);transition:transform .18s ease,box-shadow .18s ease}
+.period-presets .btn:hover{transform:translateY(-1px)}
+.period-presets .selected{color:var(--btn-fg,#fff);background:var(--btn,#720026);box-shadow:0 10px 16px -12px var(--cl-01-shade)}
 .chart-card{margin:0}
 .chart-card h3{margin:0 0 2px;font:600 16px var(--serif)}
 .chart-card .note{margin:0 0 10px;color:var(--muted);font-size:13px}
@@ -55,7 +64,10 @@
   .period-presets .btn{flex:1 1 auto;padding-right:9px;padding-left:9px}
   .chart-head{align-items:flex-start}
   .seg button{min-height:40px;padding-right:9px;padding-left:9px}
+  .charts{grid-template-columns:minmax(0,1fr)}
+  .charts .wide{grid-column:auto}
 }
+@media(prefers-reduced-motion:reduce){.period-presets .btn{transition:none}}
 details.tv{margin-top:10px}details.tv summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 details.tv table{margin-top:8px;font-size:13px}
 .empty-note{padding:26px 0;color:var(--muted);text-align:center}

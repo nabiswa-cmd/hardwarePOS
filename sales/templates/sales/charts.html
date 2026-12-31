@@ -36,7 +36,7 @@
         <div><h3>Best-selling products</h3></div>
         <div class="seg" role="group" aria-label="Rank products by">
           <button type="button" data-products="revenue" aria-pressed="true">By money</button>
-          <button type="button" data-products="units" aria-pressed="false">By number sold</button>
+          <button type="button" data-products="units" aria-pressed="false">{% if hardware_mode %}By units sold{% else %}By number sold{% endif %}</button>
         </div>
       </div>
       <div class="plot" id="c-products"></div>

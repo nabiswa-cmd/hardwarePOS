@@ -1,9 +1,14 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+
+
+def _cash_collection_receipt_number():
+    return f"COL-{uuid4().hex[:10].upper()}"
 
 
 class Till(models.Model):
@@ -80,6 +85,25 @@ class CashierShift(models.Model):
         return f"{self.till} / {self.cashier} / {self.opened_at:%Y-%m-%d %H:%M}"
 
 
+class CashCollection(models.Model):
+    """Supervisor-recorded cash removed from an open till during a shift."""
+
+    shift = models.ForeignKey(CashierShift, on_delete=models.PROTECT, related_name="cash_collections")
+    receipt_number = models.CharField(max_length=24, unique=True, default=_cash_collection_receipt_number)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    reason = models.CharField(max_length=250)
+    collected_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                     related_name="cash_collections")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="cash_collection_positive")]
+
+    def __str__(self):
+        return f"{self.receipt_number}: {self.amount} from {self.shift.till}"
+
+
 class CashUp(models.Model):
     """The count of a till drawer when a shift is closed. A record, never edited.
 
@@ -99,6 +123,8 @@ class CashUp(models.Model):
     cash_sales = models.DecimalField(max_digits=14, decimal_places=2)
     cash_refunds = models.DecimalField(max_digits=14, decimal_places=2, help_text="Cash handed back to customers from this drawer.")
     cash_paid_out = models.DecimalField(max_digits=14, decimal_places=2, help_text="Expenses paid in cash from this drawer.")
+    cash_collected = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"),
+                                         help_text="Cash collected from the drawer during the shift.")
     expected_cash = models.DecimalField(max_digits=14, decimal_places=2)
     counted_cash = models.DecimalField(max_digits=14, decimal_places=2)
     variance = models.DecimalField(max_digits=14, decimal_places=2, help_text="Counted minus expected. Negative = short.")

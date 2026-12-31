@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 {% block title %}Remote authorization settings{% endblock %}
-{% block crumb %}Remote authorization{% endblock %}
+{% block crumb %}POS configuration{% endblock %}
 
 {% block content %}
 <style>
@@ -10,17 +10,28 @@
 .remote-settings .panel{padding:22px;margin:0 0 18px}
 .remote-settings label{display:block;margin:0 0 7px;font-size:13px;font-weight:650}
 .remote-settings input[type=email]{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+.remote-settings select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+.remote-settings .check{display:flex;align-items:flex-start;gap:10px;margin-top:14px}.remote-settings .check input{margin-top:3px}
 .remote-settings button{padding:12px 18px;border:0;border-radius:12px;background:var(--cl-01-clay);color:var(--cl-01-ink);font-weight:700;cursor:pointer}
 .remote-settings .alert{padding:12px;border-radius:12px;margin:12px 0;background:#ffe3da;color:#6c3d32}
 .remote-settings .error{background:#ffe3da;color:#8b342a}
 </style>
 <div class="remote-settings">
-  <h1>Remote authorization</h1>
-  <p class="muted">Choose the manager account that receives remote POS opening requests and owner approvals.</p>
+  <h1>POS and remote authorization settings</h1>
+  <p class="muted">Choose the business mode and the manager account that receives POS opening requests and owner approvals.</p>
   {% if saved %}<div class="alert" role="status">Settings saved successfully.</div>{% endif %}
   {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
   <form method="post">
     {% csrf_token %}
+    <section class="panel">
+      <label for="business_type">Business mode</label>
+      <select id="business_type" name="business_type">
+        <option value="WINES" {% if shop.business_type == 'WINES' %}selected{% endif %}>Wines &amp; Spirits</option>
+        <option value="HARDWARE" {% if shop.business_type == 'HARDWARE' %}selected{% endif %}>Hardware shop</option>
+      </select>
+      <p class="muted">Hardware mode uses each product’s configured unit (piece, bag, box, sheet, roll, or your own unit) in the till and stock views. Categories, brands, barcodes, suppliers, receiving, adjustments, refunds and reports use the existing workflows.</p>
+      <label class="check"><input type="checkbox" name="partial_liquid_selling_enabled" {% if shop.partial_liquid_selling_enabled %}checked{% endif %}><span><strong>Allow measured liquid sales</strong><br><span class="muted">Leave off for whole-item checkout. Historic sales and the existing measured-sale records are preserved.</span></span></label>
+    </section>
     <section class="panel">
       <label for="remote_approval_email">Approving manager email</label>
       <input type="email" id="remote_approval_email" name="remote_approval_email" value="{{ shop.remote_approval_email }}" placeholder="manager@example.com">

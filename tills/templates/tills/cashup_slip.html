@@ -19,6 +19,7 @@ Opened {{ c.shift.opened_at|date:"d M Y H:i" }} &middot; closed {{ c.closed_at|d
 <tr><td>Cash sales</td><td class="num">+ {{ c.cash_sales }}</td></tr>
 <tr><td>Cash refunds handed back</td><td class="num">- {{ c.cash_refunds }}</td></tr>
 <tr><td>Cash paid out (expenses)</td><td class="num">- {{ c.cash_paid_out }}</td></tr>
+<tr><td>Cash collected during shift</td><td class="num">- {{ c.cash_collected }}</td></tr>
 <tr><td><b>Expected in drawer</b></td><td class="num"><b>{{ c.expected_cash }}</b></td></tr>
 <tr><td><b>Counted</b></td><td class="num"><b>{{ c.counted_cash }}</b></td></tr>
 <tr><td><b>Difference</b></td><td class="num"><b>{% if c.variance == 0 %}Balanced{% elif c.variance > 0 %}Over by {{ c.variance }}{% else %}Short by {{ c.variance|cut:"-" }}{% endif %}</b></td></tr>

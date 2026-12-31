@@ -1,0 +1,76 @@
+{% extends "core/base.html" %}
+{% block title %}Stocktake variances{% endblock %}
+{% block content %}
+<style>
+.stocktake-variance-page{display:grid;gap:18px;min-width:0}
+.stocktake-variance-page .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.stocktake-variance-page .page-head h1{margin:0 0 5px;font-size:clamp(23px,3vw,31px)}
+.stocktake-variance-page .sub,.stocktake-variance-page .muted{color:var(--muted)}
+.stocktake-variance-page .sub{margin:0}
+.stocktake-variance-page .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stocktake-variance-page .stat-card,.stocktake-variance-page .section-card{min-width:0;padding:16px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -3px 7px rgba(126,28,45,.06)}
+.stocktake-variance-page .stat-label{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.stocktake-variance-page .stat-value{display:block;margin-top:6px;font-size:25px;font-variant-numeric:tabular-nums}
+.stocktake-variance-page .section-heading{margin-bottom:12px}
+.stocktake-variance-page .section-heading h2{margin:0 0 4px}
+.stocktake-variance-page .section-heading p{margin:0;font-size:12px}
+.stocktake-variance-page .table-wrap{overflow:auto}
+.stocktake-variance-page table{width:100%;border-collapse:collapse}
+.stocktake-variance-page th,.stocktake-variance-page td{padding:10px 8px;text-align:left;vertical-align:top}
+.stocktake-variance-page th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stocktake-variance-page td{font-size:13px}
+.stocktake-variance-page .num{text-align:right}
+.stocktake-variance-page .empty-state{text-align:center;color:var(--muted);padding:28px}
+.stocktake-variance-page .pagination{display:flex;justify-content:center;align-items:center;gap:16px;padding-top:14px}
+.stocktake-variance-page .pagination a,.stocktake-variance-page .back-link{color:var(--link);font-weight:650;text-decoration:none}
+.stocktake-variance-page .pagination a:hover,.stocktake-variance-page .back-link:hover{text-decoration:underline}
+@media(max-width:760px){.stocktake-variance-page .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stocktake-variance-page th{white-space:nowrap}}
+[data-theme="dark"] .stocktake-variance-page .stat-card,[data-theme="dark"] .stocktake-variance-page .section-card{box-shadow:var(--shadow),inset 0 2px 4px rgba(255,255,255,.07),inset 0 -3px 7px rgba(0,0,0,.18)}
+</style>
+<div class="stocktake-variance-page">
+  <div class="page-head">
+    <div>
+      <h1>Stocktake variances</h1>
+      <p class="sub">Physical counts that differed from the expected stock balance.</p>
+    </div>
+    <a class="back-link" href="{% url 'stocktake-overview' %}">All stocktakes</a>
+  </div>
+
+  <section class="stats-grid" aria-label="Variance summary">
+    <article class="stat-card"><span class="stat-label">Items with variance</span><strong class="stat-value">{{ summary.count|default:0 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Surplus counts</span><strong class="stat-value">{{ summary.surplus|default:0 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Short counts</span><strong class="stat-value">{{ summary.shortage|default:0 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Net unit difference</span><strong class="stat-value">{{ summary.net|default:0 }}</strong></article>
+  </section>
+
+  <section class="section-card">
+    <div class="section-heading"><div><h2>Variance history</h2><p class="muted">Differences are counted quantity minus expected quantity.</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stocktake</th><th>Product</th><th class="num">Expected</th><th class="num">Counted</th><th class="num">Variance</th><th>Counted by</th><th>Adjustment</th><th></th></tr></thead>
+        <tbody>
+          {% for row in page %}
+          <tr>
+            <td data-label="Stocktake"><a href="{% url 'stocktake-detail' row.session_id %}">{{ row.session.name }}</a><div class="muted">{{ row.session.started_at|date:"d M Y H:i" }}</div></td>
+            <td data-label="Product">{{ row.product.name }}</td>
+            <td data-label="Expected" class="num">{% if row.expected_at_count is not None %}{{ row.expected_at_count }}{% else %}{{ row.snapshot_qty }}{% endif %}</td>
+            <td data-label="Counted" class="num">{% if row.counted_qty is not None %}{{ row.counted_qty }}{% else %}—{% endif %}</td>
+            <td data-label="Variance" class="num"><strong>{% if row.variance > 0 %}+{% endif %}{{ row.variance }}</strong></td>
+            <td data-label="Counted by">{% if row.recounted_by %}{{ row.recounted_by.display_name }} (recount){% else %}{{ row.counted_by.display_name|default:"—" }}{% endif %}</td>
+            <td data-label="Adjustment">{% if row.adjustment_movement %}Posted{% elif row.session.status == "APPROVED" %}No adjustment needed{% else %}Awaiting approval{% endif %}</td>
+            <td><a href="{% url 'stocktake-detail' row.session_id %}">Open</a></td>
+          </tr>
+          {% empty %}<tr><td colspan="8" class="empty-state">No stocktake variances have been recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Variance report pages">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

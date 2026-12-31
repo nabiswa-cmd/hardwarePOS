@@ -4,13 +4,14 @@ import re
 from decimal import Decimal as D
 from unittest.mock import patch
 
+from django.db import OperationalError
 from django.test import Client
 from django.urls import resolve
 
 from core.models import AuditLog, ReceiptAgentDevice, ShopSettings
 from tills.models import CashierShift
 
-from . import printing, rules
+from . import printing, rules, services
 from .models import ReceiptPrintJob, Sale
 from .tests import SalesCase
 
@@ -54,6 +55,23 @@ class SellPageTests(ScreenCase):
         self.assertEqual((config["cashier"], config["authorized_by"]),
                          (self.cashier.display_name, self.supervisor.display_name))
         self.assertEqual(config["shortcuts"]["complete"], "F9")
+
+    def test_quick_add_retries_a_temporary_sqlite_lock(self):
+        real_add_item = services.add_item
+        attempts = {"count": 0}
+
+        def flaky_add(*args, **kwargs):
+            attempts["count"] += 1
+            if attempts["count"] == 1:
+                raise OperationalError("database is locked")
+            return real_add_item(*args, **kwargs)
+
+        with patch("sales.views.services.add_item", side_effect=flaky_add) as add_item:
+            response = post(self.c, "/api/sales/cart/add/", {"product_id": self.product.pk, "quantity": 1})
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(add_item.call_count, 2)
+        self.assertEqual(response.json()["cart"]["items"][0]["quantity"], 1)
 
     def test_pos_navigation_includes_workspace_links(self):
         cashier_page = self.c.get("/pos/sell/")

@@ -1,5 +1,14 @@
 {% extends "core/base.html" %}{% block title %}Refunds{% endblock %}
 {% block content %}
+<style>
+.refund-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0 24px}
+.refund-kpi{display:grid;align-content:start;gap:7px;min-width:0;padding:16px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow),inset 0 8px 14px -12px rgba(255,255,255,.92),inset 0 -10px 16px -12px rgba(120,20,38,.16)}
+.refund-kpi h2{margin:0;font-size:13px;line-height:1.35}.refund-kpi strong{font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.refund-kpi small{display:block;color:var(--muted);font-weight:500;line-height:1.5}
+.refund-presets{display:flex;flex-wrap:wrap;gap:8px}.refund-table{overflow-x:auto}.refund-table table{min-width:1050px}
+.refund-table td form{margin:4px 0}.refund-table td .row{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:6px;padding:0;background:none;box-shadow:none}
+.refund-table td button{min-height:34px;white-space:nowrap;opacity:1;visibility:visible}
+@media(max-width:600px){.refund-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.refund-kpi{padding:13px}.refund-kpi strong{font-size:18px}}
+</style>
 <h1>Refunds</h1>
 <p class="sub">Approve or reject pending requests here. Payout is completed from the POS.</p>
 
@@ -11,21 +20,21 @@
   <div style="flex:0 0 auto"><a class="btn ghost" href="?from={{ r.day_from|date:'Y-m-d' }}&amp;to={{ r.day_to|date:'Y-m-d' }}&amp;status={{ r.status }}&amp;csv=1">Download (CSV)</a></div>
 </form>
 
-<div class="grid">
-  <div class="tile"><b>Waiting for approval</b><span class="muted">{{ r.waiting.count }} &middot; KES {{ r.waiting.total }}</span></div>
-  <div class="tile"><b>Approved, customer not paid back yet</b><span class="muted">{{ r.owed.count }} &middot; KES {{ r.owed.total }}{% if r.owed_mpesa.count %}<br>of which M-PESA: {{ r.owed_mpesa.count }} &middot; KES {{ r.owed_mpesa.total }}{% endif %}{% if r.late.count %}<br><span style="color:var(--bad)">{{ r.late.count }} older than {{ r.late.hours }} hours (KES {{ r.late.total }})</span>{% endif %}</span></div>
-  <div class="tile"><b>Paid back in cash</b><span class="muted">KES {{ r.paid_cash }}<br>(comes out of the till drawer)</span></div>
-  <div class="tile"><b>Paid back by M-PESA</b><span class="muted">KES {{ r.paid_mpesa }}<br>(never touches the drawer)</span></div>
+<div class="refund-summary" aria-label="Refund totals">
+  <article class="refund-kpi"><h2>Waiting for approval</h2><strong>{{ r.waiting.count }} requests</strong><small>KES {{ r.waiting.total|floatformat:2 }}</small></article>
+  <article class="refund-kpi"><h2>Approved, awaiting payback</h2><strong>{{ r.owed.count }} refunds</strong><small>KES {{ r.owed.total|floatformat:2 }} owed</small>{% if r.owed_mpesa.count %}<small>M-PESA: {{ r.owed_mpesa.count }} · KES {{ r.owed_mpesa.total|floatformat:2 }}</small>{% endif %}{% if r.late.count %}<small style="color:var(--bad)">{{ r.late.count }} older than {{ r.late.hours }} hours · KES {{ r.late.total|floatformat:2 }}</small>{% endif %}</article>
+  <article class="refund-kpi"><h2>Paid back in cash</h2><strong>KES {{ r.paid_cash|floatformat:2 }}</strong><small>Removed from the till drawer</small></article>
+  <article class="refund-kpi"><h2>Paid back by M-PESA</h2><strong>KES {{ r.paid_mpesa|floatformat:2 }}</strong><small>Does not affect drawer cash</small></article>
 </div>
 
 <h2>By status, {{ r.day_from|date:"d M" }} to {{ r.day_to|date:"d M Y" }}</h2>
 <table><tr><th>Status</th><th class="num">Refunds</th><th class="num">KES</th></tr>
-{% for label, v in r.by_status.items %}<tr><td>{{ label }}</td><td class="num">{{ v.count }}</td><td class="num">{{ v.total }}</td></tr>{% endfor %}</table>
+{% for label, v in r.by_status.items %}<tr><td>{{ label }}</td><td class="num">{{ v.count }}</td><td class="num">{{ v.total|floatformat:2 }}</td></tr>{% endfor %}</table>
 
 <h2>Refunds{% if r.status %} ({{ r.status|lower }}){% endif %}</h2>
-<table><tr><th>Requested</th><th>Refund</th><th>Sale</th><th>Method</th><th class="num">KES</th><th>Status</th><th>Items</th><th>Reason</th><th>Who</th><th>Action</th></tr>
+<div class="refund-table"><table><tr><th>Requested</th><th>Refund</th><th>Sale</th><th>Method</th><th class="num">KES</th><th>Status</th><th>Items</th><th>Reason</th><th>Who</th><th>Action</th></tr>
 {% for x in r.rows %}<tr>
-<td>{{ x.requested_at|date:"d M H:i" }}</td><td><b>{{ x.number }}</b></td><td>{{ x.sale.number }}</td><td>{{ x.get_method_display }}</td><td class="num">{{ x.total }}</td>
+<td>{{ x.requested_at|date:"d M H:i" }}</td><td><b>{{ x.number }}</b></td><td>{{ x.sale.number }}</td><td>{{ x.get_method_display }}</td><td class="num">{{ x.total|floatformat:2 }}</td>
 <td>{{ x.get_status_display }}{% if x.pk in r.late_ids %} <span class="pill bad">overdue</span>{% endif %}{% if x.pay_reference %}<br><span class="muted">M-PESA {{ x.pay_reference }}</span>{% endif %}</td>
 <td><details><summary>View items</summary><ul>{% for item in x.items.all %}<li>{{ item.quantity }} &times; {{ item.product_name }}{% if item.selling_unit_name %} ({{ item.selling_unit_name }}){% endif %} &middot; KES {{ item.amount }} &middot; {% if item.restock %}return to stock{% else %}not for resale{% endif %}</li>{% endfor %}</ul></details></td>
 <td>{{ x.reason }}{% if x.reject_reason %}<br><span class="muted">Rejected: {{ x.reject_reason }}</span>{% endif %}</td>
@@ -34,5 +43,5 @@
 <form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="refund_id" value="{{ x.pk }}"><button type="submit">Approve</button></form>
 <form method="post" class="row">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="refund_id" value="{{ x.pk }}"><input name="reason" placeholder="Reason (optional)" aria-label="Rejection reason (optional)"><button class="ghost" type="submit">Reject</button></form>
 {% else %}<span class="muted">Another approver required</span>{% endif %}{% endif %}</td></tr>
-{% empty %}<tr><td colspan="10" class="muted">No refunds in this period.</td></tr>{% endfor %}</table>
+{% empty %}<tr><td colspan="10" class="muted">No refunds in this period.</td></tr>{% endfor %}</table></div>
 {% endblock %}

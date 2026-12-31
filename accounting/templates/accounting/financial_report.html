@@ -4,6 +4,7 @@
 .financial-report-presets{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
 .financial-report-presets a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 15px;border:0;border-radius:999px;background:var(--cl-01-clay);color:var(--text);font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;box-shadow:0 10px 18px -14px var(--cl-01-shade),inset 0 -5px 9px -8px var(--cl-01-shade),inset 0 5px 9px -8px var(--cl-01-light);transition:transform .18s ease,box-shadow .18s ease}
 .financial-report-presets a:hover{transform:translateY(-1px);box-shadow:0 13px 20px -14px var(--cl-01-shade),inset 0 -5px 9px -8px var(--cl-01-shade),inset 0 5px 9px -8px var(--cl-01-light)}
+.financial-report-presets a[aria-current="date"]{background:var(--btn);color:var(--btn-fg);box-shadow:0 10px 16px -12px var(--cl-01-shade)}
 .financial-report-presets a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .financial-report-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:14px;margin:0 0 24px}
 .financial-report-metric{display:flex;min-width:0;min-height:122px;flex-direction:column;align-items:flex-start;gap:7px;padding:17px 18px;border:0;border-radius:20px;background:var(--cl-01-clay);box-shadow:0 18px 28px -22px var(--cl-01-shade),inset 0 -8px 14px -11px var(--cl-01-shade),inset 0 8px 14px -10px var(--cl-01-light)}
@@ -23,7 +24,7 @@
   <div><label for="to">To</label><input id="to" type="date" name="to" value="{{ day_to|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
   <div class="filter-actions"><button type="submit">Show</button></div>
 </form>
-<nav class="financial-report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}">{{ label }}</a>{% endfor %}</nav>
+<nav class="financial-report-presets" aria-label="Quick date ranges">{% for label, a, b in presets %}<a href="?from={{ a|date:'Y-m-d' }}&amp;to={{ b|date:'Y-m-d' }}"{% if label == selected_preset %} aria-current="date"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 
 {% if f.unknown_cost_lines %}<div class="toast error" role="alert">{{ f.unknown_cost_lines }} sold line(s) have no recorded cost, so cost of goods and profit are wrong for this period. Tell whoever maintains the system.</div>{% endif %}
 

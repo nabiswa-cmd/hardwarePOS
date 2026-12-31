@@ -54,12 +54,13 @@ def format_receipt(data, paper_mm=80):
         out += _center("*** DUPLICATE RECEIPT ***", width)
         out += _center(f"COPY - Reprint #{data.get('reprint_number', 1)}", width)
         out.append(rule)
+    out += _center("K8 SYSTEMS", width)
     for line in data.get("header_lines", []):
         out += _center(line, width)
     etims = data.get("etims")
     signed = bool(etims and etims.get("status") == "SUBMITTED")
     # The words TAX INVOICE appear only when KRA's unit has really signed this sale.
-    out += _center("TAX INVOICE" if signed else "RECEIPT", width)
+    out += _center("TAX INVOICE" if signed else "SALES RECEIPT", width)
     out.append(rule)
     out.append(_pair("Receipt:", data["number"], width))
     out.append(_pair("Date:", data["date"], width))

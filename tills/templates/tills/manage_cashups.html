@@ -1,5 +1,11 @@
 {% extends "core/base.html" %}{% block title %}Cash-ups{% endblock %}
 {% block content %}
+<style>
+.cashup-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:16px 0 24px}
+.cashup-kpi{display:grid;gap:5px;min-width:0;padding:16px 18px;border:0;border-radius:17px;background:var(--surface);box-shadow:var(--shadow),inset 0 8px 14px -12px rgba(255,255,255,.9),inset 0 -10px 16px -12px rgba(120,20,38,.16)}
+.cashup-kpi b{font-size:12px;color:var(--muted)}.cashup-kpi strong{font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:560px){.cashup-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.cashup-kpi{padding:13px}.cashup-kpi strong{font-size:17px}}
+</style>
 <h1>Cash-ups</h1>
 
 <form method="get" class="row" style="margin-bottom:14px">
@@ -9,20 +15,21 @@
   <div style="flex:0 0 auto"><a class="btn ghost" href="?from={{ r.day_from|date:'Y-m-d' }}&amp;to={{ r.day_to|date:'Y-m-d' }}&amp;csv=1">Download (CSV)</a></div>
 </form>
 
-<div class="grid">
-  <div class="tile"><b>Counted shifts</b><span class="muted">{{ r.counted_count }} ({{ r.balanced }} balanced)</span></div>
-  <div class="tile"><b>Still open</b><span class="muted">{{ r.open_count }}</span></div>
-  <div class="tile"><b>Total over</b><span class="muted">KES {{ r.over }}</span></div>
-  <div class="tile"><b>Total short</b><span class="muted">KES {{ r.short }}</span></div>
+<div class="cashup-summary" aria-label="Cash-up totals">
+  <article class="cashup-kpi"><b>Counted shifts</b><strong>{{ r.counted_count }} <small>({{ r.balanced }} balanced)</small></strong></article>
+  <article class="cashup-kpi"><b>Still open</b><strong>{{ r.open_count }}</strong></article>
+  <article class="cashup-kpi"><b>Total over</b><strong>KES {{ r.over|floatformat:2 }}</strong></article>
+  <article class="cashup-kpi"><b>Total short</b><strong>KES {{ r.short|floatformat:2 }}</strong></article>
 </div>
 
 <h2>Shifts, {{ r.day_from|date:"d M" }} to {{ r.day_to|date:"d M Y" }}</h2>
-<table><tr><th>Opened</th><th>Till</th><th>Cashier</th><th class="num">Expected</th><th class="num">Counted</th><th>Difference</th><th></th></tr>
+<div style="overflow-x:auto">
+<table><tr><th>Opened</th><th>Till</th><th>Cashier</th><th class="num">Expected in drawer</th><th class="num">Collected</th><th class="num">Counted</th><th>Difference</th><th></th></tr>
 {% for x in r.rows %}<tr>
 <td>{{ x.shift.opened_at|date:"d M H:i" }}</td><td>{{ x.shift.till }}</td><td>{{ x.shift.cashier.display_name }}</td>
-{% if x.cashup %}<td class="num">{{ x.cashup.expected_cash }}</td><td class="num">{{ x.cashup.counted_cash }}</td>
+{% if x.cashup %}<td class="num">KES {{ x.cashup.expected_cash|floatformat:2 }}</td><td class="num">KES {{ x.cashup.cash_collected|floatformat:2 }}</td><td class="num">KES {{ x.cashup.counted_cash|floatformat:2 }}</td>
 <td>{% if x.cashup.variance == 0 %}<span class="pill ok">Balanced</span>{% elif x.cashup.variance > 0 %}<span class="pill low">Over {{ x.cashup.variance }}</span>{% else %}<span class="pill bad">Short {{ x.cashup.variance|cut:"-" }}</span>{% endif %}{% if x.cashup.reason %}<br><span class="muted">{{ x.cashup.reason }}</span>{% endif %}</td>
-{% else %}<td class="num muted">-</td><td class="num muted">-</td><td><span class="pill">{% if x.shift.closed_at %}closed{% else %}open{% endif %}</span></td>{% endif %}
+{% else %}<td class="num">{% if x.live %}KES {{ x.live.expected_cash|floatformat:2 }}{% else %}-{% endif %}</td><td class="num">{% if x.live %}KES {{ x.live.cash_collected|floatformat:2 }}{% else %}-{% endif %}</td><td class="num muted">-</td><td><span class="pill">{% if x.shift.closed_at %}closed{% else %}open{% endif %}</span></td>{% endif %}
 <td><a href="{% url 'cashup-detail' x.shift.pk %}">Open</a></td></tr>
-{% empty %}<tr><td colspan="7" class="muted">No shifts in this period.</td></tr>{% endfor %}</table>
+{% empty %}<tr><td colspan="8" class="muted">No shifts in this period.</td></tr>{% endfor %}</table></div>
 {% endblock %}

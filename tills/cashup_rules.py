@@ -1,6 +1,6 @@
 """Pure till cash-up rules (no Django), so they can be tested anywhere.
 
-The drawer should hold:  opening float + cash sales - cash refunds handed back - cash paid out of the drawer.
+The drawer should hold: opening float + cash sales - cash refunds - cash paid out - cash collected by a supervisor.
 M-PESA, card and bank money never enter this sum: it is not in the drawer.
 
 The cash-up page never shows the expected figure: the cashier counts and types what is there, then the system compares.
@@ -55,9 +55,10 @@ def parse_counts(raw):
     return {d: clean.get(d, 0) for d in DENOMINATIONS}, money(total)
 
 
-def expected_cash(opening_float, cash_sales, cash_refunds_paid, cash_paid_out):
-    """What the drawer should hold. Cash handed back to customers and cash taken out leave the drawer."""
-    return money(Decimal(opening_float) + Decimal(cash_sales) - Decimal(cash_refunds_paid) - Decimal(cash_paid_out))
+def expected_cash(opening_float, cash_sales, cash_refunds_paid, cash_paid_out, cash_collected=0):
+    """Cash in the till after refunds, expenses, and supervisor collections are removed."""
+    return money(Decimal(opening_float) + Decimal(cash_sales) - Decimal(cash_refunds_paid)
+                 - Decimal(cash_paid_out) - Decimal(cash_collected))
 
 
 def variance(counted, expected):

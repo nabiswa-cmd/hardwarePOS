@@ -53,7 +53,7 @@ NAV = [
     ("Setup", "Backups", "/manage/backups/", "backup", ("settings.manage",), ()),
     ("Setup", "Server sync", "/manage/sync/", "sync", ("settings.manage",), ()),
     ("Setup", "Staff", "/manage/staff/", "people", ("staff.manage",), ()),
-    ("Setup", "Remote authorization", "/manage/interface-settings/", "intelligence", ("settings.manage",), ()),
+    ("Setup", "POS configuration", "/manage/interface-settings/", "intelligence", ("settings.manage",), ()),
 ]
 
 REPORT_TABS = [
@@ -73,6 +73,8 @@ def workspace(request):
     path = request.path
     nav = []
     for group, label, url, icon, needed, extra in NAV:
+        if label == "Reconciliation" and shop.business_type == ShopSettings.BUSINESS_HARDWARE:
+            continue
         if not any(p in perms for p in needed):
             continue
         nav.append({"group": group, "label": label, "url": url, "icon": ICONS[icon],

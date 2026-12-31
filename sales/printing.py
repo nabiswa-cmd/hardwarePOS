@@ -52,7 +52,8 @@ def print_receipt_payload(payload, printer_name):
     qr_svg = payload.get("qr_svg") or ""
     has_qr = isinstance(qr_svg, str) and bool(qr_svg)
     line_height_mm = 3.6
-    logo_height_mm = 18 if not logo.isNull() else 0
+    # Keep the brand mark recognizable while using less thermal paper and ink.
+    logo_height_mm = 9 if not logo.isNull() else 0
     qr_height_mm = 34 if has_qr else 0
     page_height_mm = 8 + logo_height_mm + len(lines) * line_height_mm + qr_height_mm
 

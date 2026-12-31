@@ -482,11 +482,11 @@ def clean_bulk_stock_input(value, mode):
     if not isinstance(mode, str) or mode not in {"add", "reduce", "set"}:
         raise CatalogError("Choose whether to add, reduce, or set stock.")
     try:
-        quantity = int(value)
-    except (TypeError, ValueError, OverflowError):
-        raise CatalogError("Stock quantity must be a whole number.") from None
-    if isinstance(value, bool) or str(value).strip() != str(quantity):
-        raise CatalogError("Stock quantity must be a whole number.")
+        quantity = Decimal(str(value).strip())
+    except (InvalidOperation, TypeError, ValueError, OverflowError):
+        raise CatalogError("Stock quantity must be a valid number.") from None
+    if isinstance(value, bool) or not quantity.is_finite():
+        raise CatalogError("Stock quantity must be a valid number.")
     if quantity < 0 or quantity > 2147483647 or (mode != "set" and quantity == 0):
         raise CatalogError("Enter a valid stock quantity.")
     return quantity

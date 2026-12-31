@@ -24,7 +24,7 @@ def _safe(value):
     return value
 
 
-def csv_for(day_from, day_to):
+def csv_for(day_from, day_to, *, hardware_mode=False):
     report = reporting.report(day_from, day_to)
     out = io.StringIO()
     out.write("\ufeff")                     # tells Excel the file is UTF-8
@@ -46,9 +46,11 @@ def csv_for(day_from, day_to):
         row(r["day"].isoformat(), r["cashier"], r["authorized_by"], r["sale_count"], r["sales_revenue"])
     row()
     row("Products")
-    row("Product", "Selling unit", "Sold", "Refunded", "Gross sales (KES)", "Gross refunds (KES)",
+    row("Product", "Selling unit", "Quantity sold", "Quantity refunded", "Gross sales (KES)", "Gross refunds (KES)",
         "Net revenue excl. VAT (KES)")
     for r in report["selling_units"]:
+        if hardware_mode and r["is_partial"]:
+            continue
         row(r["product_name"], r["selling_unit"], r["quantity_sold"], r["quantity_refunded"],
             r["sales_gross"], r["refunds_gross"], r["net_revenue"])
     return out.getvalue()

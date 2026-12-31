@@ -38,6 +38,8 @@ urlpatterns = [
     path("manage/cash-up/", sales_cashup_report.cashup_report, name="cash-up-legacy"),
     path("manage/cashups/<int:shift_id>/", cashup_views.cashup_detail, name="cashup-detail"),
     path("manage/cashups/<int:shift_id>/slip/", cashup_views.cashup_slip, name="cashup-slip"),
+    path("manage/cash-collections/<int:collection_id>/receipt/", cashup_views.cash_collection_slip,
+         name="cash-collection-slip"),
     path("pos/cashup/", cashup_views.pos_cashup, name="pos-cashup"),
     path("manage/backups/", backup_views.backups, name="backups"),
     path("manage/sync/", sync_views.sync_page, name="sync-page"),

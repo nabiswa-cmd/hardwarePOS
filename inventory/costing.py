@@ -32,9 +32,10 @@ def weighted_average(old_qty, old_cost, add_qty, add_cost):
     """New average unit cost after adding stock. Negative or zero old stock carries no value."""
     if add_qty <= 0:
         raise ValueError("Added quantity must be positive.")
-    old_qty = max(int(old_qty), 0)
-    total_qty = old_qty + int(add_qty)
-    total_value = Decimal(old_cost) * old_qty + Decimal(add_cost) * int(add_qty)
+    old_qty = max(Decimal(str(old_qty)), Decimal("0"))
+    add_qty = Decimal(str(add_qty))
+    total_qty = old_qty + add_qty
+    total_value = Decimal(old_cost) * old_qty + Decimal(add_cost) * add_qty
     return q4(total_value / total_qty)
 
 
@@ -47,14 +48,14 @@ def allocate_fifo(lots, quantity):
     """
     if quantity <= 0:
         raise ValueError("Quantity must be positive.")
-    needed = int(quantity)
+    needed = Decimal(str(quantity))
     allocations = []
     for lot_id, remaining, cost in lots:
         if needed == 0:
             break
         if remaining <= 0:
             continue
-        take = min(int(remaining), needed)
+        take = min(Decimal(str(remaining)), needed)
         allocations.append((lot_id, take, Decimal(cost)))
         needed -= take
     if needed:

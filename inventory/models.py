@@ -19,8 +19,9 @@ class StockMovement(models.Model):
 
     product = models.ForeignKey("catalog.Product", on_delete=models.PROTECT, related_name="movements")
     movement_type = models.CharField(max_length=32, choices=TYPE_CHOICES, db_index=True)
-    quantity = models.IntegerField(help_text="Signed whole base units. Zero only for volume-only bottle movements.")
-    balance_after = models.IntegerField()
+    quantity = models.DecimalField(max_digits=18, decimal_places=6,
+                                   help_text="Signed quantity in the product's base inventory unit.")
+    balance_after = models.DecimalField(max_digits=18, decimal_places=6)
     # Partial quantity selling: set only for bottle movements (see movement_rules.BOTTLE_TYPES).
     bottle = models.ForeignKey("inventory.Bottle", null=True, blank=True, on_delete=models.PROTECT,
                                related_name="movements")
@@ -70,7 +71,7 @@ class StockMovement(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.get_movement_type_display()} {self.quantity:+d} {self.product_id}"
+        return f"{self.get_movement_type_display()} {self.quantity:+} {self.product_id}"
 
     def save(self, *args, **kwargs):
         if not self._state.adding:
@@ -126,8 +127,8 @@ class StockLot(models.Model):
 
     product = models.ForeignKey("catalog.Product", on_delete=models.PROTECT, related_name="lots")
     movement = models.OneToOneField(StockMovement, on_delete=models.PROTECT, related_name="lot")
-    received_qty = models.PositiveIntegerField()
-    remaining_qty = models.PositiveIntegerField()
+    received_qty = models.DecimalField(max_digits=18, decimal_places=6)
+    remaining_qty = models.DecimalField(max_digits=18, decimal_places=6)
     unit_cost = models.DecimalField(max_digits=12, decimal_places=4)
     expiry_date = models.DateField(null=True, blank=True, db_index=True,
                                    help_text="Expiry date printed on this received batch, when available.")
@@ -236,21 +237,21 @@ class StocktakeCount(models.Model):
     """One product count in a session. A count is immutable after submission except for an authorised recount."""
     session = models.ForeignKey(StocktakeSession, on_delete=models.PROTECT, related_name="counts")
     product = models.ForeignKey("catalog.Product", on_delete=models.PROTECT, related_name="stocktake_counts")
-    snapshot_qty = models.IntegerField()
-    expected_at_count = models.IntegerField(null=True, blank=True)
-    counted_qty = models.PositiveIntegerField(null=True, blank=True)
+    snapshot_qty = models.DecimalField(max_digits=18, decimal_places=6)
+    expected_at_count = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    counted_qty = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     counted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                    related_name="stocktake_counts")
     counted_at = models.DateTimeField(null=True, blank=True)
     photo = models.ImageField(upload_to="stocktakes/evidence/", blank=True)
-    ai_estimate = models.PositiveIntegerField(null=True, blank=True)
+    ai_estimate = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     ai_confirmed = models.BooleanField(default=False)
     recount_required = models.BooleanField(default=False)
-    recount_qty = models.PositiveIntegerField(null=True, blank=True)
+    recount_qty = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     recounted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                      related_name="stocktake_recounts")
     recounted_at = models.DateTimeField(null=True, blank=True)
-    variance = models.IntegerField(null=True, blank=True)
+    variance = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     adjustment_movement = models.ForeignKey("inventory.StockMovement", null=True, blank=True,
                                             on_delete=models.PROTECT, related_name="stocktake_adjustments")
 

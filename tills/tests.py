@@ -25,6 +25,9 @@ class TillOverviewDisplayTests(BaseCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="till-summary-grid"')
         self.assertContains(response, "Opening float")
+        self.assertContains(response, "Expected in drawer")
+        self.assertContains(response, "KES 500.00")
+        self.assertContains(response, "Collect and print receipt")
         self.assertContains(response, "Sales today")
         self.assertContains(response, "Sales value")
 
